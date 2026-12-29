@@ -317,23 +317,24 @@
     <p id="gvcnExamInfo" class="mt-1 text-sm font-medium text-rose-700" aria-live="polite"></p>
     </div>
     <section class="bg-emerald-50 rounded-2xl border border-emerald-200 px-5 py-4">
-      <h2 class="text-lg font-bold text-slate-900">Bước 2. Ra file đúng định dạng để nạp lên phần mềm trường</h2>
-      <p class="mb-3 text-sm text-slate-700">Phần mềm trường chỉ nhận đúng phiếu do nó xuất ra. Không cần nạp lên phần mềm thì bỏ qua bước này.</p>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-        <ol class="list-decimal pl-5 space-y-1.5 text-sm text-slate-800">
-          <li>Vào phần mềm trường, mở màn hình <strong>"Kết quả rèn luyện"</strong>, bấm <strong>"Tải phiếu điền sẵn"</strong>.</li>
-          <li>Thả file vừa tải vào ô số 3. App điền nhận xét ở Bước 1 vào phiếu.</li>
-          <li>Bấm <strong>"Tải file đã điền"</strong> . Về lại màn hình đó, chọn đúng lớp và học kỳ, bấm <strong>"Nạp Excel"</strong>, soát lại rồi bấm <strong>Lưu</strong>.</li>
-        </ol>
-        <div>
-          <label id="gvcnFormZone" for="gvcnFormInput" class="block bg-white rounded-2xl border-2 border-dashed border-emerald-400 hover:border-emerald-600 p-4 text-center cursor-pointer transition">
-            <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-emerald-700">3. Phiếu điền sẵn của trường</span><span id="gvcnBadge3" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa chọn</span></span>
-            <span id="gvcnFormName" class="block text-sm font-semibold text-slate-900 break-words">Thả phiếu vừa tải từ phần mềm trường (.xlsx)</span>
-            <input id="gvcnFormInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
-          </label>
-          <button id="btnGvcnForm" type="button" disabled class="mt-2 w-full px-4 py-2.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition cursor-pointer disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed">Tải file đã điền</button>
-        </div>
+      <h2 class="text-lg font-bold text-slate-900">Bước 2. Đổi file ở Bước 1 thành file đúng định dạng của trường</h2>
+      <p class="mb-3 text-sm text-slate-700">Thả 2 file dưới đây, app chép nhận xét vào phiếu của trường. Không cần nạp lên phần mềm trường thì bỏ qua bước này.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <label id="gvcnTextZone" for="gvcnTextInput" class="block bg-white rounded-2xl border-2 border-dashed border-emerald-400 hover:border-emerald-600 p-4 text-center cursor-pointer transition">
+          <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-emerald-700">3. File nhận xét có được từ Bước 1</span><span id="gvcnBadgeText" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa chọn</span></span>
+          <span id="gvcnTextName" class="block text-sm font-semibold text-slate-900 break-words"></span>
+          <span class="block text-xs text-slate-600 mt-1">File "Nhận xét GVCN lớp ..." đã xuất, sửa thêm trong Excel cũng được. Vừa làm xong Bước 1 thì app có sẵn, khỏi thả.</span>
+          <input id="gvcnTextInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
+        </label>
+        <label id="gvcnFormZone" for="gvcnFormInput" class="block bg-white rounded-2xl border-2 border-dashed border-emerald-400 hover:border-emerald-600 p-4 text-center cursor-pointer transition">
+          <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-emerald-700">4. Phiếu mẫu của trường</span><span id="gvcnBadge3" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa chọn</span></span>
+          <span id="gvcnFormName" class="block text-sm font-semibold text-slate-900 break-words"></span>
+          <span class="block text-xs text-slate-600 mt-1">Lấy ở phần mềm trường: màn hình "Kết quả rèn luyện", nút "Tải phiếu điền sẵn". Phiếu có dấu nhận dạng của lớp, thiếu nó thì phần mềm không nhận.</span>
+          <input id="gvcnFormInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
+        </label>
       </div>
+      <button id="btnGvcnForm" type="button" disabled class="mt-3 w-full px-4 py-2.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition cursor-pointer disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed">Tải file đúng định dạng của trường</button>
+      <p class="mt-2 text-sm text-slate-700">Có file rồi: về màn hình "Kết quả rèn luyện", chọn đúng lớp và học kỳ, bấm <strong>"Nạp Excel"</strong>, soát lại rồi bấm <strong>Lưu</strong>.</p>
       <p id="gvcnFormInfo" class="mt-2 text-sm font-medium text-emerald-700" aria-live="polite"></p>
     </section>
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
@@ -3047,7 +3048,7 @@
         if (o.edited) { next.edited = true; next.comment = o.comment; }
         return next;
       });
-      Object.assign(gvcn, { source, cls, term: term || '', partial: !!partial, detail: !!detail, fileName: fileName || '' });
+      Object.assign(gvcn, { source, cls, term: term || '', partial: !!partial, detail: !!detail, fileName: fileName || '', textFile: '' });
       document.getElementById('gvcnClass').value = cls;
     }
 
@@ -3286,13 +3287,18 @@
       const form = gvcn.form;
       const el = document.getElementById('gvcnFormInfo');
       document.getElementById('gvcnFormName').textContent = form ? form.fileName : 'Thả phiếu vừa tải từ phần mềm trường (.xlsx)';
-      document.getElementById('btnGvcnForm').disabled = !form || !gvcn.students.length;
+      const done = gvcn.students.filter(s => cellText(s.comment)).length;
+      const badge = document.getElementById('gvcnBadgeText');
+      badge.textContent = done ? `✓ Đã có ${done} nhận xét` : 'Chưa chọn';
+      badge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold ' + (done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
+      document.getElementById('gvcnTextName').textContent = gvcn.textFile || (done ? 'Đã có sẵn từ Bước 1, không cần thả' : 'Thả file đã xuất ở Bước 1');
+      document.getElementById('btnGvcnForm').disabled = !form || !gvcn.students.some(s => cellText(s.comment));
       if (!form) {
         el.textContent = '';
         return;
       }
       if (!gvcn.students.length) {
-        el.textContent = `Phiếu${form.cls ? ' lớp ' + form.cls : ''}: ${form.students.length} học sinh. Hãy nhập điểm ở Bước 1.`;
+        el.textContent = `Phiếu${form.cls ? ' lớp ' + form.cls : ''}: ${form.students.length} học sinh. Hãy thả thêm file nhận xét vào ô 3 hoặc nhập điểm ở Bước 1.`;
         return;
       }
       const { pairs, extra } = matchGvcnForm(form);
@@ -3377,6 +3383,7 @@
 
     // File nhận xét app đã xuất (có thể GV đã sửa trong Excel): lấy lại lời nhận xét, không phải phiếu để điền
     function takeComments(form) {
+      const textFile = form.fileName;
       const list = form.students.map(f => ({ name: f.name, code: f.code, comment: cellText(f.values[form.cols.comment]), conduct: form.cols.conduct === -1 ? '' : cellText(f.values[form.cols.conduct]).toUpperCase() }));
       const levels = Object.fromEntries(Object.entries(CONDUCT_CODES).map(([name, code]) => [code, name]));
       const same = gvcn.students.length && (!form.cls || !gvcn.cls || form.cls === gvcn.cls);
@@ -3393,6 +3400,7 @@
         gvcn.exams = [];
         setRoster('form', list.map(f => ({ ...f, conduct: levels[f.conduct] || '', edited: !!f.comment })), { cls: form.cls });
       }
+      gvcn.textFile = textFile;
       renderGvcn();
       return true;
     }
@@ -3403,7 +3411,7 @@
         // Thả nhầm ô cũng được: app tự nhận ra phiếu của trường
         const form = await readGvcnForm(file);
         if (form && !form.official && form.students.some(f => cellText(f.values[form.cols.comment]))) {
-          if (takeComments(form)) showToast('Đã lấy nhận xét trong file này. Giờ thả thêm "Phiếu điền sẵn" của phần mềm trường vào ô 3 để ra file đúng định dạng.', 'success');
+          if (takeComments(form)) showToast(gvcn.form ? 'Đã lấy nhận xét trong file này. Bấm "Tải file đúng định dạng của trường".' : 'Đã lấy nhận xét trong file này. Giờ thả thêm phiếu mẫu của trường vào ô 4.', 'success');
           return;
         }
         if (form) {
@@ -3493,7 +3501,7 @@
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, buildGvcnSheetFromForm(gvcn.form, pairs, cls), 'Kết quả GVCN');
           XLSX.writeFile(wb, name);
-          showToast('Đã xuất Excel theo mẫu. Phần mềm trường sẽ không nhận file này: hãy thả đúng "Phiếu điền sẵn" (.xlsx) vào ô 3.', 'warning');
+          showToast('Đã xuất Excel theo mẫu. Phần mềm trường sẽ không nhận file này: hãy thả đúng phiếu mẫu của trường (.xlsx) vào ô 4.', 'warning');
           return;
         }
         downloadXlsx(fillGvcnForm(gvcn.form, pairs), name);
@@ -3523,7 +3531,7 @@
       document.getElementById('btnToggleGvcn').addEventListener('click', () => {
         showView(document.getElementById('viewGvcn').classList.contains('hidden') ? 'gvcn' : 'comments');
       });
-      [['gvcnDropZone', 'gvcnFileInput'], ['gvcnExamZone', 'gvcnExamInput'], ['gvcnFormZone', 'gvcnFormInput']].forEach(([zone, id]) => {
+      [['gvcnDropZone', 'gvcnFileInput'], ['gvcnExamZone', 'gvcnExamInput'], ['gvcnTextZone', 'gvcnTextInput'], ['gvcnFormZone', 'gvcnFormInput']].forEach(([zone, id]) => {
         setupDropZone(zone, id, async files => {
           for (const file of files) await handleGvcnFile(file);
           document.getElementById(id).value = '';
@@ -3635,7 +3643,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.12';
+    const APP_VERSION = '2026-12-29.13';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
