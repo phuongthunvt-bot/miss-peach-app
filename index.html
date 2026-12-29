@@ -167,7 +167,7 @@
   <!-- Sổ điểm các lớp -->
   <main id="viewBook" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
     <label id="bookDropZone" for="bookFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-400 p-5 text-center cursor-pointer transition">
-      <span class="block text-sm font-semibold text-slate-900">+ Thêm lớp: nhấn chọn hoặc kéo thả bảng điểm Word vào đây (chọn nhiều file cùng lúc được)</span>
+      <span class="block text-sm font-semibold text-slate-900">+ Thêm lớp: nhấn chọn hoặc kéo thả bảng điểm Excel hoặc Word vào đây (chọn nhiều file cùng lúc được)</span>
       <span class="block text-xs text-slate-500 mt-1">Mỗi file tạo một lớp, giữ đúng thứ tự học sinh và cột điểm; ô điểm để trống. Thả file "Sổ điểm" Excel đã xuất từ đây để lấy lại cả điểm.</span>
       <input id="bookFileInput" type="file" multiple accept=".doc,.docx,.htm,.html,.xlsx,.xls" class="hidden" />
     </label>
@@ -338,7 +338,7 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">1</span>
               <div>
-                <h2 class="text-sm font-semibold text-slate-900">File Word Bảng Điểm (.doc / .docx)</h2>
+                <h2 class="text-sm font-semibold text-slate-900">Bảng điểm môn (Excel hoặc Word)</h2>
                 <p class="text-xs text-slate-500">Chứa cột Họ tên và ĐTBmhk (Trung bình môn)</p>
               </div>
             </div>
@@ -349,9 +349,9 @@
             <svg class="w-8 h-8 text-blue-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
-            <span class="text-sm font-medium text-slate-700" id="wordFileName">Nhấn chọn hoặc kéo thả file Word vào đây</span>
-            <span class="text-xs text-slate-400 mt-1">Hỗ trợ .docx, .doc (HTML bảng điểm vnEdu/SMAS)</span>
-            <input id="wordFileInput" type="file" accept=".doc,.docx,.htm,.html" class="hidden" />
+            <span class="text-sm font-medium text-slate-700" id="wordFileName">Nhấn chọn hoặc kéo thả bảng điểm vào đây</span>
+            <span class="text-xs text-slate-400 mt-1">Nhận .xlsx, .xls, .docx, .doc</span>
+            <input id="wordFileInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
           </label>
         </div>
 
@@ -368,7 +368,7 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">2</span>
               <div>
-                <h2 class="text-sm font-semibold text-slate-900">File Excel Nhận Xét Môn (.xlsx / .xls)</h2>
+                <h2 class="text-sm font-semibold text-slate-900">File mẫu nhận xét (Excel hoặc Word)</h2>
                 <p class="text-xs text-slate-500">Tùy chọn — dùng để ghép đúng thứ tự & giữ mẫu xuất</p>
               </div>
             </div>
@@ -379,9 +379,9 @@
             <svg class="w-8 h-8 text-emerald-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
-            <span class="text-sm font-medium text-slate-700" id="excelFileName">Nhấn chọn hoặc kéo thả file Excel nhận xét</span>
-            <span class="text-xs text-slate-400 mt-1">Nếu không tải lên, ứng dụng sẽ tạo mới file Excel từ Word</span>
-            <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            <span class="text-sm font-medium text-slate-700" id="excelFileName">Nhấn chọn hoặc kéo thả file mẫu nhận xét</span>
+            <span class="text-xs text-slate-400 mt-1">Nếu không tải lên, app tự tạo file Excel mới từ bảng điểm</span>
+            <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
           </label>
         </div>
 
@@ -507,7 +507,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <p class="font-medium text-slate-500">Chưa có dữ liệu học sinh</p>
-                <p class="text-xs mt-1">Hãy tải file Word bảng điểm lên, hoặc mở <strong>Sổ điểm các lớp</strong> rồi bấm <strong>Nhận xét lớp này</strong>.</p>
+                <p class="text-xs mt-1">Hãy tải bảng điểm (Excel hoặc Word) lên, hoặc mở <strong>Sổ điểm các lớp</strong> rồi bấm <strong>Nhận xét lớp này</strong>.</p>
               </td>
             </tr>
           </tbody>
@@ -772,41 +772,78 @@
     // =========================================================================
     // 4. PARSE WORD FILE (.docx via Mammoth, .doc HTML/Text fallback)
     // =========================================================================
+    const isNameHeader = cell => {
+      const t = removeVietnameseTones(cell);
+      return t.length <= 40 && /ho va ten|ho ten|ten hoc sinh/.test(t);
+    };
+
+    // Có mẫu tách họ tên thành 2 cột (Lữ Bảo | An) dưới một tiêu đề "Họ và tên": ghép lại cho đủ
+    function makeNameReader(rows, headerIdx, nameCol) {
+      const header = rows[headerIdx] || [];
+      let data = rows.slice(headerIdx + 1).filter(r => r && /\p{L}/u.test(r[nameCol] || '') && !isNameHeader(r[nameCol]));
+      // Bảng có cột số thứ tự: dòng không có số là chân trang (chữ ký, ghi chú), không phải học sinh
+      const isNumber = v => /^\d{1,3}$/.test(String(v === undefined || v === null ? '' : v).trim());
+      let sttCol = -1;
+      for (let c = 0; c < nameCol && sttCol === -1; c++) {
+        if (data.length && data.filter(r => isNumber(r[c])).length >= data.length / 2) sttCol = c;
+      }
+      const isStudent = r => !!r && (sttCol === -1 || isNumber(r[sttCol]));
+      data = data.filter(isStudent);
+      const cols = [nameCol];
+      for (let c = nameCol + 1; c < header.length; c++) {
+        const h = String(header[c] || '').trim();
+        if (h && h !== String(header[nameCol]).trim()) break;
+        const vals = data.map(r => String(r[c] || '').trim()).filter(Boolean);
+        if (vals.length < data.length / 2 || !vals.every(v => /^[\p{L}\p{M}\s'.-]+$/u.test(v))) break;
+        cols.push(c);
+      }
+      return row => {
+        if (!isStudent(row)) return '';
+        const parts = cols.map(c => String((row && row[c]) || '').replace(/\s+/g, ' ').trim());
+        // Ô gộp ngang lặp lại cùng chữ thì chỉ lấy một lần
+        return parts.filter((p, i) => p && (i === 0 || p !== parts[i - 1] || cols.length > 2)).join(' ').normalize('NFC');
+      };
+    }
+
+    // Đọc mọi loại file bảng điểm thành danh sách { name, html }. Nhận dạng theo nội dung, không chỉ theo đuôi file.
+    async function readTables(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const buffer = await file.arrayBuffer();
+      const b = new Uint8Array(buffer.slice(0, 4));
+      const isZip = b[0] === 0x50 && b[1] === 0x4b;
+      const isOle = b[0] === 0xd0 && b[1] === 0xcf;
+      if (ext === 'pdf' || (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44)) {
+        throw new Error('App không đọc được PDF. Hãy tải bảng điểm dạng Excel hoặc Word.');
+      }
+      if (isOle && ext === 'doc') {
+        throw new Error('File .doc kiểu cũ này chưa đọc được. Hãy mở bằng Word, chọn Lưu thành (Save As) dạng .docx rồi tải lại.');
+      }
+      if (isZip && /^docx?$/.test(ext)) {
+        return [{ name: '', html: (await mammoth.convertToHtml({ arrayBuffer: buffer })).value }];
+      }
+      if (isZip || isOle || ext === 'csv') {
+        const wb = XLSX.read(buffer, { type: 'array' });
+        return wb.SheetNames.filter(n => wb.Sheets[n]['!ref']).map(n => ({ name: n, html: XLSX.utils.sheet_to_html(wb.Sheets[n]) }));
+      }
+      // .doc / .xls do phần mềm trường xuất ra thường thực chất là HTML
+      return [{ name: '', html: new TextDecoder('utf-8').decode(buffer) }];
+    }
+
     async function handleWordFile(file) {
       if (!file) return;
-      document.getElementById('wordFileName').textContent = file.name;
-      const ext = file.name.split('.').pop().toLowerCase();
-
       try {
-        let htmlContent = '';
-        if (ext === 'docx') {
-          const arrayBuffer = await file.arrayBuffer();
-          const result = await mammoth.convertToHtml({ arrayBuffer });
-          htmlContent = result.value;
-        } else {
-          // .doc files from vnEdu/SMAS are often HTML tables saved as .doc
-          const rawText = await file.text();
-          if (/<table/i.test(rawText) || /<html/i.test(rawText)) {
-            htmlContent = rawText;
-          } else {
-            // Try reading with UTF-8 / text extraction fallback
-            const students = extractStudentsFromPlainText(rawText);
-            if (students.length > 0) {
-              applyWordStudents(students, file.name, rawText);
-              return;
-            }
-            throw new Error('Không đọc được định dạng .doc nhị phân cũ. Vui lòng lưu file sang .docx (Save As → Word Document) rồi tải lại!');
-          }
-        }
-
-        const students = extractStudentsFromHTML(htmlContent);
-        if (students.length === 0) {
-          throw new Error('Không tìm thấy bảng điểm hợp lệ trong file Word.');
-        }
-        applyWordStudents(students, file.name, getPlainText(htmlContent));
+        const tables = await readTables(file);
+        const found = tables
+          .map(t => ({ ...t, students: /<table/i.test(t.html) ? extractStudentsFromHTML(t.html) : extractStudentsFromPlainText(t.html) }))
+          .filter(t => t.students.length > 0);
+        if (found.length === 0) throw new Error('Không tìm thấy bảng điểm có cột Họ và tên trong file này.');
+        const first = found[0];
+        document.getElementById('wordFileName').textContent = file.name;
+        applyWordStudents(first.students, file.name, `${getPlainText(first.html)} lop ${first.name}`);
+        if (found.length > 1) showToast(`File có ${found.length} bảng điểm, app đang dùng sheet "${esc(first.name)}".`, 'warning');
       } catch (err) {
         console.error(err);
-        showToast(err.message || 'Lỗi khi đọc file Word.', 'error');
+        showToast(esc(err.message) || 'Lỗi khi đọc file bảng điểm.', 'error');
       }
     }
 
@@ -839,6 +876,16 @@
       const tables = Array.from(doc.querySelectorAll('table'));
       const students = [];
 
+      // Khi bảng không có (hoặc bỏ trống) cột ĐTB: tính từ các cột TX, giữa kỳ, cuối kỳ
+      const byColumns = parseClassTable(html, '', true);
+      const computed = new Map();
+      if (byColumns && byColumns.knownCols) {
+        byColumns.students.forEach(st => {
+          const key = normalizeText(st.name);
+          computed.set(key, [...(computed.get(key) || []), computeAvg(byColumns.cols, st.scores)]);
+        });
+      }
+
       for (const table of tables) {
         const rows = Array.from(table.querySelectorAll('tr'));
         if (rows.length < 2) continue;
@@ -858,6 +905,7 @@
           if (!row) continue;
           row.forEach((cellText, cIdx) => {
             const text = removeVietnameseTones(cellText);
+            if (text.length > 40) return;
             if (
               nameCol === -1 &&
               (text.includes('ho va ten') ||
@@ -899,11 +947,13 @@
           }
         }
 
+        const headerIdx = grid.findIndex(row => row && isNameHeader(row[nameCol]));
+        const readName = makeNameReader(grid, Math.max(headerIdx, 0), nameCol);
         for (let r = dataStartRow; r < grid.length; r++) {
           const row = grid[r];
           if (!row || row.length < 2) continue;
 
-          const nameVal = (row[nameCol] || '').trim();
+          const nameVal = readName(row);
           if (!nameVal || nameVal.length < 2 || /^\d+$/.test(nameVal)) continue;
 
           let avgVal = null;
@@ -912,6 +962,9 @@
             avgVal = parseScore(row[avgCol]);
             gradeVal = parsePassFail(row[avgCol]);
           }
+          const list = computed.get(normalizeText(nameVal));
+          const fromColumns = list && list.length ? list.shift() : null;
+          if (avgVal === null && gradeVal === null) avgVal = fromColumns;
           // Dự phòng: lấy số điểm hoặc Đ/CĐ hợp lệ cuối cùng trên dòng
           if (avgVal === null && gradeVal === null) {
             for (let c = row.length - 1; c > nameCol; c--) {
@@ -920,7 +973,8 @@
                 gradeVal = g;
                 break;
               }
-              const s = parseScore(row[c]);
+              // Đã biết các cột điểm mà chưa tính được thì là chưa có điểm, không đoán
+              const s = computed.size ? null : parseScore(row[c]);
               if (s !== null) {
                 avgVal = s;
                 break;
@@ -928,7 +982,7 @@
             }
           }
 
-          if (avgVal !== null || gradeVal !== null) {
+          if (avgVal !== null || gradeVal !== null || (list && /\p{L}/u.test(nameVal))) {
             students.push({
               stt: students.length + 1,
               name: nameVal,
@@ -943,7 +997,7 @@
           if (colInfoEl) {
             colInfoEl.textContent = avgCol !== -1
               ? `Cột ĐTB: ${detectedAvgHeader || 'ĐTBmhk'} (cột ${avgCol + 1})`
-              : 'Cột ĐTB: Cột cuối';
+              : (computed.size ? 'ĐTB: app tính từ các cột điểm' : 'Cột ĐTB: Cột cuối');
           }
           break;
         }
@@ -994,8 +1048,19 @@
       state.excelFileNameOriginal = file.name;
 
       try {
+        let workbook;
         const data = await file.arrayBuffer();
-        const workbook = XLSX.read(data, { type: 'array' });
+        if (/\.(docx?|html?)$/i.test(file.name)) {
+          // Mẫu Word: chuyển bảng có cột Họ và tên thành bảng tính
+          const [{ html }] = await readTables(file);
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const table = Array.from(doc.querySelectorAll('table')).find(t => Array.from(t.querySelectorAll('th, td')).some(c => isNameHeader(c.textContent)));
+          if (!table) throw new Error('Không tìm thấy bảng có cột Họ và tên trong file Word này.');
+          workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, XLSX.utils.table_to_sheet(table), 'Bang');
+        } else {
+          workbook = XLSX.read(data, { type: 'array' });
+        }
         state.excelWorkbook = workbook;
 
         const sheetSelect = document.getElementById('excelSheetSelect');
@@ -1012,10 +1077,10 @@
 
         document.getElementById('excelStatusBadge').classList.remove('hidden');
         document.getElementById('excelInfoBar').classList.remove('hidden');
-        showToast(`Đã tải file Excel "${file.name}"`, 'success');
+        showToast(`Đã tải file mẫu "${esc(file.name)}"`, 'success');
       } catch (err) {
         console.error(err);
-        showToast('Không thể đọc file Excel. Vui lòng kiểm tra định dạng file.', 'error');
+        showToast(`Không đọc được file này. ${esc(err.message || '')}`, 'error');
       }
     }
 
@@ -1035,6 +1100,7 @@
         if (!Array.isArray(row)) continue;
         const nameIdx = row.findIndex(cell => {
           const text = removeVietnameseTones(cell);
+          if (text.length > 40) return false;
           return text === 'ho va ten' || text === 'ho ten' || text.includes('ho va ten') || text.includes('ho ten') || text === 'ten';
         });
         if (nameIdx !== -1) {
@@ -1094,10 +1160,11 @@
 
       if (state.excelRows.length > 0 && state.excelHeaderRowIdx >= 0 && state.excelNameColIdx >= 0) {
         // Drive by Excel rows order to preserve template perfectly
+        const readName = makeNameReader(state.excelRows, state.excelHeaderRowIdx, state.excelNameColIdx);
         for (let r = state.excelHeaderRowIdx + 1; r < state.excelRows.length; r++) {
           const row = state.excelRows[r];
           if (!row) continue;
-          const name = String(row[state.excelNameColIdx] || '').trim();
+          const name = readName(row);
           if (!name) continue;
 
           const matched = findStudent(name);
@@ -1608,20 +1675,36 @@
       return weight ? Math.round(sum100 / (weight * 10)) / 10 : null;
     }
 
+    // Tiêu đề có thể gồm 2 dòng: dòng dưới lặp lại "Họ và tên" (ô gộp) hoặc bỏ trống tên và ghi TX1, GK1...
+    function lastHeaderRow(grid, h0, nameCol) {
+      let h1 = h0;
+      while (grid[h1 + 1] && (isNameHeader(grid[h1 + 1][nameCol]) || (
+        !(grid[h1 + 1][nameCol] || '').trim() &&
+        grid[h1 + 1].some(c => /^(tx|gk|ck|hk|tb)\s*\d?$/.test(removeVietnameseTones(c)))
+      ))) h1++;
+      return h1;
+    }
+
     function parseClassTable(html, fileName, withScores) {
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      const isNameHeader = t => /ho va ten|ho ten|ten hoc sinh/.test(removeVietnameseTones(t || ''));
 
       for (const table of doc.querySelectorAll('table')) {
         const grid = buildGrid(Array.from(table.querySelectorAll('tr')));
         const h0 = grid.slice(0, 15).findIndex(row => row && row.some(isNameHeader));
         if (h0 === -1) continue;
         const nameCol = grid[h0].findIndex(isNameHeader);
-        let h1 = h0;
-        while (grid[h1 + 1] && isNameHeader(grid[h1 + 1][nameCol])) h1++;
+        const h1 = lastHeaderRow(grid, h0, nameCol);
+        const readName = makeNameReader(grid, h0, nameCol);
 
         const cols = [], colIdx = [];
         for (let c = nameCol + 1; c < grid[h0].length; c++) {
+          // Mẫu chỉ ghi "1", "2", "3", "4" cho các cột thường xuyên
+          const onlyNumber = h0 === h1 && /^\d$/.test((grid[h0][c] || '').trim());
+          if (onlyNumber) {
+            cols.push({ group: 'Thường xuyên', label: grid[h0][c].trim(), w: 1 });
+            colIdx.push(c);
+            continue;
+          }
           const group = grid[h0][c] || '';
           const label = grid[h1][c] && grid[h1][c] !== group ? grid[h1][c] : '';
           const t = removeVietnameseTones(group + ' ' + label);
@@ -1632,7 +1715,7 @@
 
         const students = [];
         for (const row of grid.slice(h1 + 1)) {
-          const name = row ? (row[nameCol] || '').trim().normalize('NFC') : '';
+          const name = readName(row);
           if (name.length < 2 || !/\p{L}/u.test(name)) continue;
           const scores = (cols.length ? cols : DEFAULT_COLS).map((_, i) => {
             const v = withScores && cols.length ? readScoreCell(row[colIdx[i]]) : null;
@@ -1643,14 +1726,18 @@
         if (students.length === 0) continue;
 
         const text = getPlainText(html).normalize('NFC').replace(/\s+/g, ' ');
-        const subject = text.match(/Môn:\s*(.{2,40}?)\s*(?:·|Học k[ỳì]|Lớp|STT|TT|$)/i);
+        const subject = text.match(/Môn:\s*(.{2,40}?)\s*(?:·|Học k[ỳì]|Lớp|STT|TT|$)/i)
+          || text.match(/(?<!\p{L})Môn\s+(.{2,30}?)\s*(?:·|-|–|Học k[ỳì]|Lớp|STT)/iu);
         const term = text.match(/học k[ỳì]\s*(II|I|2|1)(?![\p{L}\d])/iu);
-        const year = text.match(/(20\d{2})\s*[-–]\s*(20\d{2})/);
+        const oneYear = text.match(/năm học:?\s*(20\d{2})(?!\s*[-–\d])/i);
+        const year = text.match(/(20\d{2})\s*[-–]\s*(20\d{2})/) || (oneYear && [0, oneYear[1], +oneYear[1] + 1]);
         return {
           cls: detectClass(text, fileName),
-          subject: subject ? subject[1] : '',
+          subject: !subject ? '' : subject[1] === subject[1].toUpperCase()
+            ? subject[1][0] + subject[1].slice(1).toLocaleLowerCase('vi') : subject[1],
           term: term ? (/^(II|2)$/i.test(term[1]) ? 'II' : 'I') : '',
           year: year ? `${year[1]} - ${year[2]}` : '',
+          knownCols: cols.length > 0,
           cols: cols.length ? cols : JSON.parse(JSON.stringify(DEFAULT_COLS)),
           students
         };
@@ -1660,29 +1747,24 @@
 
     // Trả về danh sách bảng trong file (Excel có thể chứa nhiều lớp, mỗi lớp 1 sheet)
     async function readClassFile(file) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      if (ext === 'xlsx' || ext === 'xls') {
-        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-        return wb.SheetNames.map(name => {
-          const html = XLSX.utils.sheet_to_html(wb.Sheets[name]);
-          // File do chính sổ điểm này xuất ra thì lấy lại cả điểm
-          const restore = /so diem mon/.test(removeVietnameseTones(getPlainText(html)));
-          const data = parseClassTable(html, `${file.name} lop ${name}`, restore);
-          return data && { ...data, restore };
-        }).filter(Boolean);
-      }
-      const html = ext === 'docx'
-        ? (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value
-        : await file.text();
-      const data = parseClassTable(html, file.name, false);
-      return data ? [data] : [];
+      return (await readTables(file)).map(({ name, html }) => {
+        // File do chính sổ điểm này xuất ra thì lấy lại cả điểm
+        const restore = !!name && /so diem mon/.test(removeVietnameseTones(getPlainText(html)));
+        const data = parseClassTable(html, `${file.name} lop ${name}`, restore);
+        return data && { ...data, restore };
+      }).filter(Boolean);
     }
 
     const hasScores = students => students.some(s => s.scores.some(v => v !== null));
 
     // Trả về true nếu lớp đã được thêm / cập nhật
     function addClassToBook(data) {
-      const { restore, ...entry } = data;
+      const { restore, knownCols, ...entry } = data;
+      // Trường ghi "Ngoại ngữ" hay "Tiếng Anh" tùy mẫu: cùng lớp, học kỳ, năm học thì là một sổ
+      const isEnglish = t => /^(ngoai ngu( 1)?|tieng anh)$/.test(removeVietnameseTones(t));
+      const twin = isEnglish(entry.subject) && book.books.find(b =>
+        b.cls === entry.cls && b.term === entry.term && b.year === entry.year && isEnglish(b.subject));
+      if (twin) entry.subject = twin.subject;
       entry.id = [entry.cls, entry.subject, entry.term, entry.year].join('|');
       const label = `lớp ${entry.cls}`;
       const oldIdx = book.books.findIndex(b => b.id === entry.id);
@@ -1695,13 +1777,17 @@
         } else {
           // Nhập lại danh sách: giữ điểm đã gõ, ghép theo họ tên và tên cột
           const pool = old.students.slice();
-          const colKey = c => normalizeText(c.group + '|' + c.label);
+          // Ghép cột theo loại và thứ tự (thường xuyên 1, 2...), vì mỗi mẫu đặt tên cột một kiểu
+          const keysOf = cols => cols.map((c, i) => `${c.w}-${cols.slice(0, i).filter(x => x.w === c.w).length}`);
+          const oldKeys = keysOf(old.cols), newKeys = keysOf(entry.cols);
+          const lostCols = old.cols.filter((c, i) => !newKeys.includes(oldKeys[i]) && old.students.some(o => o.scores[i] !== null));
+          if (lostCols.length && !confirm(`Bảng mới của ${label} không có cột: ${lostCols.map(c => `${c.group} ${c.label}`.trim()).join(', ')}. Điểm đã nhập ở cột này sẽ bị xóa. Tiếp tục?`)) return false;
           entry.students.forEach(s => {
             const i = pool.findIndex(o => normalizeText(o.name) === normalizeText(s.name));
             if (i === -1) return;
             const [o] = pool.splice(i, 1);
-            s.scores = entry.cols.map(c => {
-              const k = old.cols.findIndex(oc => colKey(oc) === colKey(c));
+            s.scores = newKeys.map(key => {
+              const k = oldKeys.indexOf(key);
               return k === -1 ? null : o.scores[k];
             });
           });
@@ -1730,7 +1816,7 @@
           }
         } catch (err) {
           console.error(err);
-          failed.push(file.name);
+          failed.push(`${file.name} (${err.message})`);
         }
       }
       if (done.length) {
@@ -1993,7 +2079,7 @@
           state.excelWorkbook = null;
           state.excelRows = [];
           state.excelClass = '';
-          document.getElementById('excelFileName').textContent = 'Nhấn chọn hoặc kéo thả file Excel nhận xét';
+          document.getElementById('excelFileName').textContent = 'Nhấn chọn hoặc kéo thả file mẫu nhận xét';
           document.getElementById('excelStatusBadge').classList.add('hidden');
           document.getElementById('excelInfoBar').classList.add('hidden');
           document.getElementById('excelFileInput').value = '';
@@ -2276,15 +2362,14 @@
     // Mẫu 2: bảng tổng hợp, mỗi em một dòng, mỗi môn một cột
     function parseSummaryTable(html, fileName) {
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      const isNameHeader = t => /ho va ten|ho ten|ten hoc sinh/.test(removeVietnameseTones(t || ''));
       for (const table of doc.querySelectorAll('table')) {
         const grid = buildGrid(Array.from(table.querySelectorAll('tr')));
         const h0 = grid.slice(0, 15).findIndex(row => row && row.some(isNameHeader));
         if (h0 === -1) continue;
         const nameCol = grid[h0].findIndex(isNameHeader);
-        let h1 = h0;
-        while (grid[h1 + 1] && isNameHeader(grid[h1 + 1][nameCol])) h1++;
-        const data = grid.slice(h1 + 1).filter(r => r && (r[nameCol] || '').trim().length > 1 && /\p{L}/u.test(r[nameCol]));
+        const h1 = lastHeaderRow(grid, h0, nameCol);
+        const readName = makeNameReader(grid, h0, nameCol);
+        const data = grid.slice(h1 + 1).filter(r => /\p{L}/u.test(readName(r)));
 
         // Một môn có nhiều cột (TX, GK, CK, TB): lấy cột cuối cùng có dữ liệu
         const subjectCols = new Map();
@@ -2303,7 +2388,7 @@
         return {
           cls: detectClass(getPlainText(html), fileName),
           students: data.map(r => ({
-            name: r[nameCol].trim().normalize('NFC'),
+            name: readName(r),
             subjects: [...subjectCols].map(([name, c]) => ({ name, ...parseSubjectValue(r[c]) })).filter(s => s.score !== undefined || s.fail !== undefined),
             study: studyCol === -1 ? '' : parseLevel(r[studyCol]),
             conduct: conductCol === -1 ? '' : parseLevel(r[conductCol])
@@ -2313,23 +2398,34 @@
       return null;
     }
 
-    async function readGvcnFile(file) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      if (ext === 'xlsx' || ext === 'xls') {
-        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-        for (const name of wb.SheetNames) {
-          const ws = wb.Sheets[name];
-          if (!ws['!ref']) continue;
-          const found = parseContactSheets(XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }))
-            || parseSummaryTable(XLSX.utils.sheet_to_html(ws), file.name);
-          if (found) return found;
+    // Phiếu liên lạc: gom cả đoạn văn lẫn dòng bảng thành từng dòng theo đúng thứ tự trong file
+    function htmlToRows(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const rows = [];
+      const clean = t => t.replace(/\s+/g, ' ').trim();
+      const walk = node => {
+        for (const el of node.children) {
+          if (el.tagName === 'TABLE') {
+            if (el.querySelector('table')) walk(el);
+            else rows.push(...buildGrid(Array.from(el.querySelectorAll('tr'))).map(r => {
+              // Ô gộp ngang chỉ giữ chữ ở ô đầu
+              return Array.from(r, (c, i) => (i && c === r[i - 1] && !/^[\d.,]*$|^C?Đ$/.test(c || '') ? '' : c || ''));
+            }));
+          } else if (/^(P|H[1-6]|LI)$/.test(el.tagName) || !el.children.length) {
+            if (clean(el.textContent)) rows.push([clean(el.textContent)]);
+          } else walk(el);
         }
-        return null;
+      };
+      if (doc.body) walk(doc.body);
+      return rows;
+    }
+
+    async function readGvcnFile(file) {
+      for (const { name, html } of await readTables(file)) {
+        const found = parseContactSheets(htmlToRows(html)) || parseSummaryTable(html, `${file.name} lop ${name}`);
+        if (found) return found;
       }
-      const html = ext === 'docx'
-        ? (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value
-        : await file.text();
-      return parseSummaryTable(html, file.name);
+      return null;
     }
 
     function groupOf(student) {
@@ -2615,8 +2711,8 @@
         state.excelWorkbook = null;
         state.excelRows = [];
         state.results = [];
-        document.getElementById('wordFileName').textContent = 'Nhấn chọn hoặc kéo thả file Word vào đây';
-        document.getElementById('excelFileName').textContent = 'Nhấn chọn hoặc kéo thả file Excel nhận xét';
+        document.getElementById('wordFileName').textContent = 'Nhấn chọn hoặc kéo thả bảng điểm vào đây';
+        document.getElementById('excelFileName').textContent = 'Nhấn chọn hoặc kéo thả file mẫu nhận xét';
         document.getElementById('wordStatusBadge').classList.add('hidden');
         document.getElementById('excelStatusBadge').classList.add('hidden');
         document.getElementById('wordInfoBar').classList.add('hidden');
