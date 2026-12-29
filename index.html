@@ -288,11 +288,23 @@
 
   <!-- Nhận xét của GVCN -->
   <main id="viewGvcn" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+    <div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
     <label id="gvcnDropZone" for="gvcnFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-purple-400 p-5 text-center cursor-pointer transition">
-      <span id="gvcnFileName" class="block text-sm font-semibold text-slate-900">Nhấn chọn hoặc kéo thả phiếu liên lạc / bảng tổng hợp kết quả học tập và rèn luyện</span>
+      <span class="block text-xs font-bold text-purple-700 mb-1">1. Kết quả học tập và rèn luyện</span>
+      <span id="gvcnFileName" class="block text-sm font-semibold text-slate-900 break-words">Phiếu liên lạc hoặc bảng tổng hợp của lớp</span>
       <span class="block text-xs text-slate-500 mt-1">File Excel hoặc Word, cần có điểm trung bình từng môn, kết quả học tập và kết quả rèn luyện.</span>
       <input id="gvcnFileInput" type="file" accept=".xlsx,.xls,.doc,.docx,.htm,.html" class="hidden" />
     </label>
+    <label id="gvcnFormZone" for="gvcnFormInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-400 p-5 text-center cursor-pointer transition">
+      <span class="block text-xs font-bold text-emerald-700 mb-1">2. Phiếu mẫu để xuất ra</span>
+      <span id="gvcnFormName" class="block text-sm font-semibold text-slate-900 break-words">Phiếu nhận xét GVCN tải từ phần mềm của trường</span>
+      <span class="block text-xs text-slate-500 mt-1">File .xlsx "Kết quả GVCN" của đúng lớp, đúng học kỳ. App điền vào chính phiếu này để nạp lại được.</span>
+      <input id="gvcnFormInput" type="file" accept=".xlsx" class="hidden" />
+    </label>
+    </div>
+    <p id="gvcnFormInfo" class="mt-3 text-sm font-medium text-emerald-700" aria-live="polite"></p>
+    </div>
     <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
       <summary class="text-sm font-semibold text-slate-900 cursor-pointer">Mức điểm cần nhắc và 16 câu nhận xét mẫu (bấm để xem, sửa)</summary>
       <div id="gvcnLimits" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
@@ -2297,7 +2309,7 @@
       { key: 'yeu', label: 'Yếu', from: 0, limit: 4.5, color: 'rose' }
     ];
     const defaultLimits = () => Object.fromEntries(GVCN_GROUPS.map(g => [g.key, g.limit]));
-    const gvcn = { cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
+    const gvcn = { form: null, cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
 
     // Nhận tên môn trong tiêu đề cột
     const SUBJECT_PATTERNS = [
@@ -2448,6 +2460,7 @@
 
     function renderGvcn() {
       gvcn.students.forEach(analyzeStudent);
+      renderGvcnForm();
       const has = gvcn.students.length > 0;
       document.getElementById('gvcnPanel').classList.toggle('hidden', !has);
       if (!has) return;
@@ -2471,6 +2484,195 @@
           <td class="px-3 py-3 text-rose-700" data-label="Môn cần cố gắng">${esc(weakText(s)) || '<span class="text-slate-400">Không</span>'}</td>
           <td class="px-3 py-3"><textarea data-g="${i}" rows="4" aria-label="Nhận xét ${esc(s.name)}" class="gvcn-comment w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400 leading-snug resize-y">${esc(s.comment)}</textarea></td>
         </tr>`).join('');
+    }
+
+    // ---- Phiếu "Kết quả GVCN" của phần mềm trường: điền thẳng vào file gốc để nạp lại được ----
+    const CONDUCT_CODES = { 'Tốt': 'T', 'Khá': 'K', 'Đạt': 'Đ', 'Chưa đạt': 'C' };
+    const cellText = v => String(v === null || v === undefined ? '' : v).normalize('NFC').trim();
+
+    // Trả về null nếu file không phải phiếu GVCN
+    async function readGvcnForm(file) {
+      if (!/\.xlsx$/i.test(file.name)) return null;
+      const buffer = await file.arrayBuffer();
+      const head = new Uint8Array(buffer.slice(0, 2));
+      if (head[0] !== 0x50 || head[1] !== 0x4b) return null;
+      const wb = XLSX.read(buffer, { type: 'array' });
+      for (const sheetName of wb.SheetNames) {
+        const ws = wb.Sheets[sheetName];
+        if (!ws['!ref']) continue;
+        // range: 0 để số dòng luôn khớp với số dòng trong Excel
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true, range: 0 });
+        const h = rows.slice(0, 20).findIndex(r => r.some(isNameHeader) && r.some(c => /^nhan xet cua (gvcn|giao vien chu nhiem)$/.test(removeVietnameseTones(c))));
+        if (h === -1) continue;
+        const find = re => rows[h].findIndex(c => re.test(removeVietnameseTones(c)));
+        const nameCol = rows[h].findIndex(isNameHeader);
+        const readName = makeNameReader(rows, h, nameCol);
+        const cols = { conduct: find(/ren luyen/), reason: find(/^can cu/), comment: find(/^nhan xet cua/) };
+        const students = rows.map((r, i) => ({ row: i + 1, name: i > h ? readName(r) : '', values: r })).filter(s => /\p{L}/u.test(s.name));
+        if (!students.length) continue;
+        return { fileName: file.name, buffer, sheetName, cols, students, cls: detectClass(rows.slice(0, h).map(r => r.join(' ')).join(' \n ')) };
+      }
+      return null;
+    }
+
+    // Ghép học sinh trong phiếu với bảng điểm theo họ tên (có dấu trước, bỏ dấu chỉ khi không nhầm được)
+    function matchGvcnForm(form) {
+      const pool = gvcn.students.slice();
+      const take = test => pool.filter(test);
+      const pairs = form.students.map(f => {
+        const same = take(s => normalizeText(s.name) === normalizeText(f.name));
+        if (same.length) {
+          pool.splice(pool.indexOf(same[0]), 1);
+          return { form: f, student: same[0] };
+        }
+        return { form: f, student: null };
+      });
+      pairs.filter(p => !p.student).forEach(p => {
+        const loose = take(s => removeVietnameseTones(s.name) === removeVietnameseTones(p.form.name));
+        const rivals = pairs.filter(x => !x.student && removeVietnameseTones(x.form.name) === removeVietnameseTones(p.form.name));
+        if (loose.length === 1 && rivals.length === 1) {
+          pool.splice(pool.indexOf(loose[0]), 1);
+          p.student = loose[0];
+        }
+      });
+      return { pairs, extra: pool };
+    }
+
+    // Sửa đúng các ô cần điền trong file .xlsx gốc, mọi phần khác (mã lớp ẩn, danh sách chọn, định dạng) giữ nguyên
+    function fillGvcnForm(form, pairs) {
+      const zip = XLSX.CFB.read(new Uint8Array(form.buffer), { type: 'array' });
+      const entry = path => {
+        const i = zip.FullPaths.findIndex(p => p.replace(/^[^/]*\//, '') === path);
+        return i === -1 ? null : zip.FileIndex[i];
+      };
+      const readXml = path => new DOMParser().parseFromString(new TextDecoder('utf-8').decode(new Uint8Array(entry(path).content)), 'application/xml');
+      const writeXml = (path, doc) => {
+        const text = new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/, '');
+        const bytes = new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + text);
+        const e = entry(path);
+        e.content = bytes;
+        e.size = bytes.length;
+      };
+      const all = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag));
+
+      const sheetEl = all(readXml('xl/workbook.xml'), 'sheet').find(s => s.getAttribute('name').normalize('NFC') === form.sheetName.normalize('NFC'));
+      const relId = Array.from(sheetEl.attributes).find(a => a.localName === 'id' && a.name !== 'sheetId').value;
+      const target = all(readXml('xl/_rels/workbook.xml.rels'), 'Relationship').find(r => r.getAttribute('Id') === relId).getAttribute('Target');
+      const sheetPath = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+      const sheet = readXml(sheetPath);
+      const NS = sheet.documentElement.namespaceURI;
+      const shared = entry('xl/sharedStrings.xml') ? readXml('xl/sharedStrings.xml') : null;
+      let added = 0;
+
+      const rowEls = new Map(all(sheet, 'row').map(r => [+r.getAttribute('r'), r]));
+      const setCell = (rowNo, col, text) => {
+        const rowEl = rowEls.get(rowNo);
+        const ref = XLSX.utils.encode_cell({ r: rowNo - 1, c: col });
+        const cells = Array.from(rowEl.children);
+        let c = cells.find(x => x.getAttribute('r') === ref);
+        if (!c) {
+          c = sheet.createElementNS(NS, 'c');
+          c.setAttribute('r', ref);
+          rowEl.insertBefore(c, cells.find(x => XLSX.utils.decode_cell(x.getAttribute('r')).c > col) || null);
+        }
+        while (c.firstChild) c.removeChild(c.firstChild);
+        if (shared) {
+          const sst = shared.documentElement;
+          const si = shared.createElementNS(sst.namespaceURI, 'si');
+          const t = shared.createElementNS(sst.namespaceURI, 't');
+          t.textContent = text;
+          si.appendChild(t);
+          const index = Array.from(sst.children).filter(x => x.localName === 'si').length;
+          sst.appendChild(si);
+          c.setAttribute('t', 's');
+          const v = sheet.createElementNS(NS, 'v');
+          v.textContent = index;
+          c.appendChild(v);
+        } else {
+          c.setAttribute('t', 'inlineStr');
+          const is = sheet.createElementNS(NS, 'is');
+          const t = sheet.createElementNS(NS, 't');
+          t.textContent = text;
+          is.appendChild(t);
+          c.appendChild(is);
+        }
+        added++;
+      };
+
+      pairs.filter(p => p.student).forEach(({ form: f, student: s }) => {
+        const code = CONDUCT_CODES[s.conduct];
+        // Mức rèn luyện đã có sẵn trong phiếu thì giữ nguyên
+        if (form.cols.conduct !== -1 && code && !cellText(f.values[form.cols.conduct])) setCell(f.row, form.cols.conduct, code);
+        const comment = cellText(s.comment).replace(/\s+/g, ' ');
+        if (!comment) return;
+        setCell(f.row, form.cols.comment, comment);
+        // Nới dòng cho đủ thấy hết nhận xét
+        const rowEl = rowEls.get(f.row);
+        const height = Math.ceil(comment.length / 62) * 15 + 5;
+        if (height > (parseFloat(rowEl.getAttribute('ht')) || 0)) {
+          rowEl.setAttribute('ht', height);
+          rowEl.setAttribute('customHeight', '1');
+        }
+      });
+
+      if (shared && added) {
+        const sst = shared.documentElement;
+        const total = Array.from(sst.children).filter(x => x.localName === 'si').length;
+        sst.setAttribute('uniqueCount', total);
+        sst.setAttribute('count', (parseInt(sst.getAttribute('count'), 10) || total) + added);
+        writeXml('xl/sharedStrings.xml', shared);
+      }
+      writeXml(sheetPath, sheet);
+      return new Uint8Array(XLSX.CFB.write(zip, { fileType: 'zip', type: 'array', compression: true }));
+    }
+
+    function downloadXlsx(bytes, name) {
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    function renderGvcnForm() {
+      const form = gvcn.form;
+      const el = document.getElementById('gvcnFormInfo');
+      document.getElementById('gvcnFormName').textContent = form ? form.fileName : 'Phiếu nhận xét GVCN tải từ phần mềm của trường';
+      if (!form) {
+        el.textContent = '';
+        return;
+      }
+      if (!gvcn.students.length) {
+        el.textContent = `Phiếu${form.cls ? ' lớp ' + form.cls : ''}: ${form.students.length} học sinh. Hãy tải thêm kết quả học tập, rèn luyện ở ô số 1.`;
+        return;
+      }
+      const { pairs, extra } = matchGvcnForm(form);
+      const missing = pairs.filter(p => !p.student).map(p => p.form.name);
+      const wrongClass = form.cls && gvcn.cls && form.cls !== gvcn.cls;
+      const needReason = pairs.filter(p => p.student && p.student.conduct === 'Chưa đạt' && form.cols.reason !== -1 && !cellText(p.form.values[form.cols.reason])).map(p => p.form.name);
+      el.textContent = [
+        wrongClass && `CHÚ Ý: phiếu là lớp ${form.cls} nhưng bảng điểm là lớp ${gvcn.cls}.`,
+        `Ghép được ${pairs.length - missing.length}/${pairs.length} học sinh trong phiếu.`,
+        missing.length && `Không có trong bảng điểm: ${missing.join(', ')}.`,
+        extra.length && `Không có trong phiếu: ${extra.map(s => s.name).join(', ')}.`,
+        needReason.length && `Rèn luyện Chưa đạt, thầy cô tự điền cột "Căn cứ" trong file xuất ra: ${needReason.join(', ')}.`
+      ].filter(Boolean).join(' ');
+      el.className = 'mt-3 text-sm font-medium ' + (wrongClass || missing.length || extra.length || needReason.length ? 'text-rose-700' : 'text-emerald-700');
+    }
+
+    // Không có phiếu của trường: vẫn xuất đúng thứ tự cột của mẫu, nhưng không có mã học sinh
+    function buildPlainGvcnSheet(cls) {
+      const ws = XLSX.utils.aoa_to_sheet([
+        [''], ['KẾT QUẢ RÈN LUYỆN VÀ NHẬN XÉT CỦA GIÁO VIÊN CHỦ NHIỆM'], ['PHIẾU NHẬP KẾT QUẢ RÈN LUYỆN'], [`Lớp ${cls}`], [''], [''],
+        ['STT', 'Mã học sinh', 'Họ và tên', 'Ngày sinh', 'Kết quả rèn luyện', 'Căn cứ (bắt buộc khi Chưa đạt)', 'Nhận xét của GVCN'],
+        ...gvcn.students.map((s, i) => [i + 1, '', s.name, '', CONDUCT_CODES[s.conduct] || '', '', s.comment])
+      ]);
+      ws['!cols'] = [5, 16, 28, 12, 16, 30, 70].map(wch => ({ wch }));
+      ws['!merges'] = [1, 2, 3].map(r => ({ s: { r, c: 0 }, e: { r, c: 6 } }));
+      return ws;
     }
 
     function saveGvcnConfig() {
@@ -2504,6 +2706,15 @@
     async function handleGvcnFile(file) {
       if (!file) return;
       try {
+        // Thả nhầm ô cũng được: app tự nhận ra phiếu của trường
+        const form = await readGvcnForm(file);
+        if (form) {
+          gvcn.form = form;
+          if (!document.getElementById('gvcnClass').value) document.getElementById('gvcnClass').value = form.cls;
+          renderGvcnForm();
+          showToast(`Đã nhận phiếu GVCN${form.cls ? ' lớp ' + esc(form.cls) : ''}: ${form.students.length} học sinh.`, 'success');
+          return;
+        }
         const data = await readGvcnFile(file);
         if (!data) throw new Error('Không tìm thấy phiếu liên lạc hoặc bảng tổng hợp có cột Họ và tên trong file này.');
         if (gvcn.students.some(s => s.edited) && !confirm('Các nhận xét đã sửa tay của danh sách đang mở sẽ mất. Mở file mới?')) return;
@@ -2529,17 +2740,27 @@
         return;
       }
       try {
-        const ws = XLSX.utils.aoa_to_sheet([
-          [`NHẬN XÉT CỦA GVCN LỚP ${cls.toUpperCase()}`], [],
-          ['STT', 'Họ và tên học sinh', 'Học tập', 'Rèn luyện', 'Nhóm theo điểm', 'Môn cần cố gắng', 'Nhận xét của GVCN'],
-          ...gvcn.students.map((s, i) => [i + 1, s.name, s.study, s.conduct, s.group ? s.group.label : '', weakText(s), s.comment])
-        ]);
-        ws['!cols'] = [6, 30, 10, 11, 15, 40, 130].map(wch => ({ wch }));
-        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 6 } }];
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Nhan xet GVCN');
         const name = `Nhận xét GVCN lớp ${cls.replace(/[\\/:*?"<>|]+/g, '-')}.xlsx`;
-        XLSX.writeFile(wb, name);
+        const tooLong = gvcn.students.filter(s => s.comment.length > 1000).map(s => s.name);
+        if (tooLong.length) {
+          showToast(`Nhận xét dài quá 1000 ký tự, phần mềm trường không nhận: ${esc(tooLong.join(', '))}.`, 'error');
+          return;
+        }
+        if (!gvcn.form) {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, buildPlainGvcnSheet(cls), 'Kết quả GVCN');
+          XLSX.writeFile(wb, name);
+          showToast('Đã xuất theo cột của mẫu, nhưng chưa có mã học sinh. Muốn nạp lại phần mềm trường, hãy tải phiếu của lớp vào ô số 2 rồi xuất lại.', 'warning');
+          return;
+        }
+        if (gvcn.form.cls && gvcn.cls && gvcn.form.cls !== gvcn.cls
+          && !confirm(`Phiếu là lớp ${gvcn.form.cls} nhưng bảng điểm là lớp ${gvcn.cls}. Vẫn xuất?`)) return;
+        const { pairs } = matchGvcnForm(gvcn.form);
+        if (!pairs.some(p => p.student)) {
+          showToast('Không ghép được học sinh nào giữa phiếu và bảng điểm. Hãy kiểm tra lại hai file có cùng lớp không.', 'error');
+          return;
+        }
+        downloadXlsx(fillGvcnForm(gvcn.form, pairs), name);
         showToast(`Đã xuất file "${esc(name)}"`, 'success');
       } catch (err) {
         console.error(err);
@@ -2565,6 +2786,8 @@
       });
       const input = document.getElementById('gvcnFileInput');
       setupDropZone('gvcnDropZone', 'gvcnFileInput', async file => { await handleGvcnFile(file); input.value = ''; });
+      const formInput = document.getElementById('gvcnFormInput');
+      setupDropZone('gvcnFormZone', 'gvcnFormInput', async file => { await handleGvcnFile(file); formInput.value = ''; });
       document.getElementById('gvcnOnlyWeak').addEventListener('change', renderGvcn);
       document.getElementById('btnGvcnExport').addEventListener('click', exportGvcn);
       document.getElementById('gvcnBody').addEventListener('input', e => {
