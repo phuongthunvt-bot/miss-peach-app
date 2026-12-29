@@ -366,7 +366,7 @@
     <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
       <summary class="text-sm font-semibold text-slate-900 cursor-pointer">Các câu nhận xét mẫu (bấm để xem, sửa)</summary>
       <p class="mt-2 text-sm text-slate-600">Em nào có điểm thi chưa tốt so với học lực thì app bỏ lời khen, bỏ lời khuyên chung ("hãy tự...", "tự đặt mục tiêu cao hơn...") và nối thêm một câu, nói rõ từng môn thi.</p>
-      <p class="mt-1 text-sm text-slate-600">Em nào rèn luyện Tốt, không môn nào dưới 6.5 và chỉ thiếu 1 môn là đạt danh hiệu thì app thêm câu động viên: học sinh giỏi cần 6 môn từ 8.0, học sinh xuất sắc cần 6 môn từ 9.0.</p>
+      <p class="mt-1 text-sm text-slate-600">Em nào rèn luyện Tốt, không môn nào dưới 6.5 và chỉ thiếu 1 môn là đạt danh hiệu thì app viết lời động viên riêng, nêu môn nên cố gắng: học sinh giỏi cần 6 môn từ 8.0, học sinh xuất sắc cần 6 môn từ 9.0.</p>
       <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       <div class="mt-3"><button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu nhận xét</button></div>
     </details>
@@ -3058,14 +3058,20 @@
     }
 
     // Danh hiệu: rèn luyện Tốt, không môn nào dưới 6.5 hay chưa đạt, ít nhất 6 môn từ 8.0 (giỏi) hoặc từ 9.0 (xuất sắc) trở lên.
-    // Em chỉ thiếu đúng 1 môn thì có câu động viên
+    // Em chỉ thiếu đúng 1 môn thì nhận lời động viên riêng thay cho câu mẫu
     function nextTitle(s) {
       if (!s.study || s.conduct !== 'Tốt' || s.groupTemp || s.subjects.some(x => x.fail)) return '';
-      const scores = s.subjects.map(x => x.score).filter(x => x !== undefined && x !== null);
-      if (scores.length < 6 || scores.some(x => x < 6.5)) return '';
-      const from = min => scores.filter(x => x >= min).length;
-      if (s.study === 'Tốt') return from(9) === 5 ? 'Em đã rất gần danh hiệu học sinh xuất sắc, chỉ cần thêm 1 môn từ 9.0 trở lên; thầy cô tin em sẽ làm được.' : '';
-      return from(8) === 5 ? 'Em đã rất gần danh hiệu học sinh giỏi, chỉ cần thêm 1 môn từ 8.0 trở lên; thầy cô tin em sẽ làm được.' : '';
+      const graded = s.subjects.filter(x => x.score !== undefined && x.score !== null);
+      if (graded.length < 6 || graded.some(x => x.score < 6.5)) return '';
+      const good = s.study === 'Tốt';
+      const min = good ? 9 : 8;
+      const below = graded.filter(x => x.score < min);
+      if (graded.length - below.length !== 5 || !below.length) return '';
+      // Kể môn cần chú ý; nếu các môn đó đều đã đủ mức thì kể thêm môn gần đủ mức nhất
+      const focus = s.need.slice();
+      if (!focus.some(x => below.some(y => y.name === x.name))) focus.push(below.reduce((a, b) => (b.score > a.score ? b : a)));
+      return (good ? 'Em học giỏi, rèn luyện tốt và có nhiều môn đạt kết quả rất cao.' : 'Em rèn luyện tốt, học đều các môn và có nhiều môn đạt kết quả cao.')
+        + ` Em cố gắng thêm một chút ở môn ${listNames(focus)} để hướng tới danh hiệu học sinh ${good ? 'xuất sắc' : 'giỏi'} cuối năm nhé.`;
     }
 
     function analyzeStudent(s) {
@@ -3079,14 +3085,17 @@
         .map(name => ({ name, avg: pick(s.subjects, name), exam: pick(s.exams || [], name) }));
       s.next = nextTitle(s);
       if (s.edited) return;
+      if (s.next) {
+        s.comment = s.next;
+        return;
+      }
       const top = s.study === 'Tốt' && s.conduct === 'Tốt' && !s.groupTemp && s.group && s.group.key === 'xs';
       const base = s.study && s.conduct ? gvcn.texts[top ? 'Xuất sắc_Tốt' : `${s.study}_${s.conduct}`] : '';
       const low = s.weak.filter(x => !x.fail), failed = s.weak.filter(x => x.fail);
       s.comment = [
         ...(s.examWeak.length ? [withoutPraise(base), examComment(s, withoutPraise(base))] : [base]),
         low.length && `TBM môn ${listNames(low)} còn thấp, em cần cố gắng hơn.`,
-        failed.length && `Môn ${listNames(failed)} chưa đạt, em cần cố gắng hơn.`,
-        s.next
+        failed.length && `Môn ${listNames(failed)} chưa đạt, em cần cố gắng hơn.`
       ].filter(Boolean).join(' ');
     }
 
@@ -3766,7 +3775,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.18';
+    const APP_VERSION = '2026-12-29.19';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
