@@ -352,7 +352,7 @@
           <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">3</span>
           <div>
             <h2 class="text-sm sm:text-base font-semibold text-slate-900">Thiết lập Nhận xét theo Khoảng điểm</h2>
-            <p class="text-xs text-slate-500">Mỗi dòng là một câu mẫu — ứng dụng tự xoay vòng/ngẫu nhiên để nhận xét tự nhiên hơn.</p>
+            <p class="text-xs text-slate-500">Mỗi dòng là một câu mẫu — khoảng nào có nhiều câu thì app tự chọn ngẫu nhiên cho từng em.</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -378,11 +378,9 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-4 text-xs text-slate-600">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="chkRandomize" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
-            <span>Chọn ngẫu nhiên câu mẫu trong cùng khoảng điểm</span>
-          </label>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="rulesStatus" class="text-slate-500"></span>
+          <button id="btnRulesReset" type="button" class="hidden px-3 py-1.5 font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Trả về lời gốc</button>
         </div>
         <button id="btnGenerateComments" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl shadow-md shadow-blue-200 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -691,23 +689,19 @@
       return state.passFailRules.find(r => r.gradeKey === key) || null;
     }
 
-    function pickComment(rule, seedIndex = 0, excludeText = '') {
+    function pickComment(rule, excludeText = '') {
       if (!rule || !rule.comments || rule.comments.length === 0) return '';
       const valid = rule.comments.map(c => c.trim()).filter(Boolean);
       if (valid.length === 0) return '';
       if (valid.length === 1) return valid[0];
 
-      const useRandom = document.getElementById('chkRandomize').checked;
       if (excludeText) {
         const filtered = valid.filter(c => c !== excludeText);
         if (filtered.length > 0) {
           return filtered[Math.floor(Math.random() * filtered.length)];
         }
       }
-      if (useRandom) {
-        return valid[Math.floor(Math.random() * valid.length)];
-      }
-      return valid[seedIndex % valid.length];
+      return valid[Math.floor(Math.random() * valid.length)];
     }
 
     function getBadgeClasses(color) {
@@ -1068,7 +1062,7 @@
           const rule = state.mode === 'passfail'
             ? findRuleForGrade(grade, avg)
             : (avg !== null ? findRuleForScore(avg) : null);
-          const comment = rule ? pickComment(rule, results.length) : '';
+          const comment = rule ? pickComment(rule) : '';
 
           results.push({
             excelRowIdx: r,
@@ -1088,7 +1082,7 @@
           const rule = state.mode === 'passfail'
             ? findRuleForGrade(s.grade, s.avg)
             : findRuleForScore(s.avg);
-          const comment = rule ? pickComment(rule, idx) : '';
+          const comment = rule ? pickComment(rule) : '';
           results.push({
             excelRowIdx: -1,
             stt: idx + 1,
@@ -1111,7 +1105,46 @@
     // =========================================================================
     // 7. RENDER UI: RULES, STATS, PREVIEW TABLE
     // =========================================================================
+    // Lời nhận xét và khoảng điểm giáo viên tự sửa: lưu trên máy của người đó
+    const RULES_KEY = 'nxmh_nhanxet_v1';
+    const sameRules = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const defaultRulesOfMode = () => (state.mode === 'passfail' ? DEFAULT_PASS_FAIL_RULES : DEFAULT_RULES);
+
+    function loadRules() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(RULES_KEY) || 'null');
+        const valid = list => Array.isArray(list) && list.length > 0 && list.every(r => r && Array.isArray(r.comments));
+        if (saved && valid(saved.rules)) state.rules = saved.rules;
+        if (saved && valid(saved.passFailRules) && saved.passFailRules.length === 2) state.passFailRules = saved.passFailRules;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function updateRulesStatus(text) {
+      const current = state.mode === 'passfail' ? state.passFailRules : state.rules;
+      const edited = !sameRules(current, defaultRulesOfMode());
+      document.getElementById('btnRulesReset').classList.toggle('hidden', !edited);
+      const el = document.getElementById('rulesStatus');
+      el.className = 'text-slate-600';
+      el.textContent = text || (edited ? 'Đang dùng lời của thầy cô, đã lưu trên máy này.' : 'Sửa trực tiếp ở trên, app tự lưu trên máy này cho lần sau.');
+    }
+
+    function saveRules() {
+      try {
+        const untouched = sameRules(state.rules, DEFAULT_RULES) && sameRules(state.passFailRules, DEFAULT_PASS_FAIL_RULES);
+        if (untouched) localStorage.removeItem(RULES_KEY);
+        else localStorage.setItem(RULES_KEY, JSON.stringify({ rules: state.rules, passFailRules: state.passFailRules }));
+        updateRulesStatus(state.results.length ? 'Đã lưu trên máy này. Bấm "Tạo lại toàn bộ nhận xét" để áp dụng.' : '');
+      } catch (err) {
+        console.error(err);
+        updateRulesStatus('CHƯA LƯU ĐƯỢC: trình duyệt không cho lưu.');
+        document.getElementById('rulesStatus').className = 'font-semibold text-rose-600';
+      }
+    }
+
     function renderRules() {
+      updateRulesStatus();
       const container = document.getElementById('rulesContainer');
       const btnAddRange = document.getElementById('btnAddRange');
       container.innerHTML = '';
@@ -1133,16 +1166,17 @@
             </div>
             <div>
               <textarea data-pf-idx="${index}" rows="2" placeholder="Nhập các câu nhận xét mẫu, mỗi câu 1 dòng..."
-                class="pf-rule-input w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 leading-relaxed">${rule.comments.join('\n')}</textarea>
+                class="pf-rule-input w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 leading-relaxed">${esc(rule.comments.join('\n'))}</textarea>
             </div>
           `;
           container.appendChild(card);
         });
 
         container.querySelectorAll('.pf-rule-input').forEach(el => {
-          el.addEventListener('change', (e) => {
+          el.addEventListener('input', (e) => {
             const idx = parseInt(e.target.dataset.pfIdx, 10);
             state.passFailRules[idx].comments = e.target.value.split('\n').map(l => l.trim()).filter(Boolean);
+            saveRules();
           });
         });
         return;
@@ -1156,7 +1190,7 @@
         card.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${badgeCls}">${rule.label || 'Khoảng điểm'}</span>
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${badgeCls}">${esc(rule.label || 'Khoảng điểm')}</span>
               <div class="flex items-center gap-1.5 text-xs">
                 <span class="text-slate-500">Từ</span>
                 <input type="number" step="0.1" min="0" max="10" value="${rule.min}" data-idx="${index}" data-field="min"
@@ -1165,7 +1199,7 @@
                 <input type="number" step="0.1" min="0" max="10" value="${rule.max}" data-idx="${index}" data-field="max"
                   class="rule-input w-16 px-2 py-1 border border-slate-300 rounded-lg bg-white font-medium text-center focus:outline-none focus:ring-2 focus:ring-indigo-400" />
               </div>
-              <input type="text" value="${rule.label}" data-idx="${index}" data-field="label" placeholder="Tên mức (Tốt/Khá...)"
+              <input type="text" value="${esc(rule.label)}" data-idx="${index}" data-field="label" placeholder="Tên mức (Tốt/Khá...)"
                 class="rule-input w-32 px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
             </div>
             <button type="button" data-delete-idx="${index}" class="btn-delete-rule text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition cursor-pointer">
@@ -1174,14 +1208,14 @@
           </div>
           <div>
             <textarea data-idx="${index}" data-field="comments" rows="2" placeholder="Nhập các câu nhận xét mẫu, mỗi câu 1 dòng..."
-              class="rule-input w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 leading-relaxed">${rule.comments.join('\n')}</textarea>
+              class="rule-input w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 leading-relaxed">${esc(rule.comments.join('\n'))}</textarea>
           </div>
         `;
         container.appendChild(card);
       });
 
       container.querySelectorAll('.rule-input').forEach(el => {
-        el.addEventListener('change', (e) => {
+        el.addEventListener('input', (e) => {
           const idx = parseInt(e.target.dataset.idx, 10);
           const field = e.target.dataset.field;
           if (field === 'min' || field === 'max') {
@@ -1191,6 +1225,7 @@
           } else {
             state.rules[idx][field] = e.target.value;
           }
+          saveRules();
         });
       });
 
@@ -1203,6 +1238,7 @@
           }
           state.rules.splice(idx, 1);
           renderRules();
+          saveRules();
         });
       });
     }
@@ -1272,11 +1308,11 @@
             }
           </td>
           <td class="px-4 py-3 text-center">
-            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium border ${badgeCls}">${item.ruleLabel}</span>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium border ${badgeCls}">${esc(item.ruleLabel)}</span>
           </td>
           <td class="px-4 py-3">
             <textarea data-res-idx="${realIdx}" rows="3"
-              class="comment-edit w-full text-xs sm:text-sm px-3 py-1.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 leading-snug resize-y">${item.comment}</textarea>
+              class="comment-edit w-full text-xs sm:text-sm px-3 py-1.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 leading-snug resize-y">${esc(item.comment)}</textarea>
           </td>
           <td class="px-4 py-3 text-center">
             <button type="button" data-reroll-idx="${realIdx}" title="Đổi câu nhận xét khác"
@@ -1306,7 +1342,7 @@
             showToast('Khoảng điểm này mới có 1 câu mẫu. Thêm câu ở mục 3 (mỗi câu 1 dòng) để đổi được.', 'info');
             return;
           }
-          item.comment = pickComment(item.rule, idx, item.comment);
+          item.comment = pickComment(item.rule, item.comment);
           renderPreviewTable();
         });
       });
@@ -2095,7 +2131,17 @@
       });
       initBook();
       initConvert();
+      loadRules();
       renderRules();
+      document.getElementById('btnRulesReset').addEventListener('click', () => {
+        if (!confirm('Trả lời nhận xét và khoảng điểm ở mục này về như ban đầu? Lời thầy cô đã sửa ở mục này sẽ mất.')) return;
+        const fresh = JSON.parse(JSON.stringify(defaultRulesOfMode()));
+        if (state.mode === 'passfail') state.passFailRules = fresh;
+        else state.rules = fresh;
+        renderRules();
+        saveRules();
+        showToast('Đã trả về lời gốc.', 'success');
+      });
 
       const btnModeScore = document.getElementById('btnModeScore');
       const btnModePassFail = document.getElementById('btnModePassFail');
@@ -2146,6 +2192,7 @@
           comments: ['Nhập câu nhận xét mẫu cho khoảng điểm này.']
         });
         renderRules();
+        saveRules();
       });
 
       document.getElementById('btnToggleRules').addEventListener('click', (e) => {
