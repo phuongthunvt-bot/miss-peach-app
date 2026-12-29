@@ -349,7 +349,7 @@
     </section>
     <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
       <summary class="text-sm font-semibold text-slate-900 cursor-pointer">Các câu nhận xét mẫu (bấm để xem, sửa)</summary>
-      <p class="mt-2 text-sm text-slate-600">Em nào có điểm thi chưa tốt so với học lực thì app bỏ lời khen, bỏ câu "Hãy tự giữ vững phong độ..." và nối thêm một câu, nói rõ từng môn thi.</p>
+      <p class="mt-2 text-sm text-slate-600">Em nào có điểm thi chưa tốt so với học lực thì app bỏ lời khen, bỏ lời khuyên chung ("hãy tự...", "tự đặt mục tiêu cao hơn...") và nối thêm một câu, nói rõ từng môn thi.</p>
       <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       <div class="mt-3"><button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu nhận xét</button></div>
     </details>
@@ -2985,9 +2985,10 @@
 
     const listNames = list => list.map(x => x.name.replace('Lịch sử và Địa lí', 'Lịch sử & Địa lí')).join(', ');
 
-    // Có điểm thi chưa tốt thì bỏ "đáng khen", "được nêu gương" và câu "Hãy tự giữ vững phong độ..." trong câu mẫu
+    // Có điểm thi chưa tốt thì bỏ lời khen và lời khuyên học tập chung ("hãy tự...", "tự đặt mục tiêu...") trong câu mẫu,
+    // vì câu nối phía sau đã khuyên cụ thể. Lời nhắc về nề nếp, kỷ luật vẫn giữ.
     const withoutPraise = text => text.replace(/(,|tốt) (?:rất )?đáng khen(?: và được nêu gương)?(?=[.,;])/gi, (all, before) => (before === ',' ? '' : before))
-      .replace(/\s*Hãy (?:tự )?giữ vững phong độ[^.]*\./g, '').trim();
+      .replace(/(^|[.;,])\s*(?:(?:em )?hãy|mong em|tự đặt mục tiêu)\s[^.]*(?:\.|$)/gi, (all, before) => (/kỷ luật|nề nếp|tác phong|hành vi|thái độ|rèn luyện/i.test(all) ? all : before && '.')).trim();
 
     // Nối sau câu mẫu: môn nào thi chưa tốt so với học lực thì kể rõ tên
     function examComment(s, base) {
@@ -3658,7 +3659,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.14';
+    const APP_VERSION = '2026-12-29.15';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
