@@ -366,6 +366,7 @@
     <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
       <summary class="text-sm font-semibold text-slate-900 cursor-pointer">Các câu nhận xét mẫu (bấm để xem, sửa)</summary>
       <p class="mt-2 text-sm text-slate-600">Em nào có điểm thi chưa tốt so với học lực thì app bỏ lời khen, bỏ lời khuyên chung ("hãy tự...", "tự đặt mục tiêu cao hơn...") và nối thêm một câu, nói rõ từng môn thi.</p>
+      <p class="mt-1 text-sm text-slate-600">Em nào rèn luyện Tốt, không môn nào dưới 6.5 và chỉ thiếu 1 môn là đạt danh hiệu thì app thêm câu động viên: học sinh giỏi cần 6 môn từ 8.0, học sinh xuất sắc cần 6 môn từ 9.0.</p>
       <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       <div class="mt-3"><button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu nhận xét</button></div>
     </details>
@@ -3056,6 +3057,17 @@
       return GVCN_GROUPS.find(g => scores.filter(v => v >= g.from).length >= 6) || GVCN_GROUPS[GVCN_GROUPS.length - 1];
     }
 
+    // Danh hiệu: rèn luyện Tốt, không môn nào dưới 6.5 hay chưa đạt, ít nhất 6 môn từ 8.0 (giỏi) hoặc từ 9.0 (xuất sắc) trở lên.
+    // Em chỉ thiếu đúng 1 môn thì có câu động viên
+    function nextTitle(s) {
+      if (!s.study || s.conduct !== 'Tốt' || s.groupTemp || s.subjects.some(x => x.fail)) return '';
+      const scores = s.subjects.map(x => x.score).filter(x => x !== undefined && x !== null);
+      if (scores.length < 6 || scores.some(x => x < 6.5)) return '';
+      const from = min => scores.filter(x => x >= min).length;
+      if (s.study === 'Tốt') return from(9) === 5 ? 'Em đã rất gần danh hiệu học sinh xuất sắc, chỉ cần thêm 1 môn từ 9.0 trở lên; thầy cô tin em sẽ làm được.' : '';
+      return from(8) === 5 ? 'Em đã rất gần danh hiệu học sinh giỏi, chỉ cần thêm 1 môn từ 8.0 trở lên; thầy cô tin em sẽ làm được.' : '';
+    }
+
     function analyzeStudent(s) {
       s.group = groupOf(s);
       s.weak = s.subjects.filter(x => x.fail || (s.group && x.score !== undefined && x.score <= gvcn.limits[s.group.key]));
@@ -3065,6 +3077,7 @@
       const pick = (list, name) => list.find(x => x.name === name);
       s.need = names.filter(n => pick(s.weak, n) || pick(s.examWeak, n))
         .map(name => ({ name, avg: pick(s.subjects, name), exam: pick(s.exams || [], name) }));
+      s.next = nextTitle(s);
       if (s.edited) return;
       const top = s.study === 'Tốt' && s.conduct === 'Tốt' && !s.groupTemp && s.group && s.group.key === 'xs';
       const base = s.study && s.conduct ? gvcn.texts[top ? 'Xuất sắc_Tốt' : `${s.study}_${s.conduct}`] : '';
@@ -3072,7 +3085,8 @@
       s.comment = [
         ...(s.examWeak.length ? [withoutPraise(base), examComment(s, withoutPraise(base))] : [base]),
         low.length && `TBM môn ${listNames(low)} còn thấp, em cần cố gắng hơn.`,
-        failed.length && `Môn ${listNames(failed)} chưa đạt, em cần cố gắng hơn.`
+        failed.length && `Môn ${listNames(failed)} chưa đạt, em cần cố gắng hơn.`,
+        s.next
       ].filter(Boolean).join(' ');
     }
 
@@ -3752,7 +3766,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.17';
+    const APP_VERSION = '2026-12-29.18';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
