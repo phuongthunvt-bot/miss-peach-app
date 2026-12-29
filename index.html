@@ -335,7 +335,7 @@
     </section>
     <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
       <summary class="text-sm font-semibold text-slate-900 cursor-pointer">16 câu nhận xét mẫu (bấm để xem, sửa)</summary>
-      <p class="mt-2 text-sm text-slate-600">Dùng cho các em không có điểm thi thấp. Em nào có điểm thi thấp thì app viết câu riêng về điểm thi, nói rõ từng môn.</p>
+      <p class="mt-2 text-sm text-slate-600">App ghi thêm loại học lực (xuất sắc, giỏi...). Em nào có điểm thi thấp thì app nhắc rõ môn thi trước, rồi nối phần sau dấu chấm phẩy của câu mẫu.</p>
       <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       <div class="mt-3"><button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu nhận xét</button></div>
     </details>
@@ -2939,7 +2939,7 @@
       const base = s.study && s.conduct ? gvcn.texts[`${s.study}_${s.conduct}`] : '';
       const low = s.weak.filter(x => !x.fail), failed = s.weak.filter(x => x.fail);
       s.comment = [
-        s.examWeak.length ? examComment(s) : base,
+        s.examWeak.length ? examComment(s, base) : [base && ['xuất sắc', 'giỏi'].includes(studyKind(s)) && `Học lực của em ở mức ${studyKind(s)}.`, base].filter(Boolean).join(' '),
         low.length && `TBM môn ${listNames(low)} còn thấp, em cần cố gắng hơn.`,
         failed.length && `Môn ${listNames(failed)} chưa đạt, em cần cố gắng hơn.`
       ].filter(Boolean).join(' ');
@@ -2947,8 +2947,22 @@
 
     const listNames = list => list.map(x => x.name.replace('Lịch sử và Địa lí', 'Lịch sử & Địa lí')).join(', ');
 
+    // Loại học lực ghi trong lời nhận xét: học tập Tốt thì chia thêm xuất sắc, giỏi theo điểm các môn
+    function studyKind(s) {
+      if (s.study !== 'Tốt') return (s.study || '').toLowerCase();
+      return !s.groupTemp && s.group && ['xs', 'gioi'].includes(s.group.key) ? s.group.label.toLowerCase() : 'tốt';
+    }
+
+    // Phần lời gốc (1 trong 16 câu) nối sau câu về điểm thi: học lực đã nói rồi nên chỉ giữ rèn luyện và lời khuyên
+    function baseAdvice(s, base) {
+      const cut = base.indexOf(';');
+      if (cut === -1) return base;
+      const conduct = { 'Tốt': 'Em rèn luyện tốt', 'Khá': 'Em rèn luyện khá', 'Đạt': 'Em rèn luyện đạt yêu cầu', 'Chưa đạt': 'Rèn luyện của em chưa đạt' }[s.conduct];
+      return `${conduct}; ${base.slice(cut + 1).trim()}`;
+    }
+
     // Em có điểm thi thấp: câu riêng về điểm thi, kể rõ môn. Chỉ nói "so với TBM" khi mọi môn kể ra đều thi thấp hơn TBM
-    function examComment(s) {
+    function examComment(s, base) {
       const below = s.examWeak.every(x => {
         const avg = s.subjects.find(y => y.name === x.name);
         return avg && x.score < avg.score;
@@ -2956,9 +2970,8 @@
       const exam = `điểm thi môn ${listNames(s.examWeak)} còn thấp${below ? ' so với TBM' : ''}`;
       const start = !s.study ? exam.replace('đ', 'Đ')
         : s.study === 'Chưa đạt' ? `Học lực của em chưa đạt yêu cầu và ${exam}`
-        : `Học lực của em duy trì ở mức ${s.study === 'Tốt' ? 'tốt (giỏi)' : s.study.toLowerCase()} nhưng ${exam}`;
-      const conduct = { 'Đạt': ' Em cũng cần nâng cao ý thức rèn luyện.', 'Chưa đạt': ' Rèn luyện chưa đạt, em cần nghiêm túc chấn chỉnh nề nếp.' }[s.conduct] || '';
-      return `${start}; em cần ôn luyện chăm chỉ, đúng phương pháp trước các kỳ thi nhé.${conduct}`;
+        : `Học lực của em duy trì ở mức ${studyKind(s)} nhưng ${exam}`;
+      return `${start}; em cần ôn luyện chăm chỉ, đúng phương pháp trước các kỳ thi nhé.${base ? ` ${baseAdvice(s, base)}` : ''}`;
     }
 
     const markText = x => (x.score !== undefined ? x.score : x.fail ? 'CĐ' : 'Đ');
@@ -3101,7 +3114,7 @@
           <td class="px-3 py-3" data-label="Rèn luyện">${level(s, i, 'conduct', 'Rèn luyện')}</td>
           <td class="px-3 py-3" data-label="Nhóm theo điểm">${s.group ? `<span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium border ${getBadgeClasses(s.group.color)}">${s.group.label}${s.groupTemp ? ' (tạm)' : ''}</span>` : '–'}</td>
           <td class="px-3 py-3 text-rose-700" data-label="Môn cần cố gắng">${esc(needText(s)) || '<span class="text-slate-400">Không</span>'}</td>
-          <td class="px-3 py-3"><textarea data-g="${i}" rows="4" aria-label="Nhận xét ${esc(s.name)}" class="gvcn-comment w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400 leading-snug resize-y">${esc(s.comment)}</textarea></td>
+          <td class="px-3 py-3"><textarea data-g="${i}" rows="6" aria-label="Nhận xét ${esc(s.name)}" class="gvcn-comment w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400 leading-snug resize-y">${esc(s.comment)}</textarea></td>
         </tr>`).join('');
     }
 
@@ -3564,7 +3577,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.6';
+    const APP_VERSION = '2026-12-29.7';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
