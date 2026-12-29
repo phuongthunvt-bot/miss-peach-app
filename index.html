@@ -27,6 +27,8 @@
       background-color: #ffe4e6 !important;
       color: #be123c;
     }
+    .conv-cfg:disabled { background: #f1f5f9; color: #334155; cursor: not-allowed; }
+    #cfgCode { -webkit-text-security: disc; }
     .conv-mode[data-mode="wrong"] { border-color: #e11d48; color: #be123c; background: #fff; }
     .conv-mode[data-mode="right"] { border-color: #059669; color: #047857; background: #fff; }
     .conv-mode[data-mode="wrong"].is-on { background: #e11d48; color: #fff; }
@@ -149,10 +151,18 @@
   <main id="viewConvert" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-700">
       <strong class="text-slate-900">Cấu trúc đề</strong>
-      <label>Bài I <input type="text" inputmode="numeric" data-cfg="part1" class="conv-cfg w-16 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> câu</label>
-      <label>Còn lại <input type="text" inputmode="numeric" data-cfg="part2" class="conv-cfg w-16 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> câu</label>
-      <label>Mỗi câu <input type="text" inputmode="decimal" data-cfg="point" class="conv-cfg w-20 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> điểm</label>
+      <label>Bài I <input disabled type="text" inputmode="numeric" data-cfg="part1" class="conv-cfg w-16 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> câu</label>
+      <label>Còn lại <input disabled type="text" inputmode="numeric" data-cfg="part2" class="conv-cfg w-16 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> câu</label>
+      <label>Mỗi câu <input disabled type="text" inputmode="decimal" data-cfg="point" class="conv-cfg w-20 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> điểm</label>
       <span id="convSummary" class="font-medium text-orange-700"></span>
+      <div class="ml-auto flex items-center gap-2">
+        <form id="cfgCodeForm" class="hidden flex items-center gap-2">
+          <label for="cfgCode">Nhập mã</label>
+          <input id="cfgCode" type="text" inputmode="numeric" maxlength="4" autocomplete="off" class="w-20 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl transition cursor-pointer">Mở khóa</button>
+        </form>
+        <button id="btnCfgLock" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">🔒 Sửa cấu trúc</button>
+      </div>
     </div>
     <div class="max-w-3xl mx-auto grid grid-cols-2 gap-4">
       <button type="button" data-mode="wrong" aria-pressed="false" class="conv-mode flex items-center justify-center gap-3 rounded-2xl border-4 px-4 py-4 transition cursor-pointer">
@@ -1757,6 +1767,7 @@
       document.getElementById('viewComments').classList.toggle('hidden', view !== 'comments');
       document.querySelectorAll('.only-comments').forEach(el => el.classList.toggle('hidden', view !== 'comments'));
       document.getElementById('btnToggleBook').textContent = view === 'book' ? back : 'Sổ điểm các lớp';
+      if (view !== 'convert') setConfigLock('locked');
       document.getElementById('btnToggleConvert').textContent = view === 'convert' ? back : 'Đổi điểm';
       window.scrollTo(0, 0);
     }
@@ -1881,6 +1892,7 @@
     // 11. ĐỔI ĐIỂM CHẤM THI (theo số câu sai / số câu đúng)
     // =========================================================================
     const CONVERT_KEY = 'nxmh_doidiem_v1';
+    const CONFIG_CODE = '0000'; // Mã để sửa cấu trúc đề (chỉ để tránh sửa nhầm)
     let convertCfg = { part1: 14, part2: 26, point: 0.25 };
 
     const formatPoint = n => String(Math.round(n * 1000) / 1000);
@@ -1945,7 +1957,37 @@
       if (first) first.focus();
     }
 
+    // state: 'locked' | 'code' (đang hỏi mã) | 'open'
+    function setConfigLock(state) {
+      document.querySelectorAll('.conv-cfg').forEach(el => { el.disabled = state !== 'open'; });
+      document.getElementById('cfgCodeForm').classList.toggle('hidden', state !== 'code');
+      document.getElementById('btnCfgLock').textContent = { locked: '🔒 Sửa cấu trúc', code: 'Hủy', open: '✓ Xong, khóa lại' }[state];
+      document.getElementById('btnCfgLock').dataset.state = state;
+      const code = document.getElementById('cfgCode');
+      code.value = '';
+      code.classList.remove('score-bad');
+      if (state === 'code') code.focus();
+      if (state === 'open') document.querySelector('.conv-cfg').focus();
+    }
+
     function initConvert() {
+      setConfigLock('locked');
+      document.getElementById('btnCfgLock').addEventListener('click', e => {
+        setConfigLock(e.currentTarget.dataset.state === 'locked' ? 'code' : 'locked');
+      });
+      document.getElementById('cfgCodeForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const code = document.getElementById('cfgCode');
+        if (code.value.trim() === CONFIG_CODE) {
+          setConfigLock('open');
+          return;
+        }
+        showToast('Mã không đúng, cấu trúc đề vẫn khóa.', 'error');
+        code.value = '';
+        code.classList.add('score-bad');
+        code.focus();
+      });
+      document.getElementById('cfgCode').addEventListener('input', e => e.target.classList.remove('score-bad'));
       try {
         const saved = JSON.parse(localStorage.getItem(CONVERT_KEY) || 'null');
         if (saved && saved.part1 >= 0 && saved.part2 >= 0 && saved.point > 0) convertCfg = saved;
