@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miss Peach's app</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23fff1e6%22%2F%3E%3Cpath%20d%3D%22M32%2020C20%2012%209%2021%209%2034c0%2013%2011%2022%2023%2022s23-9%2023-22c0-13-11-22-23-14z%22%20fill%3D%22%23ff9e7a%22%2F%3E%3Cpath%20d%3D%22M32%2020c-6%209-7%2023%200%2036%22%20fill%3D%22none%22%20stroke%3D%22%23e8744f%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M33%2019c1-9%209-13%2018-11-1%208-9%2013-18%2011z%22%20fill%3D%22%234caf6d%22%2F%3E%3Cpath%20d%3D%22M32%2020c0-5-1-8-4-11%22%20fill%3D%22none%22%20stroke%3D%22%237a5230%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS for reading & writing Excel files -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Mammoth.js for parsing .docx Word files -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .drop-active {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+    }
+    .score-bad {
+      background-color: #ffe4e6 !important;
+      color: #be123c;
+    }
+    .conv-mode[data-mode="wrong"] { border-color: #e11d48; color: #be123c; background: #fff; }
+    .conv-mode[data-mode="right"] { border-color: #059669; color: #047857; background: #fff; }
+    .conv-mode[data-mode="wrong"].is-on { background: #e11d48; color: #fff; }
+    .conv-mode[data-mode="right"].is-on { background: #047857; border-color: #047857; color: #fff; }
+    .conv-hit, .conv-hit strong {
+      background-color: #1e293b !important;
+      color: #fff !important;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-in {
+      animation: slideIn 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#fff1e6"/><path d="M32 20C20 12 9 21 9 34c0 13 11 22 23 22s23-9 23-22c0-13-11-22-23-14z" fill="#ff9e7a"/><path d="M32 20c-6 9-7 23 0 36" fill="none" stroke="#e8744f" stroke-width="2.5" stroke-linecap="round"/><path d="M33 19c1-9 9-13 18-11-1 8-9 13-18 11z" fill="#4caf6d"/><path d="M32 20c0-5-1-8-4-11" fill="none" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Miss Peach's app</h1>
+          <p class="text-xs text-slate-500">Sổ điểm các lớp & nhận xét môn học</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleBook" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Sổ điểm các lớp</button>
+        <button id="btnToggleConvert" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition cursor-pointer">Đổi điểm</button>
+        <button id="btnLoadDemo" type="button" class="only-comments inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Dùng dữ liệu mẫu (Lớp 6/5)
+        </button>
+        <button id="btnResetAll" type="button" class="only-comments inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Làm mới
+        </button>
+        <label for="classInput" class="only-comments inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600">
+          Lớp
+          <input id="classInput" type="text" placeholder="6/5" maxlength="10" autocomplete="off" title="Tự nhận từ file, cô có thể sửa lại. Dùng để đặt tên file Excel." class="w-16 px-2 py-2 text-center font-semibold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </label>
+        <button id="btnExportExcel" type="button" disabled title="Tải bảng điểm lên trước khi xuất" class="only-comments inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed rounded-xl shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Xuất Excel
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sổ điểm các lớp -->
+  <main id="viewBook" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+    <label id="bookDropZone" for="bookFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-400 p-5 text-center cursor-pointer transition">
+      <span class="block text-sm font-semibold text-slate-900">+ Thêm lớp: nhấn chọn hoặc kéo thả bảng điểm Word vào đây (chọn nhiều file cùng lúc được)</span>
+      <span class="block text-xs text-slate-500 mt-1">Mỗi file tạo một lớp, giữ đúng thứ tự học sinh và cột điểm; ô điểm để trống. Thả file "Sổ điểm" Excel đã xuất từ đây để lấy lại cả điểm.</span>
+      <input id="bookFileInput" type="file" multiple accept=".doc,.docx,.htm,.html,.xlsx,.xls" class="hidden" />
+    </label>
+    <div id="bookWipeBar" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+      <p id="bookWipeText" class="text-sm text-amber-900"></p>
+      <button id="btnBookWipe" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer">Xóa trắng năm học cũ</button>
+    </div>
+    <div id="bookTabs" class="flex flex-wrap gap-2"></div>
+    <p id="bookEmpty" class="text-center text-sm text-slate-500 py-10">Chưa có lớp nào. Hãy thêm bảng điểm của các lớp ở khung phía trên.</p>
+    <section id="bookPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="bookTitle" class="text-base font-bold text-slate-900"></h2>
+          <p id="bookMeta" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="bookSaveStatus" class="text-xs text-emerald-700"></span>
+          <button id="btnBookSave" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer text-white bg-blue-600 hover:bg-blue-700">Lưu điểm</button>
+          <button id="btnBookComment" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer text-indigo-700 bg-indigo-50 hover:bg-indigo-100">Nhận xét lớp này</button>
+          <button id="btnBookExport" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer text-white bg-emerald-600 hover:bg-emerald-700">Xuất Excel lớp này</button>
+          <button id="btnBookExportAll" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer text-emerald-700 bg-emerald-50 hover:bg-emerald-100">Xuất Excel tất cả lớp</button>
+          <button id="btnBookDelete" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer text-rose-600 hover:bg-rose-50">Xóa lớp</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto px-5 pb-3">
+        <table class="w-full border-collapse text-sm">
+          <thead id="bookHead"></thead>
+          <tbody id="bookBody"></tbody>
+        </table>
+      </div>
+      <p id="bookLockNote" class="px-5 pb-1 text-xs font-medium text-slate-600"></p>
+      <p class="px-5 pb-4 text-xs text-slate-500">ĐTBmhk = (thường xuyên × 1 + giữa kỳ × 2 + cuối kỳ × 3) ÷ tổng hệ số của các cột đã nhập. Ô trống không tính. Nhấn Enter để xuống học sinh kế tiếp; có thể dán cả cột điểm từ Excel.</p>
+    </section>
+  </main>
+
+  <!-- Đổi điểm chấm thi -->
+  <main id="viewConvert" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-700">
+      <strong class="text-slate-900">Cấu trúc đề</strong>
+      <label>Bài I <input type="text" inputmode="numeric" data-cfg="part1" class="conv-cfg w-16 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> câu</label>
+      <label>Còn lại <input type="text" inputmode="numeric" data-cfg="part2" class="conv-cfg w-16 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> câu</label>
+      <label>Mỗi câu <input type="text" inputmode="decimal" data-cfg="point" class="conv-cfg w-20 mx-1 py-1 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" /> điểm</label>
+      <span id="convSummary" class="font-medium text-orange-700"></span>
+    </div>
+    <div class="max-w-3xl mx-auto grid grid-cols-2 gap-4">
+      <button type="button" data-mode="wrong" aria-pressed="false" class="conv-mode flex items-center justify-center gap-3 rounded-2xl border-4 px-4 py-4 transition cursor-pointer">
+        <span class="text-4xl font-black leading-none" aria-hidden="true">✗</span>
+        <span class="text-left"><span class="block text-xl font-extrabold">Đếm câu SAI</span><span class="block text-sm font-medium">Tôi nhập số câu sai</span></span>
+      </button>
+      <button type="button" data-mode="right" aria-pressed="false" class="conv-mode flex items-center justify-center gap-3 rounded-2xl border-4 px-4 py-4 transition cursor-pointer">
+        <span class="text-4xl font-black leading-none" aria-hidden="true">✓</span>
+        <span class="text-left"><span class="block text-xl font-extrabold">Đếm câu ĐÚNG</span><span class="block text-sm font-medium">Tôi nhập số câu đúng</span></span>
+      </button>
+    </div>
+    <p id="convPick" class="text-center text-base font-semibold text-slate-700 py-8">Thầy cô chọn một trong hai cách đếm ở trên để bắt đầu chấm.</p>
+    <div class="max-w-3xl mx-auto">
+      <section data-kind="wrong" class="conv-card hidden bg-white rounded-2xl border-4 border-rose-600 shadow-sm p-5">
+        <div class="-mx-5 -mt-5 px-5 py-3 bg-rose-600 rounded-t-lg flex items-center justify-between gap-3">
+          <h2 class="text-xl font-extrabold text-white">✗ ĐANG NHẬP SỐ CÂU SAI</h2>
+          <button type="button" class="conv-clear px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">Xóa ô</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <label class="block text-sm font-medium text-slate-700">Bài I: số câu <strong class="text-rose-700">SAI</strong>
+            <input type="text" inputmode="numeric" autocomplete="off" data-part="0" class="conv-input mt-1 w-full py-3 text-3xl text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <span data-max="0" class="block mt-1 text-xs font-normal text-slate-500"></span>
+          </label>
+          <label class="block text-sm font-medium text-slate-700">Còn lại: số câu <strong class="text-rose-700">SAI</strong>
+            <input type="text" inputmode="numeric" autocomplete="off" data-part="1" class="conv-input mt-1 w-full py-3 text-3xl text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <span data-max="1" class="block mt-1 text-xs font-normal text-slate-500"></span>
+          </label>
+        </div>
+        <div class="mt-4 rounded-xl bg-rose-50 p-4 text-center" aria-live="polite">
+          <div class="text-sm text-slate-600">Tổng số câu sai: <strong class="conv-total text-slate-900">–</strong> · Số câu đúng: <strong class="conv-other text-slate-900">–</strong></div>
+          <div class="text-sm text-slate-600 mt-2">Điểm bài thi</div>
+          <div class="conv-score text-6xl font-extrabold text-rose-700 leading-tight">–</div>
+          <div class="conv-note text-xs text-slate-600 min-h-[1rem]"></div>
+        </div>
+        <h3 class="mt-4 mb-2 text-xs font-semibold text-slate-600">Bảng tra nhanh: tổng số câu sai → điểm</h3>
+        <div class="conv-lookup grid grid-cols-5 sm:grid-cols-7 gap-1"></div>
+      </section>
+      <section data-kind="right" class="conv-card hidden bg-white rounded-2xl border-4 border-emerald-700 shadow-sm p-5">
+        <div class="-mx-5 -mt-5 px-5 py-3 bg-emerald-700 rounded-t-lg flex items-center justify-between gap-3">
+          <h2 class="text-xl font-extrabold text-white">✓ ĐANG NHẬP SỐ CÂU ĐÚNG</h2>
+          <button type="button" class="conv-clear px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">Xóa ô</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <label class="block text-sm font-medium text-slate-700">Bài I: số câu <strong class="text-emerald-700">ĐÚNG</strong>
+            <input type="text" inputmode="numeric" autocomplete="off" data-part="0" class="conv-input mt-1 w-full py-3 text-3xl text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <span data-max="0" class="block mt-1 text-xs font-normal text-slate-500"></span>
+          </label>
+          <label class="block text-sm font-medium text-slate-700">Còn lại: số câu <strong class="text-emerald-700">ĐÚNG</strong>
+            <input type="text" inputmode="numeric" autocomplete="off" data-part="1" class="conv-input mt-1 w-full py-3 text-3xl text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <span data-max="1" class="block mt-1 text-xs font-normal text-slate-500"></span>
+          </label>
+        </div>
+        <div class="mt-4 rounded-xl bg-emerald-50 p-4 text-center" aria-live="polite">
+          <div class="text-sm text-slate-600">Tổng số câu đúng: <strong class="conv-total text-slate-900">–</strong> · Số câu sai: <strong class="conv-other text-slate-900">–</strong></div>
+          <div class="text-sm text-slate-600 mt-2">Điểm bài thi</div>
+          <div class="conv-score text-6xl font-extrabold text-emerald-700 leading-tight">–</div>
+          <div class="conv-note text-xs text-slate-600 min-h-[1rem]"></div>
+        </div>
+        <h3 class="mt-4 mb-2 text-xs font-semibold text-slate-600">Bảng tra nhanh: tổng số câu đúng → điểm</h3>
+        <div class="conv-lookup grid grid-cols-5 sm:grid-cols-7 gap-1"></div>
+      </section>
+    </div>
+    <p class="text-center text-xs text-slate-500">Gõ số câu Bài I, nhấn Enter, gõ số câu Còn lại là ra điểm. Nhấn Enter lần nữa để chấm bài tiếp theo.</p>
+  </main>
+
+  <main id="viewComments" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Step 1: Upload Files -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Upload Word -->
+      <div id="wordDropZone" class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-400 transition p-5 flex flex-col justify-between shadow-sm">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">1</span>
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">File Word Bảng Điểm (.doc / .docx)</h2>
+                <p class="text-xs text-slate-500">Chứa cột Họ tên và ĐTBmhk (Trung bình môn)</p>
+              </div>
+            </div>
+            <span id="wordStatusBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Đã tải</span>
+          </div>
+
+          <label for="wordFileInput" class="flex flex-col items-center justify-center py-6 px-4 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 cursor-pointer transition text-center">
+            <svg class="w-8 h-8 text-blue-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span class="text-sm font-medium text-slate-700" id="wordFileName">Nhấn chọn hoặc kéo thả file Word vào đây</span>
+            <span class="text-xs text-slate-400 mt-1">Hỗ trợ .docx, .doc (HTML bảng điểm vnEdu/SMAS)</span>
+            <input id="wordFileInput" type="file" accept=".doc,.docx,.htm,.html" class="hidden" />
+          </label>
+        </div>
+
+        <div id="wordInfoBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+          <span id="wordCountText">Tìm thấy 0 học sinh</span>
+          <span id="wordColText" class="text-blue-600 font-medium">Cột ĐTB: Tự động</span>
+        </div>
+      </div>
+
+      <!-- Upload Excel -->
+      <div id="excelDropZone" class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-400 transition p-5 flex flex-col justify-between shadow-sm">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">2</span>
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">File Excel Nhận Xét Môn (.xlsx / .xls)</h2>
+                <p class="text-xs text-slate-500">Tùy chọn — dùng để ghép đúng thứ tự & giữ mẫu xuất</p>
+              </div>
+            </div>
+            <span id="excelStatusBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Đã tải</span>
+          </div>
+
+          <label for="excelFileInput" class="flex flex-col items-center justify-center py-6 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 cursor-pointer transition text-center">
+            <svg class="w-8 h-8 text-emerald-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span class="text-sm font-medium text-slate-700" id="excelFileName">Nhấn chọn hoặc kéo thả file Excel nhận xét</span>
+            <span class="text-xs text-slate-400 mt-1">Nếu không tải lên, ứng dụng sẽ tạo mới file Excel từ Word</span>
+            <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          </label>
+        </div>
+
+        <div id="excelInfoBar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span id="excelCountText">Tìm thấy 0 dòng</span>
+          <div class="flex items-center gap-1.5">
+            <label for="excelSheetSelect" class="text-slate-500">Sheet:</label>
+            <select id="excelSheetSelect" class="border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Configurable Comment Rules by Score Range -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">3</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-slate-900">Thiết lập Nhận xét theo Khoảng điểm</h2>
+            <p class="text-xs text-slate-500">Mỗi dòng là một câu mẫu — ứng dụng tự xoay vòng/ngẫu nhiên để nhận xét tự nhiên hơn.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="btnModeScore" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+              Theo điểm (0–10)
+            </button>
+            <button id="btnModePassFail" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Môn Đạt / Chưa đạt
+            </button>
+          </div>
+          <button id="btnAddRange" type="button" class="inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer">
+            + Thêm khoảng điểm
+          </button>
+          <button id="btnToggleRules" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+            Thu gọn
+          </button>
+        </div>
+      </div>
+
+      <div id="rulesContainer" class="p-5 space-y-3">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-4 text-xs text-slate-600">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="chkRandomize" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>Chọn ngẫu nhiên câu mẫu trong cùng khoảng điểm</span>
+          </label>
+        </div>
+        <button id="btnGenerateComments" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl shadow-md shadow-blue-200 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+          </svg>
+          Tạo lại toàn bộ nhận xét
+        </button>
+      </div>
+    </section>
+
+    <!-- Summary Stats -->
+    <section id="statsSection" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs text-slate-500 font-medium">Tổng học sinh</div>
+        <div id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+        <div class="text-xs text-emerald-700 font-medium">Xuất sắc / Giỏi (8.0–10)</div>
+        <div id="statGood" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-sm">
+        <div class="text-xs text-blue-700 font-medium">Khá (6.5–7.9)</div>
+        <div id="statFair" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+        <div class="text-xs text-amber-700 font-medium">Đạt (5.0–6.4)</div>
+        <div id="statPass" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm col-span-2 sm:col-span-1">
+        <div class="text-xs text-rose-700 font-medium">Chưa đạt (&lt; 5.0)</div>
+        <div id="statLow" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+      </div>
+    </section>
+
+    <!-- Step 3: Preview & Export Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">4</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-slate-900">Bảng xem trước & Chỉnh sửa nhận xét</h2>
+            <p class="text-xs text-slate-500">Bạn có thể sửa trực tiếp từng câu nhận xét hoặc nhấn biểu tượng đổi câu khác.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <input id="searchInput" type="text" placeholder="Tìm học sinh..." class="pl-8 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-400 w-44 sm:w-56" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              <th class="px-4 py-3 w-12 text-center">STT</th>
+              <th class="px-4 py-3 min-w-[200px]">Họ và tên học sinh</th>
+              <th class="px-4 py-3 w-24 text-center">ĐTBmhk</th>
+              <th class="px-4 py-3 w-28 text-center">Mức xếp loại</th>
+              <th class="px-4 py-3 min-w-[320px]">Nhận xét môn học</th>
+              <th class="px-4 py-3 w-20 text-center">Đổi câu</th>
+            </tr>
+          </thead>
+          <tbody id="previewTableBody" class="divide-y divide-slate-100 text-sm">
+            <tr>
+              <td colspan="6" class="px-6 py-14 text-center text-slate-400">
+                <svg class="w-12 h-12 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p class="font-medium text-slate-500">Chưa có dữ liệu học sinh</p>
+                <p class="text-xs mt-1">Hãy tải file Word bảng điểm lên hoặc nhấn <strong class="text-indigo-600">Dùng dữ liệu mẫu (Lớp 6/5)</strong> để trải nghiệm ngay.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Guide Footer -->
+    <footer class="text-center text-xs text-slate-400 pb-6">
+      Mọi thao tác đọc và xuất file đều chạy trực tiếp trên trình duyệt của bạn — dữ liệu học sinh hoàn toàn bảo mật và không gửi lên máy chủ.
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT GENERAL COMMENT RULES & SAMPLE DATA
+    // =========================================================================
+    const DEFAULT_RULES = [
+      {
+        id: 'c1', min: 9.5, max: 10, label: 'Xuất sắc', color: 'emerald',
+        comments: [
+          'Em học tập rất xuất sắc, đáng để các bạn noi gương; mong em giữ vững phong độ và tiếp tục thử thách mình ở những dạng bài nâng cao.'
+        ]
+      },
+      {
+        id: 'c2', min: 8.8, max: 9.49, label: 'Giỏi', color: 'teal',
+        comments: [
+          'Em học giỏi, rất đáng khen; hãy duy trì sự tập trung và rèn thêm độ chắc chắn để tiến gần hơn tới mức xuất sắc.'
+        ]
+      },
+      {
+        id: 'c3', min: 8.0, max: 8.79, label: 'Tốt', color: 'cyan',
+        comments: [
+          'Em học tốt, cần phát huy thêm; chỉ cần cẩn thận hơn ở các chi tiết nhỏ là em sẽ bứt phá lên nhóm đầu.'
+        ]
+      },
+      {
+        id: 'c4', min: 6.5, max: 7.99, label: 'Khá', color: 'blue',
+        comments: [
+          'Em học khá, có nhiều tiềm năng; em nên ôn lại các ý trọng tâm để kết quả thêm vững vàng và trọn vẹn hơn.'
+        ]
+      },
+      {
+        id: 'c5', min: 5.0, max: 6.49, label: 'Đạt', color: 'amber',
+        comments: [
+          'Em có cố gắng; dành thêm chút thời gian ôn bài mỗi ngày sẽ giúp nền tảng của em chắc hơn nhiều.'
+        ]
+      },
+      {
+        id: 'c6', min: 3.5, max: 4.99, label: 'Chưa đạt', color: 'orange',
+        comments: [
+          'Em đang gặp khó khăn với cách học hiện tại; hãy tự điều chỉnh phương pháp và chăm chỉ luyện tập đều đặn hơn để cải thiện nhé.'
+        ]
+      },
+      {
+        id: 'c7', min: 0.0, max: 3.49, label: 'Chưa đạt', color: 'rose',
+        comments: [
+          'Kết quả lần này chưa như mong đợi; em cần tự sắp xếp lại kế hoạch học tập và bám sát bài vở ngay để kịp lấy lại đà, tránh thi lại.'
+        ]
+      }
+    ];
+
+    const DEFAULT_PASS_FAIL_RULES = [
+      {
+        id: 'pf_pass', gradeKey: 'pass', label: 'Đạt', color: 'emerald',
+        comments: [
+          'Hoàn thành yêu cầu chung, tự duy trì rèn luyện thêm và chủ động nâng cao.'
+        ]
+      },
+      {
+        id: 'pf_fail', gradeKey: 'fail', label: 'Chưa đạt', color: 'rose',
+        comments: [
+          'Chưa đạt yêu cầu, cần tự rèn luyện thêm bộ môn này.'
+        ]
+      }
+    ];
+
+    // DỮ LIỆU MẪU: tên và điểm đều không có thật
+    const DEMO_STUDENTS_6_5 = [
+      { stt: 1, name: 'Học sinh mẫu 01', avg: 9.7 },
+      { stt: 2, name: 'Học sinh mẫu 02', avg: 9.0 },
+      { stt: 3, name: 'Học sinh mẫu 03', avg: 8.5 },
+      { stt: 4, name: 'Học sinh mẫu 04', avg: 8.2 },
+      { stt: 5, name: 'Học sinh mẫu 05', avg: 7.6 },
+      { stt: 6, name: 'Học sinh mẫu 06', avg: 7.0 },
+      { stt: 7, name: 'Học sinh mẫu 07', avg: 6.5 },
+      { stt: 8, name: 'Học sinh mẫu 08', avg: 6.1 },
+      { stt: 9, name: 'Học sinh mẫu 09', avg: 5.4 },
+      { stt: 10, name: 'Học sinh mẫu 10', avg: 4.6 },
+      { stt: 11, name: 'Học sinh mẫu 11', avg: 3.8 },
+      { stt: 12, name: 'Học sinh mẫu 12', avg: 3.0 }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      mode: 'score',         // 'score' | 'passfail'
+      rules: JSON.parse(JSON.stringify(DEFAULT_RULES)),
+      passFailRules: JSON.parse(JSON.stringify(DEFAULT_PASS_FAIL_RULES)),
+      wordStudents: [],      // [{ stt, name, avg, grade }]
+      excelWorkbook: null,   // SheetJS workbook object
+      excelSheetName: '',
+      excelRows: [],         // 2D array of current Excel sheet
+      excelHeaderRowIdx: -1,
+      excelNameColIdx: -1,
+      excelCommentColIdx: -1,
+      excelAvgColIdx: -1,
+      excelFileNameOriginal: '',
+      wordClass: '',         // Lớp nhận ra từ file Word
+      excelClass: '',        // Lớp nhận ra từ file Excel
+      classEdited: false,    // Giáo viên đã tự gõ tên lớp
+      results: []            // Final merged rows displayed & exported
+    };
+
+    // =========================================================================
+    // 3. HELPER UTILITIES
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warning: 'bg-amber-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto animate-slide-in rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function normalizeText(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .normalize('NFC')
+        .replace(/\u00a0/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function removeVietnameseTones(str) {
+      return normalizeText(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    // Tìm tên lớp trong tên file / nội dung: "Lop-6-5", "Lớp: 6/5", "Lớp 6A1"...
+    // Ưu tiên tên đầy đủ (6/5) hơn chỉ có khối (6).
+    function detectClass(...sources) {
+      let gradeOnly = '';
+      for (const src of sources) {
+        const text = removeVietnameseTones(src).replace(/_/g, '-');
+        const re = /\blop[\s:.\-]*(1[0-2]|[1-9])(?:(\s*\/\s*|[.\-])(\d{1,2})|([a-z]\d{0,2}))?(?![a-z0-9])/g;
+        for (const m of text.matchAll(re)) {
+          if (m[3]) return m[1] + '/' + parseInt(m[3], 10);
+          if (m[4]) return m[1] + m[4].toUpperCase();
+          if (!gradeOnly) gradeOnly = m[1];
+        }
+      }
+      return gradeOnly;
+    }
+
+    function getPlainText(html) {
+      const doc = new DOMParser().parseFromString(html.replace(/</g, ' <'), 'text/html');
+      doc.querySelectorAll('style, script').forEach(el => el.remove());
+      return doc.body ? doc.body.textContent : '';
+    }
+
+    function refreshClassInput() {
+      if (!state.classEdited) {
+        const found = [state.wordClass, state.excelClass].filter(Boolean);
+        document.getElementById('classInput').value = found.find(c => c.length > 2) || found[0] || '';
+      }
+      updateExportHint();
+    }
+
+    function getExportFileName() {
+      const cls = document.getElementById('classInput').value.trim();
+      // Windows không cho dùng dấu "/" trong tên file nên 6/5 được ghi thành 6-5
+      return `Nhận xét môn học lớp ${cls.replace(/[\\/:*?"<>|]+/g, '-')}.xlsx`;
+    }
+
+    function updateExportHint() {
+      const btn = document.getElementById('btnExportExcel');
+      const cls = document.getElementById('classInput').value.trim();
+      btn.title = btn.disabled
+        ? 'Tải bảng điểm lên trước khi xuất'
+        : (cls ? `Tải về: ${getExportFileName()}` : 'Hãy nhập tên lớp trước khi xuất');
+    }
+
+    function parseScore(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const cleaned = String(val).replace(',', '.').replace(/[^0-9.]/g, '');
+      if (!cleaned) return null;
+      const num = parseFloat(cleaned);
+      if (isNaN(num) || num < 0 || num > 10) return null;
+      return Math.round(num * 100) / 100;
+    }
+
+    function parsePassFail(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const norm = removeVietnameseTones(val).replace(/[^a-z0-9]/g, '');
+      if (!norm) return null;
+      if (
+        norm === 'cd' ||
+        norm.includes('chuadat') ||
+        norm.includes('khongdat') ||
+        norm.includes('chuahoanthanh')
+      ) return 'fail';
+      if (
+        norm === 'd' ||
+        norm === 'dat' ||
+        norm.includes('hoanthanh')
+      ) return 'pass';
+      return null;
+    }
+
+    function findRuleForScore(score) {
+      if (score === null || score === undefined || isNaN(score)) return null;
+      const sorted = [...state.rules].sort((a, b) => b.min - a.min);
+      for (const r of sorted) {
+        if (score >= r.min && score <= r.max) return r;
+      }
+      // Fallback nearest upper boundary
+      for (const r of sorted) {
+        if (score >= r.min) return r;
+      }
+      return sorted[sorted.length - 1] || null;
+    }
+
+    function findRuleForGrade(gradeKey, fallbackScore = null) {
+      let key = gradeKey;
+      if (!key && fallbackScore !== null && !isNaN(fallbackScore)) {
+        key = fallbackScore >= 5.0 ? 'pass' : 'fail';
+      }
+      if (!key) return null;
+      return state.passFailRules.find(r => r.gradeKey === key) || null;
+    }
+
+    function pickComment(rule, seedIndex = 0, excludeText = '') {
+      if (!rule || !rule.comments || rule.comments.length === 0) return '';
+      const valid = rule.comments.map(c => c.trim()).filter(Boolean);
+      if (valid.length === 0) return '';
+      if (valid.length === 1) return valid[0];
+
+      const useRandom = document.getElementById('chkRandomize').checked;
+      if (excludeText) {
+        const filtered = valid.filter(c => c !== excludeText);
+        if (filtered.length > 0) {
+          return filtered[Math.floor(Math.random() * filtered.length)];
+        }
+      }
+      if (useRandom) {
+        return valid[Math.floor(Math.random() * valid.length)];
+      }
+      return valid[seedIndex % valid.length];
+    }
+
+    function getBadgeClasses(color) {
+      const map = {
+        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        teal: 'bg-teal-50 text-teal-700 border-teal-200',
+        cyan: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        orange: 'bg-orange-50 text-orange-700 border-orange-200',
+        blue: 'bg-blue-50 text-blue-700 border-blue-200',
+        amber: 'bg-amber-50 text-amber-700 border-amber-200',
+        rose: 'bg-rose-50 text-rose-700 border-rose-200',
+        indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+      };
+      return map[color] || map.blue;
+    }
+
+    // =========================================================================
+    // 4. PARSE WORD FILE (.docx via Mammoth, .doc HTML/Text fallback)
+    // =========================================================================
+    async function handleWordFile(file) {
+      if (!file) return;
+      document.getElementById('wordFileName').textContent = file.name;
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      try {
+        let htmlContent = '';
+        if (ext === 'docx') {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.convertToHtml({ arrayBuffer });
+          htmlContent = result.value;
+        } else {
+          // .doc files from vnEdu/SMAS are often HTML tables saved as .doc
+          const rawText = await file.text();
+          if (/<table/i.test(rawText) || /<html/i.test(rawText)) {
+            htmlContent = rawText;
+          } else {
+            // Try reading with UTF-8 / text extraction fallback
+            const students = extractStudentsFromPlainText(rawText);
+            if (students.length > 0) {
+              applyWordStudents(students, file.name, rawText);
+              return;
+            }
+            throw new Error('Không đọc được định dạng .doc nhị phân cũ. Vui lòng lưu file sang .docx (Save As → Word Document) rồi tải lại!');
+          }
+        }
+
+        const students = extractStudentsFromHTML(htmlContent);
+        if (students.length === 0) {
+          throw new Error('Không tìm thấy bảng điểm hợp lệ trong file Word.');
+        }
+        applyWordStudents(students, file.name, getPlainText(htmlContent));
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Lỗi khi đọc file Word.', 'error');
+      }
+    }
+
+    function buildGrid(rows) {
+      const grid = [];
+      for (let r = 0; r < rows.length; r++) {
+        if (!grid[r]) grid[r] = [];
+        let colIdx = 0;
+        const cells = Array.from(rows[r].querySelectorAll('th, td'));
+        for (const cell of cells) {
+          while (grid[r][colIdx] !== undefined) colIdx++;
+          const colspan = parseInt(cell.getAttribute('colspan') || '1', 10) || 1;
+          const rowspan = parseInt(cell.getAttribute('rowspan') || '1', 10) || 1;
+          const text = cell.textContent.replace(/\s+/g, ' ').trim();
+          for (let dr = 0; dr < rowspan; dr++) {
+            if (!grid[r + dr]) grid[r + dr] = [];
+            for (let dc = 0; dc < colspan; dc++) {
+              grid[r + dr][colIdx + dc] = text;
+            }
+          }
+          colIdx += colspan;
+        }
+      }
+      return grid;
+    }
+
+    function extractStudentsFromHTML(html) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const tables = Array.from(doc.querySelectorAll('table'));
+      const students = [];
+
+      for (const table of tables) {
+        const rows = Array.from(table.querySelectorAll('tr'));
+        if (rows.length < 2) continue;
+
+        // Xây dựng lưới cột thực tế có xử lý colspan & rowspan
+        // để không bị lệch cột khi bảng có tiêu đề gộp (như "Thường xuyên" gồm cột 1, 2)
+        const grid = buildGrid(rows);
+
+        let nameCol = -1;
+        let avgCol = -1;
+        let dataStartRow = 0;
+        let detectedAvgHeader = '';
+
+        // Dò tiêu đề trong 12 dòng đầu của lưới đã chuẩn hóa (tránh bỏ sót khi bảng gộp cả tiêu đề trường/lớp)
+        for (let r = 0; r < Math.min(12, grid.length); r++) {
+          const row = grid[r];
+          if (!row) continue;
+          row.forEach((cellText, cIdx) => {
+            const text = removeVietnameseTones(cellText);
+            if (
+              nameCol === -1 &&
+              (text.includes('ho va ten') ||
+                text.includes('ho ten') ||
+                text === 'ten hoc sinh' ||
+                text === 'hoc sinh' ||
+                text === 'ten')
+            ) {
+              nameCol = cIdx;
+              dataStartRow = Math.max(dataStartRow, r + 1);
+            }
+            if (
+              text.includes('dtbmhk') ||
+              text.includes('dtb') ||
+              text.includes('trung binh') ||
+              text.includes('tbm') ||
+              text === 'tb' ||
+              text.includes('danh gia') ||
+              text.includes('xep loai') ||
+              text.includes('muc dat') ||
+              text === 'ket qua'
+            ) {
+              avgCol = cIdx;
+              detectedAvgHeader = cellText;
+              dataStartRow = Math.max(dataStartRow, r + 1);
+            }
+          });
+        }
+
+        if (nameCol === -1) continue;
+
+        // Bỏ qua các dòng tiêu đề phụ (ví dụ dòng "1", "2" dưới "Thường xuyên")
+        while (dataStartRow < grid.length) {
+          const checkName = (grid[dataStartRow] && grid[dataStartRow][nameCol]) ? grid[dataStartRow][nameCol].trim() : '';
+          if (!checkName || removeVietnameseTones(checkName).includes('ho va ten') || removeVietnameseTones(checkName).includes('ho ten')) {
+            dataStartRow++;
+          } else {
+            break;
+          }
+        }
+
+        for (let r = dataStartRow; r < grid.length; r++) {
+          const row = grid[r];
+          if (!row || row.length < 2) continue;
+
+          const nameVal = (row[nameCol] || '').trim();
+          if (!nameVal || nameVal.length < 2 || /^\d+$/.test(nameVal)) continue;
+
+          let avgVal = null;
+          let gradeVal = null;
+          if (avgCol !== -1 && row[avgCol] !== undefined) {
+            avgVal = parseScore(row[avgCol]);
+            gradeVal = parsePassFail(row[avgCol]);
+          }
+          // Dự phòng: lấy số điểm hoặc Đ/CĐ hợp lệ cuối cùng trên dòng
+          if (avgVal === null && gradeVal === null) {
+            for (let c = row.length - 1; c > nameCol; c--) {
+              const g = parsePassFail(row[c]);
+              if (g !== null) {
+                gradeVal = g;
+                break;
+              }
+              const s = parseScore(row[c]);
+              if (s !== null) {
+                avgVal = s;
+                break;
+              }
+            }
+          }
+
+          if (avgVal !== null || gradeVal !== null) {
+            students.push({
+              stt: students.length + 1,
+              name: nameVal,
+              avg: avgVal,
+              grade: gradeVal
+            });
+          }
+        }
+
+        if (students.length > 0) {
+          const colInfoEl = document.getElementById('wordColText');
+          if (colInfoEl) {
+            colInfoEl.textContent = avgCol !== -1
+              ? `Cột ĐTB: ${detectedAvgHeader || 'ĐTBmhk'} (cột ${avgCol + 1})`
+              : 'Cột ĐTB: Cột cuối';
+          }
+          break;
+        }
+      }
+
+      return students;
+    }
+
+    function extractStudentsFromPlainText(text) {
+      const lines = text.split(/\r?\n/);
+      const students = [];
+      const lineRegex = /^\s*\d+\s+([A-ZÀ-Ỹa-zà-ỹ\s]{4,})\s+([\d.,\s]+)$/;
+      for (const line of lines) {
+        const m = line.match(lineRegex);
+        if (m) {
+          const name = m[1].trim();
+          const nums = m[2].trim().split(/\s+/).map(parseScore).filter(v => v !== null);
+          if (nums.length > 0) {
+            students.push({
+              stt: students.length + 1,
+              name,
+              avg: nums[nums.length - 1]
+            });
+          }
+        }
+      }
+      return students;
+    }
+
+    function applyWordStudents(students, fileName, contentText = '') {
+      state.wordStudents = students;
+      state.wordClass = detectClass(fileName, contentText);
+      state.classEdited = false;
+      refreshClassInput();
+      document.getElementById('wordStatusBadge').classList.remove('hidden');
+      document.getElementById('wordInfoBar').classList.remove('hidden');
+      document.getElementById('wordCountText').textContent = `Tìm thấy ${students.length} học sinh`;
+      showToast(`Đã đọc ${students.length} học sinh từ "${fileName}"`, 'success');
+      mergeAndGenerate();
+    }
+
+    // =========================================================================
+    // 5. PARSE EXCEL FILE (.xlsx / .xls / .csv)
+    // =========================================================================
+    async function handleExcelFile(file) {
+      if (!file) return;
+      document.getElementById('excelFileName').textContent = file.name;
+      state.excelFileNameOriginal = file.name;
+
+      try {
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data, { type: 'array' });
+        state.excelWorkbook = workbook;
+
+        const sheetSelect = document.getElementById('excelSheetSelect');
+        sheetSelect.innerHTML = '';
+        workbook.SheetNames.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sheetSelect.appendChild(opt);
+        });
+
+        state.excelSheetName = workbook.SheetNames[0];
+        parseExcelSheet(state.excelSheetName);
+
+        document.getElementById('excelStatusBadge').classList.remove('hidden');
+        document.getElementById('excelInfoBar').classList.remove('hidden');
+        showToast(`Đã tải file Excel "${file.name}"`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Không thể đọc file Excel. Vui lòng kiểm tra định dạng file.', 'error');
+      }
+    }
+
+    function parseExcelSheet(sheetName) {
+      if (!state.excelWorkbook) return;
+      const ws = state.excelWorkbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      state.excelRows = rows;
+      state.excelHeaderRowIdx = -1;
+      state.excelNameColIdx = -1;
+      state.excelCommentColIdx = -1;
+      state.excelAvgColIdx = -1;
+
+      // Bước 1: Tìm đúng dòng tiêu đề bảng (chứa cột "Họ và tên")
+      for (let r = 0; r < Math.min(20, rows.length); r++) {
+        const row = rows[r];
+        if (!Array.isArray(row)) continue;
+        const nameIdx = row.findIndex(cell => {
+          const text = removeVietnameseTones(cell);
+          return text === 'ho va ten' || text === 'ho ten' || text.includes('ho va ten') || text.includes('ho ten') || text === 'ten';
+        });
+        if (nameIdx !== -1) {
+          state.excelHeaderRowIdx = r;
+          state.excelNameColIdx = nameIdx;
+          break;
+        }
+      }
+
+      // Bước 2: Chỉ dò cột "Nhận xét" và "ĐTB" trên chính dòng tiêu đề đó (tránh nhận nhầm dòng tiêu đề lớn ở cột A)
+      if (state.excelHeaderRowIdx !== -1) {
+        const headerRow = rows[state.excelHeaderRowIdx];
+        headerRow.forEach((cell, cIdx) => {
+          const text = removeVietnameseTones(cell);
+          if (state.excelCommentColIdx === -1 && (text === 'nhan xet' || text.includes('nhan xet') || text === 'ghi chu' || text.includes('ghi chu'))) {
+            state.excelCommentColIdx = cIdx;
+          }
+          if (state.excelAvgColIdx === -1 && (text.includes('dtbmhk') || text.includes('dtb') || text.includes('trung binh') || text.includes('tbm'))) {
+            state.excelAvgColIdx = cIdx;
+          }
+        });
+      }
+
+      // Nhận tên lớp từ tên sheet, phần tiêu đề phía trên bảng, hoặc tên file
+      const topRows = rows.slice(0, state.excelHeaderRowIdx >= 0 ? state.excelHeaderRowIdx : 20);
+      state.excelClass = detectClass(
+        'lop ' + sheetName,
+        topRows.map(row => row.join(' ')).join(' \n '),
+        state.excelFileNameOriginal
+      );
+      refreshClassInput();
+
+      const dataRowsCount = state.excelHeaderRowIdx >= 0 ? Math.max(0, rows.length - state.excelHeaderRowIdx - 1) : rows.length;
+      document.getElementById('excelCountText').textContent = `Sheet "${sheetName}": ${dataRowsCount} dòng`;
+      mergeAndGenerate();
+    }
+
+    // =========================================================================
+    // 6. MERGE WORD + EXCEL & GENERATE COMMENTS
+    // =========================================================================
+    function mergeAndGenerate() {
+      const results = [];
+      // Ghép đúng họ tên có dấu trước. Chỉ ghép kiểu bỏ dấu khi không có em nào khác trùng.
+      // Hai em trùng hẳn họ tên thì ghép lần lượt theo thứ tự danh sách.
+      const exactMap = new Map(), looseMap = new Map();
+      const push = (map, key, s) => map.set(key, [...(map.get(key) || []), s]);
+      state.wordStudents.forEach(s => {
+        push(exactMap, normalizeText(s.name), s);
+        push(looseMap, removeVietnameseTones(s.name), s);
+      });
+      const findStudent = name => {
+        const same = exactMap.get(normalizeText(name));
+        if (same) return same.length > 1 ? same.shift() : same[0];
+        const loose = looseMap.get(removeVietnameseTones(name)) || [];
+        return loose.length === 1 ? loose[0] : undefined;
+      };
+
+      if (state.excelRows.length > 0 && state.excelHeaderRowIdx >= 0 && state.excelNameColIdx >= 0) {
+        // Drive by Excel rows order to preserve template perfectly
+        for (let r = state.excelHeaderRowIdx + 1; r < state.excelRows.length; r++) {
+          const row = state.excelRows[r];
+          if (!row) continue;
+          const name = String(row[state.excelNameColIdx] || '').trim();
+          if (!name) continue;
+
+          const matched = findStudent(name);
+          let avg = matched ? matched.avg : null;
+          let grade = matched ? matched.grade : null;
+          if (avg === null && state.excelAvgColIdx >= 0) {
+            avg = parseScore(row[state.excelAvgColIdx]);
+          }
+          if (grade === null && state.excelAvgColIdx >= 0) {
+            grade = parsePassFail(row[state.excelAvgColIdx]);
+          }
+
+          const rule = state.mode === 'passfail'
+            ? findRuleForGrade(grade, avg)
+            : (avg !== null ? findRuleForScore(avg) : null);
+          const comment = rule ? pickComment(rule, results.length) : '';
+
+          results.push({
+            excelRowIdx: r,
+            stt: results.length + 1,
+            name,
+            avg,
+            grade,
+            ruleLabel: rule ? rule.label : (state.mode === 'passfail' ? 'Chưa có đánh giá' : 'Chưa có điểm'),
+            ruleColor: rule ? rule.color : 'indigo',
+            comment,
+            rule
+          });
+        }
+      } else if (state.wordStudents.length > 0) {
+        // Drive directly by Word students
+        state.wordStudents.forEach((s, idx) => {
+          const rule = state.mode === 'passfail'
+            ? findRuleForGrade(s.grade, s.avg)
+            : findRuleForScore(s.avg);
+          const comment = rule ? pickComment(rule, idx) : '';
+          results.push({
+            excelRowIdx: -1,
+            stt: idx + 1,
+            name: s.name,
+            avg: s.avg,
+            grade: s.grade,
+            ruleLabel: rule ? rule.label : (state.mode === 'passfail' ? 'Chưa có đánh giá' : 'Chưa có điểm'),
+            ruleColor: rule ? rule.color : 'indigo',
+            comment,
+            rule
+          });
+        });
+      }
+
+      state.results = results;
+      renderPreviewTable();
+      updateStats();
+    }
+
+    // =========================================================================
+    // 7. RENDER UI: RULES, STATS, PREVIEW TABLE
+    // =========================================================================
+    function renderRules() {
+      const container = document.getElementById('rulesContainer');
+      const btnAddRange = document.getElementById('btnAddRange');
+      container.innerHTML = '';
+
+      if (state.mode === 'passfail') {
+        btnAddRange.classList.add('hidden');
+        state.passFailRules.forEach((rule, index) => {
+          const badgeCls = getBadgeClasses(rule.color);
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${badgeCls}">${rule.label}</span>
+                <span class="text-xs text-slate-500">
+                  ${rule.gradeKey === 'pass' ? 'Áp dụng cho học sinh ghi Đ / Đạt (hoặc điểm ≥ 5.0)' : 'Áp dụng cho học sinh ghi CĐ / Chưa đạt (hoặc điểm < 5.0)'}
+                </span>
+              </div>
+            </div>
+            <div>
+              <textarea data-pf-idx="${index}" rows="2" placeholder="Nhập các câu nhận xét mẫu, mỗi câu 1 dòng..."
+                class="pf-rule-input w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 leading-relaxed">${rule.comments.join('\n')}</textarea>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll('.pf-rule-input').forEach(el => {
+          el.addEventListener('change', (e) => {
+            const idx = parseInt(e.target.dataset.pfIdx, 10);
+            state.passFailRules[idx].comments = e.target.value.split('\n').map(l => l.trim()).filter(Boolean);
+          });
+        });
+        return;
+      }
+
+      btnAddRange.classList.remove('hidden');
+      state.rules.forEach((rule, index) => {
+        const badgeCls = getBadgeClasses(rule.color);
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${badgeCls}">${rule.label || 'Khoảng điểm'}</span>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="text-slate-500">Từ</span>
+                <input type="number" step="0.1" min="0" max="10" value="${rule.min}" data-idx="${index}" data-field="min"
+                  class="rule-input w-16 px-2 py-1 border border-slate-300 rounded-lg bg-white font-medium text-center focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                <span class="text-slate-500">đến</span>
+                <input type="number" step="0.1" min="0" max="10" value="${rule.max}" data-idx="${index}" data-field="max"
+                  class="rule-input w-16 px-2 py-1 border border-slate-300 rounded-lg bg-white font-medium text-center focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+              </div>
+              <input type="text" value="${rule.label}" data-idx="${index}" data-field="label" placeholder="Tên mức (Tốt/Khá...)"
+                class="rule-input w-32 px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            </div>
+            <button type="button" data-delete-idx="${index}" class="btn-delete-rule text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition cursor-pointer">
+              Xóa khoảng
+            </button>
+          </div>
+          <div>
+            <textarea data-idx="${index}" data-field="comments" rows="2" placeholder="Nhập các câu nhận xét mẫu, mỗi câu 1 dòng..."
+              class="rule-input w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 leading-relaxed">${rule.comments.join('\n')}</textarea>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.rule-input').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          const field = e.target.dataset.field;
+          if (field === 'min' || field === 'max') {
+            state.rules[idx][field] = parseFloat(e.target.value) || 0;
+          } else if (field === 'comments') {
+            state.rules[idx].comments = e.target.value.split('\n').map(l => l.trim()).filter(Boolean);
+          } else {
+            state.rules[idx][field] = e.target.value;
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-delete-rule').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.target.dataset.deleteIdx, 10);
+          if (state.rules.length <= 1) {
+            showToast('Cần giữ lại ít nhất 1 khoảng điểm.', 'warning');
+            return;
+          }
+          state.rules.splice(idx, 1);
+          renderRules();
+        });
+      });
+    }
+
+    function updateStats() {
+      const statsSection = document.getElementById('statsSection');
+      if (state.results.length === 0) {
+        statsSection.classList.add('hidden');
+        document.getElementById('btnExportExcel').disabled = true;
+        updateExportHint();
+        return;
+      }
+      statsSection.classList.remove('hidden');
+      document.getElementById('btnExportExcel').disabled = false;
+      updateExportHint();
+
+      let good = 0, fair = 0, pass = 0, low = 0;
+      state.results.forEach(item => {
+        if (item.avg === null) return;
+        if (item.avg >= 8.0) good++;
+        else if (item.avg >= 6.5) fair++;
+        else if (item.avg >= 5.0) pass++;
+        else low++;
+      });
+
+      document.getElementById('statTotal').textContent = state.results.length;
+      document.getElementById('statGood').textContent = good;
+      document.getElementById('statFair').textContent = fair;
+      document.getElementById('statPass').textContent = pass;
+      document.getElementById('statLow').textContent = low;
+    }
+
+    function renderPreviewTable() {
+      const tbody = document.getElementById('previewTableBody');
+      const query = removeVietnameseTones(document.getElementById('searchInput').value);
+
+      const filtered = state.results.filter(item =>
+        !query || removeVietnameseTones(item.name).includes(query) || removeVietnameseTones(item.comment).includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-6 py-12 text-center text-slate-400 text-sm">
+              Không có dữ liệu phù hợp để hiển thị.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = '';
+      filtered.forEach(item => {
+        const realIdx = state.results.indexOf(item);
+        const badgeCls = getBadgeClasses(item.ruleColor);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-blue-50/40 transition align-top';
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-center text-slate-500 font-medium">${item.stt}</td>
+          <td class="px-4 py-3 font-medium text-slate-900">${item.name}</td>
+          <td class="px-4 py-3 text-center">
+            ${item.avg !== null
+              ? `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-100 font-bold text-slate-800">${item.avg.toFixed(1)}</span>`
+              : item.grade
+                ? `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-100 font-bold text-slate-800">${item.grade === 'pass' ? 'Đ' : 'CĐ'}</span>`
+                : `<span class="text-xs text-rose-500">Thiếu</span>`
+            }
+          </td>
+          <td class="px-4 py-3 text-center">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium border ${badgeCls}">${item.ruleLabel}</span>
+          </td>
+          <td class="px-4 py-3">
+            <textarea data-res-idx="${realIdx}" rows="3"
+              class="comment-edit w-full text-xs sm:text-sm px-3 py-1.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 leading-snug resize-y">${item.comment}</textarea>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <button type="button" data-reroll-idx="${realIdx}" title="Đổi câu nhận xét khác"
+              class="btn-reroll p-2 text-indigo-600 hover:bg-indigo-100 rounded-xl transition cursor-pointer inline-flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.comment-edit').forEach(ta => {
+        ta.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.resIdx, 10);
+          state.results[idx].comment = e.target.value;
+        });
+      });
+
+      tbody.querySelectorAll('.btn-reroll').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.dataset.rerollIdx, 10);
+          const item = state.results[idx];
+          if (!item.rule) return;
+          if (item.rule.comments.filter(c => c.trim()).length < 2) {
+            showToast('Khoảng điểm này mới có 1 câu mẫu. Thêm câu ở mục 3 (mỗi câu 1 dòng) để đổi được.', 'info');
+            return;
+          }
+          item.comment = pickComment(item.rule, idx, item.comment);
+          renderPreviewTable();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. EXPORT TO EXCEL (.xlsx)
+    // =========================================================================
+    function exportToExcel() {
+      if (state.results.length === 0) {
+        showToast('Chưa có dữ liệu để xuất Excel.', 'warning');
+        return;
+      }
+
+      const classInput = document.getElementById('classInput');
+      const className = classInput.value.trim();
+      if (!className) {
+        showToast('Vui lòng nhập tên lớp (ví dụ 6/5) ở thanh trên cùng rồi xuất lại.', 'warning');
+        classInput.focus();
+        return;
+      }
+
+      try {
+        let outWb;
+        const outFileName = getExportFileName();
+
+        if (state.excelWorkbook && state.excelHeaderRowIdx >= 0 && state.excelRows.length > 0) {
+          // Giữ nguyên workbook gốc (các sheet, ô gộp, độ rộng cột, dữ liệu các cột khác)
+          // và chỉ ghi đúng vào cột "Nhận xét"
+          outWb = state.excelWorkbook;
+          const sheetName = state.excelSheetName || outWb.SheetNames[0];
+          const ws = outWb.Sheets[sheetName];
+
+          const headerRow = state.excelRows[state.excelHeaderRowIdx] || [];
+          let commentCol = state.excelCommentColIdx;
+          if (commentCol === -1) {
+            commentCol = headerRow.length;
+            const headerCellAddr = XLSX.utils.encode_cell({ r: state.excelHeaderRowIdx, c: commentCol });
+            ws[headerCellAddr] = { t: 's', v: 'Nhận xét' };
+          }
+
+          // Cập nhật phạm vi '!ref' nếu có thêm cột mới
+          const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+          if (commentCol > range.e.c) {
+            range.e.c = commentCol;
+            ws['!ref'] = XLSX.utils.encode_range(range);
+          }
+
+          state.results.forEach(item => {
+            if (item.excelRowIdx >= 0) {
+              const cellAddr = XLSX.utils.encode_cell({ r: item.excelRowIdx, c: commentCol });
+              ws[cellAddr] = { t: 's', v: item.comment || '' };
+              // Chỉ cập nhật cột ĐTB nếu file mẫu gốc ĐÃ CÓ sẵn cột ĐTB (không tự ý thêm cột mới)
+              if (state.excelAvgColIdx !== -1 && item.avg !== null) {
+                const avgAddr = XLSX.utils.encode_cell({ r: item.excelRowIdx, c: state.excelAvgColIdx });
+                ws[avgAddr] = { t: 'n', v: item.avg };
+              }
+            }
+          });
+        } else {
+          // Create clean formatted Excel sheet from scratch
+          const aoa = [
+            [`NHẬN XÉT MÔN HỌC LỚP ${className.toUpperCase()}`],
+            [],
+            ['STT', 'Họ và tên học sinh', 'ĐTBmhk', 'Mức xếp loại', 'Nhận xét môn học']
+          ];
+          state.results.forEach(item => {
+            aoa.push([
+              item.stt,
+              item.name,
+              item.avg !== null ? item.avg : '',
+              item.ruleLabel,
+              item.comment
+            ]);
+          });
+          outWb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          ws['!cols'] = [
+            { wch: 6 },
+            { wch: 30 },
+            { wch: 10 },
+            { wch: 16 },
+            { wch: 120 }
+          ];
+          ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
+          XLSX.utils.book_append_sheet(outWb, ws, 'Nhan_xet_mon');
+        }
+
+        XLSX.writeFile(outWb, outFileName);
+        showToast(`Đã xuất file "${outFileName}" thành công!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Có lỗi khi xuất file Excel.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 9. DRAG & DROP SETUP + EVENT LISTENERS
+    // =========================================================================
+    function setupDropZone(zoneId, inputId, handler) {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('drop-active');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evt => {
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('drop-active');
+        });
+      });
+
+      zone.addEventListener('drop', e => {
+        const files = e.dataTransfer.files;
+        if (files && files[0]) handler(files[0]);
+      });
+
+      input.addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) handler(e.target.files[0]);
+      });
+    }
+
+    // =========================================================================
+    // 10. SỔ ĐIỂM CÁC LỚP
+    // =========================================================================
+    const BOOK_KEY = 'nxmh_sodiem_v1';
+    const DEFAULT_COLS = [
+      { group: 'Thường xuyên', label: '1', w: 1 },
+      { group: 'Thường xuyên', label: '2', w: 1 },
+      { group: 'Thường xuyên', label: '3', w: 1 },
+      { group: 'Thường xuyên', label: '4', w: 1 },
+      { group: 'Giữa kỳ', label: '', w: 2 },
+      { group: 'Cuối kỳ', label: '', w: 3 }
+    ];
+    // books: [{ id, cls, subject, term, year, cols, students: [{ name, scores: [số | null] }] }]
+    let book = { books: [], activeId: '' };
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function loadBook() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BOOK_KEY) || 'null');
+        if (saved && Array.isArray(saved.books)) {
+          book = saved;
+          book.books.forEach(b => { if (!b.addedAt) b.addedAt = Date.now(); });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function saveBook() {
+      const el = document.getElementById('bookSaveStatus');
+      try {
+        localStorage.setItem(BOOK_KEY, JSON.stringify(book));
+        el.textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN');
+        el.className = 'text-xs text-emerald-700';
+        return true;
+      } catch (err) {
+        console.error(err);
+        el.textContent = 'CHƯA LƯU ĐƯỢC – hãy tải Excel về để giữ điểm';
+        el.className = 'text-xs font-semibold text-rose-600';
+        return false;
+      }
+    }
+
+    // Điểm được khóa, chỉ xóa được từ 1/7 cuối năm học (2026 - 2027 → 1/7/2027).
+    // Bảng không ghi năm học thì tính 1/7 gần nhất sau ngày thêm lớp.
+    function unlockDate(b) {
+      const m = String(b.year || '').match(/(\d{4})\s*$/);
+      if (m) return new Date(+m[1], 6, 1);
+      const added = new Date(b.addedAt || Date.now());
+      const july = new Date(added.getFullYear(), 6, 1);
+      return added < july ? july : new Date(added.getFullYear() + 1, 6, 1);
+    }
+    const isUnlocked = b => new Date() >= unlockDate(b);
+    const formatDate = d => `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+
+    function activeBook() {
+      return book.books.find(b => b.id === book.activeId) || book.books[0] || null;
+    }
+
+    // Đọc 1 ô điểm: trống → null, sai → NaN
+    function readScoreCell(text) {
+      const t = String(text === null || text === undefined ? '' : text).trim();
+      if (!t) return null;
+      if (!/^\d{1,2}([.,]\d{0,2})?$/.test(t)) return NaN;
+      const n = parseFloat(t.replace(',', '.'));
+      return n <= 10 ? n : NaN;
+    }
+
+    // TBM chỉ tính trên các cột đã có điểm: (tổng điểm × hệ số) / (tổng hệ số đã nhập)
+    function computeAvg(cols, scores) {
+      let sum100 = 0, weight = 0;
+      cols.forEach((col, i) => {
+        const v = scores[i];
+        if (v === null || v === undefined || isNaN(v)) return;
+        sum100 += Math.round(v * 100) * col.w;
+        weight += col.w;
+      });
+      return weight ? Math.round(sum100 / (weight * 10)) / 10 : null;
+    }
+
+    function parseClassTable(html, fileName, withScores) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const isNameHeader = t => /ho va ten|ho ten|ten hoc sinh/.test(removeVietnameseTones(t || ''));
+
+      for (const table of doc.querySelectorAll('table')) {
+        const grid = buildGrid(Array.from(table.querySelectorAll('tr')));
+        const h0 = grid.slice(0, 15).findIndex(row => row && row.some(isNameHeader));
+        if (h0 === -1) continue;
+        const nameCol = grid[h0].findIndex(isNameHeader);
+        let h1 = h0;
+        while (grid[h1 + 1] && isNameHeader(grid[h1 + 1][nameCol])) h1++;
+
+        const cols = [], colIdx = [];
+        for (let c = nameCol + 1; c < grid[h0].length; c++) {
+          const group = grid[h0][c] || '';
+          const label = grid[h1][c] && grid[h1][c] !== group ? grid[h1][c] : '';
+          const t = removeVietnameseTones(group + ' ' + label);
+          if (/dtb|trung binh|tbm/.test(t)) continue;
+          const w = /giua|gk/.test(t) ? 2 : /cuoi|ck/.test(t) ? 3 : /thuong xuyen|tx/.test(t) ? 1 : 0;
+          if (w) { cols.push({ group, label, w }); colIdx.push(c); }
+        }
+
+        const students = [];
+        for (const row of grid.slice(h1 + 1)) {
+          const name = row ? (row[nameCol] || '').trim().normalize('NFC') : '';
+          if (name.length < 2 || !/\p{L}/u.test(name)) continue;
+          const scores = (cols.length ? cols : DEFAULT_COLS).map((_, i) => {
+            const v = withScores && cols.length ? readScoreCell(row[colIdx[i]]) : null;
+            return Number.isNaN(v) ? null : v;
+          });
+          students.push({ name, scores });
+        }
+        if (students.length === 0) continue;
+
+        const text = getPlainText(html).normalize('NFC').replace(/\s+/g, ' ');
+        const subject = text.match(/Môn:\s*(.{2,40}?)\s*(?:·|Học k[ỳì]|Lớp|STT|TT|$)/i);
+        const term = text.match(/học k[ỳì]\s*(II|I|2|1)(?![\p{L}\d])/iu);
+        const year = text.match(/(20\d{2})\s*[-–]\s*(20\d{2})/);
+        return {
+          cls: detectClass(text, fileName),
+          subject: subject ? subject[1] : '',
+          term: term ? (/^(II|2)$/i.test(term[1]) ? 'II' : 'I') : '',
+          year: year ? `${year[1]} - ${year[2]}` : '',
+          cols: cols.length ? cols : JSON.parse(JSON.stringify(DEFAULT_COLS)),
+          students
+        };
+      }
+      return null;
+    }
+
+    // Trả về danh sách bảng trong file (Excel có thể chứa nhiều lớp, mỗi lớp 1 sheet)
+    async function readClassFile(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'xlsx' || ext === 'xls') {
+        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+        return wb.SheetNames.map(name => {
+          const html = XLSX.utils.sheet_to_html(wb.Sheets[name]);
+          // File do chính sổ điểm này xuất ra thì lấy lại cả điểm
+          const restore = /so diem mon/.test(removeVietnameseTones(getPlainText(html)));
+          const data = parseClassTable(html, `${file.name} lop ${name}`, restore);
+          return data && { ...data, restore };
+        }).filter(Boolean);
+      }
+      const html = ext === 'docx'
+        ? (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value
+        : await file.text();
+      const data = parseClassTable(html, file.name, false);
+      return data ? [data] : [];
+    }
+
+    const hasScores = students => students.some(s => s.scores.some(v => v !== null));
+
+    // Trả về true nếu lớp đã được thêm / cập nhật
+    function addClassToBook(data) {
+      const { restore, ...entry } = data;
+      entry.id = [entry.cls, entry.subject, entry.term, entry.year].join('|');
+      const label = `lớp ${entry.cls}`;
+      const oldIdx = book.books.findIndex(b => b.id === entry.id);
+      entry.addedAt = oldIdx !== -1 ? book.books[oldIdx].addedAt : Date.now();
+
+      if (oldIdx !== -1) {
+        const old = book.books[oldIdx];
+        if (restore) {
+          if (hasScores(old.students) && !confirm(`Sổ điểm ${label} đang có điểm. Thay toàn bộ bằng điểm trong file Excel này?`)) return false;
+        } else {
+          // Nhập lại danh sách: giữ điểm đã gõ, ghép theo họ tên và tên cột
+          const pool = old.students.slice();
+          const colKey = c => normalizeText(c.group + '|' + c.label);
+          entry.students.forEach(s => {
+            const i = pool.findIndex(o => normalizeText(o.name) === normalizeText(s.name));
+            if (i === -1) return;
+            const [o] = pool.splice(i, 1);
+            s.scores = entry.cols.map(c => {
+              const k = old.cols.findIndex(oc => colKey(oc) === colKey(c));
+              return k === -1 ? null : o.scores[k];
+            });
+          });
+          const lost = pool.filter(o => o.scores.some(v => v !== null)).map(o => o.name);
+          if (lost.length && !confirm(`Danh sách mới của ${label} không có: ${lost.join(', ')}. Điểm đã nhập của các em này sẽ bị xóa. Tiếp tục?`)) return false;
+        }
+        book.books[oldIdx] = entry;
+      } else {
+        book.books.push(entry);
+      }
+      book.books.sort((a, b) => a.id.localeCompare(b.id, 'vi', { numeric: true }));
+      book.activeId = entry.id;
+      return true;
+    }
+
+    async function handleClassFiles(files) {
+      const done = [], failed = [];
+      for (const file of files) {
+        try {
+          const list = await readClassFile(file);
+          if (list.length === 0) throw new Error('Không tìm thấy bảng có cột Họ và tên');
+          for (const data of list) {
+            if (!data.cls) data.cls = (prompt(`Không thấy tên lớp trong "${file.name}". Đây là lớp nào? (ví dụ 7/3)`) || '').trim();
+            if (!data.cls) { failed.push(file.name); continue; }
+            if (addClassToBook(data)) done.push(`${data.cls} (${data.students.length} HS)`);
+          }
+        } catch (err) {
+          console.error(err);
+          failed.push(file.name);
+        }
+      }
+      if (done.length) {
+        const ok = saveBook();
+        renderBook();
+        showToast(`Đã tạo danh sách: ${esc(done.join(', '))}`, ok ? 'success' : 'warning');
+      }
+      if (failed.length) showToast(`Không đọc được: ${esc(failed.join(', '))}`, 'error');
+    }
+
+    function renderBook() {
+      const b = activeBook();
+      const tabs = document.getElementById('bookTabs');
+      tabs.innerHTML = '';
+      book.books.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer ' +
+          (item === b ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+        btn.textContent = `Lớp ${item.cls}` + (item.term ? ` · HK${item.term}` : '');
+        btn.title = [item.subject, item.year].filter(Boolean).join(' · ');
+        btn.addEventListener('click', () => { book.activeId = item.id; saveBook(); renderBook(); });
+        tabs.appendChild(btn);
+      });
+
+      const expired = book.books.filter(isUnlocked);
+      document.getElementById('bookWipeBar').classList.toggle('hidden', expired.length === 0);
+      document.getElementById('bookWipeText').textContent =
+        `Đã qua ngày 1/7, có thể xóa trắng sổ điểm năm học cũ: ${expired.map(x => 'lớp ' + x.cls + (x.term ? ' HK' + x.term : '')).join(', ')}. Không bấm thì điểm vẫn được giữ.`;
+
+      document.getElementById('bookEmpty').classList.toggle('hidden', !!b);
+      document.getElementById('bookPanel').classList.toggle('hidden', !b);
+      if (!b) return;
+
+      document.getElementById('bookTitle').textContent = `Sổ điểm lớp ${b.cls}`;
+      document.getElementById('bookMeta').textContent = [
+        b.subject && `Môn: ${b.subject}`, b.term && `Học kỳ ${b.term}`, b.year && `Năm học ${b.year}`, `${b.students.length} học sinh`
+      ].filter(Boolean).join(' · ');
+
+      document.getElementById('bookLockNote').textContent = isUnlocked(b)
+        ? ''
+        : `🔒 Điểm được tự lưu và giữ đến khi thầy cô xóa. Lớp đã có điểm chỉ xóa được từ ngày ${formatDate(unlockDate(b))}.`;
+
+      const th = 'border border-slate-300 px-2 py-2 bg-slate-100';
+      let top = '', sub = '';
+      for (let i = 0; i < b.cols.length;) {
+        const c = b.cols[i];
+        if (!c.label) {
+          top += `<th rowspan="2" class="${th} w-20">${esc(c.group)}</th>`;
+          i++;
+          continue;
+        }
+        let n = 1;
+        while (b.cols[i + n] && b.cols[i + n].label && b.cols[i + n].group === c.group) n++;
+        top += `<th colspan="${n}" class="${th}">${esc(c.group)}</th>`;
+        for (let k = 0; k < n; k++) sub += `<th class="${th} w-20">${esc(b.cols[i + k].label)}</th>`;
+        i += n;
+      }
+      document.getElementById('bookHead').innerHTML = `
+        <tr><th rowspan="2" class="${th} w-12">TT</th><th rowspan="2" class="${th} min-w-[200px]">Họ và tên học sinh</th>${top}<th rowspan="2" class="${th} w-24">ĐTBmhk</th></tr>
+        <tr>${sub}</tr>`;
+
+      document.getElementById('bookBody').innerHTML = b.students.map((s, r) => {
+        const avg = computeAvg(b.cols, s.scores);
+        return `<tr class="hover:bg-blue-50/40">
+          <td class="border border-slate-300 text-center text-slate-500">${r + 1}</td>
+          <td class="border border-slate-300 px-3 font-medium text-slate-900">${esc(s.name)}</td>
+          ${b.cols.map((c, i) => `<td class="border border-slate-300 p-0"><input type="text" inputmode="decimal" autocomplete="off" data-r="${r}" data-c="${i}" value="${s.scores[i] === null ? '' : s.scores[i]}" aria-label="${esc(`${s.name}, ${c.group} ${c.label}`)}" class="score-cell w-full py-1.5 text-center bg-transparent focus:outline-none focus:bg-blue-50 focus:ring-2 focus:ring-inset focus:ring-blue-400" /></td>`).join('')}
+          <td data-avg="${r}" class="border border-slate-300 text-center font-bold text-slate-900 bg-slate-50">${avg === null ? '' : avg.toFixed(1)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function setScoreFromInput(input) {
+      const b = activeBook();
+      const r = +input.dataset.r;
+      const v = readScoreCell(input.value);
+      const bad = Number.isNaN(v);
+      input.classList.toggle('score-bad', bad);
+      b.students[r].scores[+input.dataset.c] = bad ? null : v;
+      const avg = computeAvg(b.cols, b.students[r].scores);
+      document.querySelector(`#bookBody [data-avg="${r}"]`).textContent = avg === null ? '' : avg.toFixed(1);
+      return !bad;
+    }
+
+    const cellAt = (r, c) => document.querySelector(`#bookBody input[data-r="${r}"][data-c="${c}"]`);
+
+    function buildBookSheet(b) {
+      const L = i => XLSX.utils.encode_col(i);
+      const avgCol = b.cols.length + 2;
+      const blank = () => Array(avgCol + 1).fill('');
+      const h1 = blank(), h2 = blank();
+      h1[0] = 'TT'; h1[1] = 'Họ và tên học sinh'; h1[avgCol] = 'ĐTBmhk';
+      const merges = [0, 1, 2].map(r => ({ s: { r, c: 0 }, e: { r, c: avgCol } }));
+      [0, 1, avgCol].forEach(c => merges.push({ s: { r: 4, c }, e: { r: 5, c } }));
+      for (let i = 0; i < b.cols.length;) {
+        const c = b.cols[i];
+        let n = 1;
+        h1[i + 2] = c.group;
+        if (!c.label) {
+          merges.push({ s: { r: 4, c: i + 2 }, e: { r: 5, c: i + 2 } });
+        } else {
+          while (b.cols[i + n] && b.cols[i + n].label && b.cols[i + n].group === c.group) n++;
+          for (let k = 0; k < n; k++) h2[i + 2 + k] = b.cols[i + k].label;
+          if (n > 1) merges.push({ s: { r: 4, c: i + 2 }, e: { r: 4, c: i + 1 + n } });
+        }
+        i += n;
+      }
+      const ws = XLSX.utils.aoa_to_sheet([
+        [`SỔ ĐIỂM MÔN ${(b.subject || 'HỌC').toUpperCase()} LỚP ${b.cls}`],
+        [`Lớp: ${b.cls}` + (b.subject ? ` · Môn: ${b.subject}` : '')],
+        [[b.term && `Học kỳ ${b.term}`, b.year && `Năm học ${b.year}`].filter(Boolean).join(' · ')],
+        [], h1, h2,
+        ...b.students.map((s, i) => [i + 1, s.name, ...s.scores])
+      ]);
+      // ĐTBmhk là công thức nên sửa điểm trong Excel cũng tự tính lại
+      b.students.forEach((s, i) => {
+        const row = i + 7;
+        const cells = b.cols.map((c, k) => ({ a: `${L(k + 2)}${row}`, w: c.w }));
+        const sum = cells.map(x => `${x.w}*N(${x.a})`).join('+');
+        const cnt = cells.map(x => `${x.w}*COUNT(${x.a})`).join('+');
+        const avg = computeAvg(b.cols, s.scores);
+        ws[`${L(avgCol)}${row}`] = {
+          t: avg === null ? 's' : 'n', v: avg === null ? '' : avg, z: '0.0',
+          f: `IF(COUNT(C${row}:${L(avgCol - 1)}${row})=0,"",ROUND((${sum})/(${cnt}),1))`
+        };
+      });
+      ws['!ref'] = `A1:${L(avgCol)}${b.students.length + 6}`;
+      ws['!merges'] = merges;
+      ws['!cols'] = [{ wch: 5 }, { wch: 32 }, ...b.cols.map(() => ({ wch: 9 })), { wch: 10 }];
+      return ws;
+    }
+
+    function exportBooks(list, fileName) {
+      try {
+        const wb = XLSX.utils.book_new();
+        list.forEach(b => {
+          const base = `${b.cls}${b.term ? ' HK' + b.term : ''}`.replace(/[\\/:*?[\]]+/g, '-').slice(0, 26);
+          let name = base;
+          for (let n = 2; wb.SheetNames.includes(name); n++) name = `${base} (${n})`;
+          XLSX.utils.book_append_sheet(wb, buildBookSheet(b), name);
+        });
+        XLSX.writeFile(wb, fileName);
+        showToast(`Đã xuất file "${esc(fileName)}"`, 'success');
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast('Có lỗi khi xuất sổ điểm.', 'error');
+        return false;
+      }
+    }
+
+    function showView(view) {
+      const back = '← Về trang nhận xét';
+      document.getElementById('viewBook').classList.toggle('hidden', view !== 'book');
+      document.getElementById('viewConvert').classList.toggle('hidden', view !== 'convert');
+      document.getElementById('viewComments').classList.toggle('hidden', view !== 'comments');
+      document.querySelectorAll('.only-comments').forEach(el => el.classList.toggle('hidden', view !== 'comments'));
+      document.getElementById('btnToggleBook').textContent = view === 'book' ? back : 'Sổ điểm các lớp';
+      document.getElementById('btnToggleConvert').textContent = view === 'convert' ? back : 'Đổi điểm';
+      window.scrollTo(0, 0);
+    }
+
+    function initBook() {
+      loadBook();
+      renderBook();
+
+      document.getElementById('btnToggleBook').addEventListener('click', () => {
+        showView(document.getElementById('viewBook').classList.contains('hidden') ? 'book' : 'comments');
+      });
+
+      const input = document.getElementById('bookFileInput');
+      input.addEventListener('change', async () => {
+        const files = Array.from(input.files);
+        input.value = '';
+        await handleClassFiles(files);
+      });
+      const zone = document.getElementById('bookDropZone');
+      ['dragenter', 'dragover'].forEach(evt => zone.addEventListener(evt, e => { e.preventDefault(); zone.classList.add('drop-active'); }));
+      ['dragleave', 'drop'].forEach(evt => zone.addEventListener(evt, e => { e.preventDefault(); zone.classList.remove('drop-active'); }));
+      zone.addEventListener('drop', e => handleClassFiles(Array.from(e.dataTransfer.files)));
+
+      const body = document.getElementById('bookBody');
+      body.addEventListener('input', e => { setScoreFromInput(e.target); saveBook(); });
+      body.addEventListener('change', e => {
+        if (e.target.classList.contains('score-bad')) showToast('Điểm phải từ 0 đến 10 (ví dụ 8.5 hoặc 8,5). Ô màu đỏ chưa được tính và chưa được lưu.', 'error');
+      });
+      body.addEventListener('focusin', e => e.target.select && e.target.select());
+      body.addEventListener('keydown', e => {
+        const step = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const next = cellAt(+e.target.dataset.r + step, e.target.dataset.c);
+        if (next) next.focus();
+      });
+      // Dán cả cột / cả vùng điểm chép từ Excel
+      body.addEventListener('paste', e => {
+        const text = e.clipboardData.getData('text').replace(/\r/g, '').replace(/\n$/, '');
+        if (!/[\n\t]/.test(text)) return;
+        e.preventDefault();
+        const r0 = +e.target.dataset.r, c0 = +e.target.dataset.c;
+        let bad = 0;
+        text.split('\n').forEach((line, dr) => line.split('\t').forEach((val, dc) => {
+          const cell = cellAt(r0 + dr, c0 + dc);
+          if (!cell) return;
+          cell.value = val.trim();
+          if (!setScoreFromInput(cell)) bad++;
+        }));
+        saveBook();
+        if (bad) showToast(`Có ${bad} ô không phải điểm hợp lệ (tô đỏ), chưa được tính.`, 'error');
+      });
+
+      document.getElementById('btnBookSave').addEventListener('click', () => {
+        const bad = document.querySelectorAll('#bookBody .score-bad').length;
+        if (!saveBook()) showToast('Trình duyệt không cho lưu. Hãy tải Excel về để giữ điểm.', 'error');
+        else if (bad) showToast(`Đã lưu, trừ ${bad} ô màu đỏ vì điểm không hợp lệ.`, 'warning');
+        else showToast('Đã lưu điểm của tất cả các lớp.', 'success');
+      });
+      document.getElementById('btnBookExport').addEventListener('click', () => {
+        const b = activeBook();
+        exportBooks([b], `Sổ điểm lớp ${b.cls.replace(/[\\/:*?"<>|]+/g, '-')}.xlsx`);
+      });
+      document.getElementById('btnBookExportAll').addEventListener('click', () => exportBooks(book.books, 'Sổ điểm các lớp.xlsx'));
+      document.getElementById('btnBookDelete').addEventListener('click', () => {
+        const b = activeBook();
+        // Lớp chưa có điểm nào (thêm nhầm) thì vẫn cho xóa
+        if (hasScores(b.students) && !isUnlocked(b)) {
+          showToast(`Lớp ${esc(b.cls)} đã có điểm nên đang khóa, chỉ xóa được từ ngày ${formatDate(unlockDate(b))}.`, 'warning');
+          return;
+        }
+        if (!confirm(`Xóa sổ điểm lớp ${b.cls} cùng toàn bộ điểm đã nhập? Không lấy lại được.`)) return;
+        book.books = book.books.filter(x => x !== b);
+        saveBook();
+        renderBook();
+      });
+      document.getElementById('btnBookWipe').addEventListener('click', () => {
+        const expired = book.books.filter(isUnlocked);
+        if (!expired.length) return;
+        // Luôn tải một bản Excel dự phòng trước khi xóa
+        if (!exportBooks(expired, 'Sổ điểm năm học cũ (dự phòng).xlsx')) return;
+        if (!confirm(`Đã tải file dự phòng "Sổ điểm năm học cũ (dự phòng).xlsx". Hãy kiểm tra file này trong thư mục Tải xuống.\n\nXóa trắng ${expired.length} lớp: ${expired.map(x => x.cls).join(', ')}? Không lấy lại được trong app.`)) return;
+        book.books = book.books.filter(x => !expired.includes(x));
+        const ok = saveBook();
+        renderBook();
+        showToast(ok ? 'Đã xóa trắng sổ điểm năm học cũ.' : 'Chưa lưu được thay đổi.', ok ? 'success' : 'error');
+      });
+      document.getElementById('btnBookComment').addEventListener('click', () => {
+        const b = activeBook();
+        if (!hasScores(b.students)) {
+          showToast('Lớp này chưa có điểm nào để nhận xét.', 'warning');
+          return;
+        }
+        // File Excel mẫu của lớp khác thì bỏ ra để không ghép nhầm
+        if (state.excelWorkbook && state.excelClass !== b.cls) {
+          state.excelWorkbook = null;
+          state.excelRows = [];
+          state.excelClass = '';
+          document.getElementById('excelFileName').textContent = 'Nhấn chọn hoặc kéo thả file Excel nhận xét';
+          document.getElementById('excelStatusBadge').classList.add('hidden');
+          document.getElementById('excelInfoBar').classList.add('hidden');
+          document.getElementById('excelFileInput').value = '';
+        }
+        if (state.mode !== 'score') document.getElementById('btnModeScore').click();
+        document.getElementById('wordFileName').textContent = `Lấy từ sổ điểm lớp ${b.cls}`;
+        document.getElementById('wordColText').textContent = 'Cột ĐTB: tính từ sổ điểm';
+        applyWordStudents(b.students.map((s, i) => ({
+          stt: i + 1, name: s.name, avg: computeAvg(b.cols, s.scores), grade: null
+        })), `Sổ điểm lớp ${b.cls}`);
+        document.getElementById('classInput').value = b.cls;
+        updateExportHint();
+        showView('comments');
+      });
+
+      // Mở 2 cửa sổ cùng lúc: cửa sổ này cập nhật theo điểm vừa lưu ở cửa sổ kia
+      window.addEventListener('storage', e => {
+        if (e.key === BOOK_KEY) { loadBook(); renderBook(); }
+      });
+    }
+
+    // =========================================================================
+    // 11. ĐỔI ĐIỂM CHẤM THI (theo số câu sai / số câu đúng)
+    // =========================================================================
+    const CONVERT_KEY = 'nxmh_doidiem_v1';
+    let convertCfg = { part1: 14, part2: 26, point: 0.25 };
+
+    const formatPoint = n => String(Math.round(n * 1000) / 1000);
+    const isCount = t => /^\d{1,3}$/.test(t);
+
+    function pointsFor(kind, total) {
+      const all = convertCfg.part1 + convertCfg.part2;
+      return (kind === 'wrong' ? all - total : total) * convertCfg.point;
+    }
+
+    function updateConvertCard(card) {
+      const kind = card.dataset.kind;
+      const max = [convertCfg.part1, convertCfg.part2];
+      const values = Array.from(card.querySelectorAll('.conv-input')).map((el, i) => {
+        const t = el.value.trim();
+        const ok = isCount(t) && +t <= max[i];
+        el.classList.toggle('score-bad', t !== '' && !ok);
+        return ok ? +t : null;
+      });
+      const done = values.every(v => v !== null);
+      const total = done ? values[0] + values[1] : null;
+      const score = done ? pointsFor(kind, total) : null;
+      card.querySelector('.conv-total').textContent = done ? total : '–';
+      card.querySelector('.conv-other').textContent = done ? max[0] + max[1] - total : '–';
+      card.querySelector('.conv-score').textContent = done ? formatPoint(score) : '–';
+      const rounded = done ? Math.round(Math.round(score * 1000) / 100) / 10 : null;
+      const bad = card.querySelector('.score-bad');
+      card.querySelector('.conv-note').textContent = bad
+        ? `Ô màu đỏ phải là số từ 0 đến ${max[+bad.dataset.part]}`
+        : (done && formatPoint(rounded) !== formatPoint(score) ? `Làm tròn 1 chữ số: ${rounded}` : '');
+      card.querySelectorAll('[data-total]').forEach(el => el.classList.toggle('conv-hit', +el.dataset.total === total));
+    }
+
+    function renderConvert() {
+      const { part1, part2, point } = convertCfg;
+      document.getElementById('convSummary').textContent = `= ${part1 + part2} câu, tối đa ${formatPoint((part1 + part2) * point)} điểm`;
+      document.querySelectorAll('.conv-card').forEach(card => {
+        [part1, part2].forEach((m, i) => { card.querySelector(`[data-max="${i}"]`).textContent = `Tối đa ${m} câu`; });
+        let html = '';
+        for (let n = 0; n <= part1 + part2; n++) {
+          html += `<div data-total="${n}" class="rounded-lg border border-slate-200 px-1 py-1 text-center text-xs text-slate-600">${n} → <strong class="text-slate-900">${formatPoint(pointsFor(card.dataset.kind, n))}</strong></div>`;
+        }
+        card.querySelector('.conv-lookup').innerHTML = html;
+        updateConvertCard(card);
+      });
+    }
+
+    // Mỗi lúc chỉ hiện một bảng. Đổi cách đếm thì xóa số cũ để không lẫn sai với đúng.
+    function setConvertMode(mode) {
+      document.querySelectorAll('.conv-mode').forEach(btn => {
+        const on = btn.dataset.mode === mode;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on);
+      });
+      document.getElementById('convPick').classList.toggle('hidden', !!mode);
+      document.querySelectorAll('.conv-card').forEach(card => {
+        card.classList.toggle('hidden', card.dataset.kind !== mode);
+        card.querySelectorAll('.conv-input').forEach(x => { x.value = ''; });
+        updateConvertCard(card);
+      });
+      const first = document.querySelector('.conv-card:not(.hidden) .conv-input');
+      if (first) first.focus();
+    }
+
+    function initConvert() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CONVERT_KEY) || 'null');
+        if (saved && saved.part1 >= 0 && saved.part2 >= 0 && saved.point > 0) convertCfg = saved;
+      } catch (err) {
+        console.error(err);
+      }
+
+      document.getElementById('btnToggleConvert').addEventListener('click', () => {
+        const open = document.getElementById('viewConvert').classList.contains('hidden');
+        showView(open ? 'convert' : 'comments');
+        const first = document.querySelector('.conv-card:not(.hidden) .conv-input');
+        if (open && first) first.focus();
+      });
+
+      document.querySelectorAll('.conv-mode').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!btn.classList.contains('is-on')) setConvertMode(btn.dataset.mode);
+        });
+      });
+
+      document.querySelectorAll('.conv-cfg').forEach(el => {
+        const key = el.dataset.cfg;
+        el.value = convertCfg[key];
+        el.addEventListener('change', () => {
+          const t = el.value.trim().replace(',', '.');
+          const ok = key === 'point' ? /^\d{1,2}(\.\d{1,3})?$/.test(t) && +t > 0 : isCount(t);
+          if (!ok) {
+            showToast('Cấu trúc đề không hợp lệ, đã giữ số cũ.', 'warning');
+            el.value = convertCfg[key];
+            return;
+          }
+          convertCfg[key] = +t;
+          el.value = convertCfg[key];
+          try { localStorage.setItem(CONVERT_KEY, JSON.stringify(convertCfg)); } catch (err) { console.error(err); }
+          renderConvert();
+        });
+      });
+
+      document.querySelectorAll('.conv-card').forEach(card => {
+        const inputs = card.querySelectorAll('.conv-input');
+        inputs.forEach((el, i) => {
+          el.addEventListener('input', () => updateConvertCard(card));
+          el.addEventListener('focus', () => el.select());
+          el.addEventListener('keydown', e => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if (i === 1 && el.value.trim() && !card.querySelector('.score-bad')) {
+              // Sang bài mới: xóa ô để không lẫn số của bài trước
+              inputs.forEach(x => { x.value = ''; });
+              updateConvertCard(card);
+            }
+            inputs[1 - i].focus();
+          });
+        });
+        card.querySelector('.conv-clear').addEventListener('click', () => {
+          inputs.forEach(x => { x.value = ''; });
+          updateConvertCard(card);
+          inputs[0].focus();
+        });
+      });
+      renderConvert();
+    }
+
+    function initApp() {
+      initBook();
+      initConvert();
+      renderRules();
+
+      const btnModeScore = document.getElementById('btnModeScore');
+      const btnModePassFail = document.getElementById('btnModePassFail');
+
+      function updateModeButtons() {
+        if (state.mode === 'score') {
+          btnModeScore.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition cursor-pointer';
+          btnModePassFail.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        } else {
+          btnModePassFail.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition cursor-pointer';
+          btnModeScore.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
+      }
+
+      btnModeScore.addEventListener('click', () => {
+        if (state.mode === 'score') return;
+        state.mode = 'score';
+        updateModeButtons();
+        renderRules();
+        if (state.wordStudents.length > 0 || state.excelRows.length > 0) mergeAndGenerate();
+        showToast('Đã chuyển sang chế độ nhận xét theo điểm số (0–10).', 'info');
+      });
+
+      btnModePassFail.addEventListener('click', () => {
+        if (state.mode === 'passfail') return;
+        state.mode = 'passfail';
+        updateModeButtons();
+        renderRules();
+        if (state.wordStudents.length > 0 || state.excelRows.length > 0) mergeAndGenerate();
+        showToast('Đã chuyển sang chế độ nhận xét môn Đạt / Chưa đạt.', 'info');
+      });
+
+      setupDropZone('wordDropZone', 'wordFileInput', handleWordFile);
+      setupDropZone('excelDropZone', 'excelFileInput', handleExcelFile);
+
+      document.getElementById('excelSheetSelect').addEventListener('change', e => {
+        state.excelSheetName = e.target.value;
+        parseExcelSheet(state.excelSheetName);
+      });
+
+      document.getElementById('btnAddRange').addEventListener('click', () => {
+        state.rules.push({
+          id: 'r_' + Date.now(),
+          min: 0,
+          max: 4.9,
+          label: 'Mức mới',
+          color: 'indigo',
+          comments: ['Nhập câu nhận xét mẫu cho khoảng điểm này.']
+        });
+        renderRules();
+      });
+
+      document.getElementById('btnToggleRules').addEventListener('click', (e) => {
+        const el = document.getElementById('rulesContainer');
+        const hidden = el.classList.toggle('hidden');
+        e.target.textContent = hidden ? 'Mở rộng' : 'Thu gọn';
+      });
+
+      document.getElementById('btnGenerateComments').addEventListener('click', () => {
+        if (state.wordStudents.length === 0 && state.excelRows.length === 0) {
+          showToast('Vui lòng tải file bảng điểm hoặc nhấn "Dùng dữ liệu mẫu".', 'warning');
+          return;
+        }
+        mergeAndGenerate();
+        showToast('Đã tạo lại toàn bộ nhận xét theo khoảng điểm.', 'success');
+      });
+
+      document.getElementById('searchInput').addEventListener('input', renderPreviewTable);
+      document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
+
+      document.getElementById('classInput').addEventListener('input', () => {
+        state.classEdited = true;
+        updateExportHint();
+      });
+
+      document.getElementById('btnLoadDemo').addEventListener('click', () => {
+        state.excelClass = '';
+        state.excelWorkbook = null;
+        state.excelRows = [];
+        document.getElementById('wordFileName').textContent = 'Du-lieu-mau-Lop-6-5.doc (Dữ liệu mẫu)';
+        applyWordStudents(DEMO_STUDENTS_6_5, 'Du-lieu-mau-Lop-6-5.doc');
+      });
+
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        state.wordStudents = [];
+        state.wordClass = '';
+        state.excelClass = '';
+        state.classEdited = false;
+        refreshClassInput();
+        state.excelWorkbook = null;
+        state.excelRows = [];
+        state.results = [];
+        document.getElementById('wordFileName').textContent = 'Nhấn chọn hoặc kéo thả file Word vào đây';
+        document.getElementById('excelFileName').textContent = 'Nhấn chọn hoặc kéo thả file Excel nhận xét';
+        document.getElementById('wordStatusBadge').classList.add('hidden');
+        document.getElementById('excelStatusBadge').classList.add('hidden');
+        document.getElementById('wordInfoBar').classList.add('hidden');
+        document.getElementById('excelInfoBar').classList.add('hidden');
+        document.getElementById('wordFileInput').value = '';
+        document.getElementById('excelFileInput').value = '';
+        document.getElementById('searchInput').value = '';
+        renderPreviewTable();
+        updateStats();
+        showToast('Đã làm mới trang nhận xét. Sổ điểm các lớp vẫn giữ nguyên.', 'info');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
