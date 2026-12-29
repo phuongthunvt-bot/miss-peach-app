@@ -175,9 +175,9 @@
   <!-- Sổ điểm các lớp -->
   <main id="viewBook" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
     <label id="bookDropZone" for="bookFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-400 p-5 text-center cursor-pointer transition">
-      <span class="block text-sm font-semibold text-slate-900">+ Thêm lớp: nhấn chọn hoặc kéo thả bảng điểm Excel hoặc Word vào đây (chọn nhiều file cùng lúc được)</span>
+      <span class="block text-sm font-semibold text-slate-900">+ Thêm lớp: nhấn chọn hoặc kéo thả bảng điểm Excel, Word hoặc PDF vào đây (chọn nhiều file cùng lúc được)</span>
       <span class="block text-xs text-slate-500 mt-1">Mỗi file tạo một lớp, giữ đúng thứ tự học sinh và cột điểm; ô điểm để trống. Thả file "Sổ điểm" Excel đã xuất từ đây để lấy lại cả điểm.</span>
-      <input id="bookFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
+      <input id="bookFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
     </label>
     <div id="bookWipeBar" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
       <p id="bookWipeText" class="text-sm text-amber-900"></p>
@@ -297,39 +297,44 @@
   <!-- Nhận xét của GVCN -->
   <main id="viewGvcn" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
     <div>
-    <p class="mb-3 text-sm text-slate-700"><strong>Cần 3 loại file của cùng một lớp</strong>, đều tải từ phần mềm của trường. Có thể chọn hoặc kéo thả tất cả cùng lúc, app tự nhận ra từng file.</p>
+    <p class="text-lg font-bold text-slate-900">Chỉ cần 1 trong 3 file dưới đây là dùng được</p>
+    <p class="mb-3 text-sm text-slate-700">Có file nào thì thả file đó, nhận cả Excel, Word và PDF. Thả vào ô nào cũng được: app nhận theo các cột điểm bên trong, tên file khác cũng không sao.</p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
     <label id="gvcnDropZone" for="gvcnFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-purple-400 p-4 text-center cursor-pointer transition">
-      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-purple-700">1. Sổ điểm tổng kết</span><span id="gvcnBadge1" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa có</span></span>
-      <span id="gvcnFileName" class="block text-sm font-semibold text-slate-900 break-words">Bảng tổng hợp của lớp (Excel hoặc Word)</span>
-      <span class="block text-xs text-slate-600 mt-1">Cho app biết điểm trung bình từng môn, kết quả học tập và rèn luyện.</span>
-      <input id="gvcnFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
+      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-purple-700">1. Sổ điểm tổng kết</span><span id="gvcnBadge1" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa chọn</span></span>
+      <span id="gvcnFileName" class="block text-sm font-semibold text-slate-900 break-words">Bảng tổng hợp của lớp (Excel, Word hoặc PDF)</span>
+      <span class="block text-xs text-slate-600 mt-1">Có điểm trung bình các môn, học tập và rèn luyện. App viết nhận xét cho cả lớp, nhưng chưa nhắc được điểm thi.</span>
+      <input id="gvcnFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
     </label>
     <label id="gvcnExamZone" for="gvcnExamInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-orange-400 p-4 text-center cursor-pointer transition">
-      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-orange-700">2. Điểm thi cuối kỳ</span><span id="gvcnBadge2" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa có</span></span>
-      <span id="gvcnExamName" class="block text-sm font-semibold text-slate-900 break-words">Bảng điểm từng môn (Excel hoặc Word)</span>
-      <span class="block text-xs text-slate-600 mt-1">Mỗi môn một file, chọn nhiều file cùng lúc được. App chỉ lấy cột cuối kỳ (ĐĐGck).</span>
-      <input id="gvcnExamInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
+      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-orange-700">2. Bảng điểm chi tiết các môn (TX, GK, CK)</span><span id="gvcnBadge2" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa chọn</span></span>
+      <span id="gvcnExamName" class="block text-sm font-semibold text-slate-900 break-words">Có nơi gọi là phiếu liên lạc theo đợt</span>
+      <span class="block text-xs text-slate-600 mt-1"><strong>Đầy đủ nhất.</strong> File của cả lớp, có điểm thường xuyên, giữa kỳ, cuối kỳ. App viết nhận xét và nhắc cả môn thi cuối kỳ còn thấp. Bảng điểm riêng từng môn cũng được.</span>
+      <input id="gvcnExamInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
     </label>
     <label id="gvcnFormZone" for="gvcnFormInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-400 p-4 text-center cursor-pointer transition">
-      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-emerald-700">3. Phiếu nhận xét GVCN</span><span id="gvcnBadge3" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa có</span></span>
-      <span id="gvcnFormName" class="block text-sm font-semibold text-slate-900 break-words">Phiếu "Kết quả GVCN" (Excel hoặc Word)</span>
-      <span class="block text-xs text-slate-600 mt-1">Phiếu trống của lớp. Muốn nạp lại phần mềm trường thì dùng phiếu .xlsx gốc.</span>
-      <input id="gvcnFormInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
+      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-emerald-700">3. Phiếu nhận xét GVCN</span><span id="gvcnBadge3" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa chọn</span></span>
+      <span id="gvcnFormName" class="block text-sm font-semibold text-slate-900 break-words">Phiếu "Kết quả GVCN" (Excel, Word hoặc PDF)</span>
+      <span class="block text-xs text-slate-600 mt-1">Phiếu trống có danh sách lớp. App điền nhận xét vào đúng phiếu này; dùng phiếu .xlsx gốc để nạp lại phần mềm trường.</span>
+      <input id="gvcnFormInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
     </label>
     </div>
-    <p id="gvcnNeed" class="mt-3 text-sm font-semibold text-amber-800" aria-live="polite"></p>
+    <p id="gvcnNeed" class="mt-3 text-sm text-slate-700" aria-live="polite"></p>
     <p id="gvcnExamInfo" class="mt-1 text-sm font-medium text-rose-700" aria-live="polite"></p>
     <p id="gvcnFormInfo" class="mt-1 text-sm font-medium text-emerald-700" aria-live="polite"></p>
     </div>
-    <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
-      <summary class="text-sm font-semibold text-slate-900 cursor-pointer">Mức điểm cần nhắc và 16 câu nhận xét mẫu (bấm để xem, sửa)</summary>
-      <div id="gvcnLimits" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
+      <h2 class="text-base font-bold text-slate-900">Mức điểm bị nhắc: điểm thi cuối kỳ và TBM</h2>
+      <p class="mt-0.5 text-sm text-slate-600">Môn nào có <strong>điểm thi cuối kỳ</strong> hoặc <strong>trung bình môn (TBM)</strong> từ mức này trở xuống thì app nhắc môn đó. Bấm vào số để sửa, nhận xét đổi theo ngay.</p>
+      <div id="gvcnLimits" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
       <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
         <button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu</button>
         <button id="btnGvcnReset" type="button" class="hidden px-4 py-2 font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Trả về ban đầu</button>
         <span id="gvcnSaved"></span>
       </div>
+    </section>
+    <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
+      <summary class="text-sm font-semibold text-slate-900 cursor-pointer">16 câu nhận xét mẫu (bấm để xem, sửa)</summary>
       <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       <div class="mt-3"><button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu nhận xét</button></div>
     </details>
@@ -345,10 +350,16 @@
           <button id="btnGvcnExport" type="button" class="px-4 py-2 font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition cursor-pointer">Xuất Excel</button>
         </div>
       </div>
+      <div id="gvcnQuick" class="hidden mx-5 mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-slate-800 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span><strong>Điền nhanh cho các em còn thiếu:</strong></span>
+        <label class="inline-flex items-center gap-2">Học tập <select data-quick="study" class="px-2 py-1.5 border border-slate-300 rounded-lg bg-white"></select></label>
+        <label class="inline-flex items-center gap-2">Rèn luyện <select data-quick="conduct" class="px-2 py-1.5 border border-slate-300 rounded-lg bg-white"></select></label>
+        <span class="text-slate-600">Sau đó sửa riêng từng em trong bảng.</span>
+      </div>
       <div class="overflow-x-auto">
         <table id="gvcnTable" class="w-full text-left text-sm border-collapse">
           <thead><tr class="bg-slate-50 border-y border-slate-200 text-xs font-semibold text-slate-600">
-            <th class="px-3 py-3 w-12 text-center">STT</th><th class="px-3 py-3 min-w-[160px]">Họ và tên học sinh</th><th class="px-3 py-3 whitespace-nowrap">Học tập</th><th class="px-3 py-3 whitespace-nowrap">Rèn luyện</th><th class="px-3 py-3 whitespace-nowrap">Nhóm theo điểm</th><th class="px-3 py-3 min-w-[150px]">Môn cần cố gắng</th><th class="px-3 py-3 min-w-[150px]">Thi cuối kỳ cần chú ý</th><th class="px-3 py-3 min-w-[340px] w-2/5">Nhận xét của GVCN</th>
+            <th class="px-3 py-3 w-12 text-center">STT</th><th class="px-3 py-3 min-w-[160px]">Họ và tên học sinh</th><th class="px-3 py-3 whitespace-nowrap">Học tập</th><th class="px-3 py-3 whitespace-nowrap">Rèn luyện</th><th class="px-3 py-3 whitespace-nowrap">Nhóm theo điểm</th><th class="px-3 py-3 min-w-[200px]">Môn cần cố gắng</th><th class="px-3 py-3 min-w-[340px] w-2/5">Nhận xét của GVCN</th>
           </tr></thead>
           <tbody id="gvcnBody"></tbody>
         </table>
@@ -367,7 +378,7 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">1</span>
               <div>
-                <h2 class="text-sm font-semibold text-slate-900">Bảng điểm môn (Excel hoặc Word)</h2>
+                <h2 class="text-sm font-semibold text-slate-900">Bảng điểm môn (Excel, Word hoặc PDF)</h2>
                 <p class="text-xs text-slate-500">Chứa cột Họ tên và ĐTBmhk (Trung bình môn)</p>
               </div>
             </div>
@@ -379,8 +390,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
             <span class="text-sm font-medium text-slate-700" id="wordFileName">Nhấn chọn hoặc kéo thả bảng điểm vào đây</span>
-            <span class="text-xs text-slate-400 mt-1">Nhận .xlsx, .xls, .docx, .doc</span>
-            <input id="wordFileInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
+            <span class="text-xs text-slate-400 mt-1">Nhận Excel, Word và PDF</span>
+            <input id="wordFileInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
           </label>
         </div>
 
@@ -397,7 +408,7 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">2</span>
               <div>
-                <h2 class="text-sm font-semibold text-slate-900">File mẫu nhận xét (Excel hoặc Word)</h2>
+                <h2 class="text-sm font-semibold text-slate-900">File mẫu nhận xét (Excel, Word hoặc PDF)</h2>
                 <p class="text-xs text-slate-500">Tùy chọn — dùng để ghép đúng thứ tự & giữ mẫu xuất</p>
               </div>
             </div>
@@ -410,7 +421,7 @@
             </svg>
             <span class="text-sm font-medium text-slate-700" id="excelFileName">Nhấn chọn hoặc kéo thả file mẫu nhận xét</span>
             <span class="text-xs text-slate-400 mt-1">Nếu không tải lên, app tự tạo file Excel mới từ bảng điểm</span>
-            <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
+            <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
           </label>
         </div>
 
@@ -536,7 +547,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <p class="font-medium text-slate-500">Chưa có dữ liệu học sinh</p>
-                <p class="text-xs mt-1">Hãy tải bảng điểm (Excel hoặc Word) lên, hoặc mở <strong>Sổ điểm các lớp</strong> rồi bấm <strong>Nhận xét lớp này</strong>.</p>
+                <p class="text-xs mt-1">Hãy tải bảng điểm (Excel, Word hoặc PDF) lên, hoặc mở <strong>Sổ điểm các lớp</strong> rồi bấm <strong>Nhận xét lớp này</strong>.</p>
               </td>
             </tr>
           </tbody>
@@ -834,6 +845,360 @@
       };
     }
 
+    // ---- Đọc PDF ngay trong trình duyệt (chỉ đọc được PDF có chữ, không đọc được bản scan) ----
+    const PDF_JS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    let pdfLoading = null;
+    function loadPdfLib() {
+      if (!pdfLoading) {
+        pdfLoading = new Promise((resolve, reject) => {
+          const el = document.createElement('script');
+          el.src = PDF_JS + 'pdf.min.js';
+          el.onload = () => {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_JS + 'pdf.worker.min.js';
+            resolve(window.pdfjsLib);
+          };
+          el.onerror = () => {
+            pdfLoading = null;
+            reject(new Error('Chưa tải được bộ đọc PDF. Hãy kiểm tra mạng rồi thử lại.'));
+          };
+          document.head.appendChild(el);
+        });
+      }
+      return pdfLoading;
+    }
+
+    // Đọc chữ và đường kẻ bảng của từng trang
+    async function readPdfPages(buffer) {
+      const lib = await loadPdfLib();
+      let pdf;
+      try {
+        pdf = await lib.getDocument({ data: new Uint8Array(buffer), cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked: true, isEvalSupported: false }).promise;
+      } catch (err) {
+        throw new Error(err && err.name === 'PasswordException' ? 'File PDF này có mật khẩu nên app không mở được.' : 'Không mở được file PDF này.');
+      }
+      const mul = lib.Util.transform;
+      const pages = [];
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const page = await pdf.getPage(n);
+        const view = page.getViewport({ scale: 1 });
+        const items = (await page.getTextContent()).items.filter(i => i.str && i.str.trim()).map(i => {
+          const m = mul(view.transform, i.transform);
+          return { x: m[4], y: m[5], r: m[4] + i.width, h: Math.hypot(m[2], m[3]) || 8, t: i.str.normalize('NFC') };
+        });
+
+        const v = [], h = [];
+        const addBox = (m, x0, y0, x1, y1) => {
+          const a = lib.Util.applyTransform([x0, y0], m), b = lib.Util.applyTransform([x1, y1], m);
+          const [l, r] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])], [t, d] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
+          if (r - l <= 2.5 && d - t >= 3) v.push({ at: (l + r) / 2, from: t, to: d });
+          if (d - t <= 2.5 && r - l >= 3) h.push({ at: (t + d) / 2, from: l, to: r });
+        };
+        const ops = await page.getOperatorList();
+        const O = lib.OPS;
+        let m = view.transform;
+        const stack = [];
+        ops.fnArray.forEach((fn, k) => {
+          const args = ops.argsArray[k];
+          if (fn === O.save) stack.push(m);
+          else if (fn === O.restore) m = stack.pop() || view.transform;
+          else if (fn === O.transform) m = mul(m, args);
+          else if (fn === O.paintFormXObjectBegin) { stack.push(m); if (args[0]) m = mul(m, args[0]); }
+          else if (fn === O.paintFormXObjectEnd) m = stack.pop() || view.transform;
+          else if (fn === O.constructPath) {
+            const c = args[1];
+            const stroked = [O.stroke, O.closeStroke, O.fillStroke, O.eoFillStroke, O.closeFillStroke].includes(ops.fnArray[k + 1]);
+            let p = 0, cur = [0, 0];
+            args[0].forEach(op => {
+              if (op === O.rectangle) {
+                const [x, y, w, z] = [c[p], c[p + 1], c[p + 2], c[p + 3]];
+                p += 4;
+                addBox(m, x, y, x + w, y + z);
+                // Khung vẽ bằng nét: lấy cả 4 cạnh
+                if (stroked) { addBox(m, x, y, x + w, y); addBox(m, x, y + z, x + w, y + z); addBox(m, x, y, x, y + z); addBox(m, x + w, y, x + w, y + z); }
+              } else if (op === O.moveTo) { cur = [c[p], c[p + 1]]; p += 2; }
+              else if (op === O.lineTo) { addBox(m, cur[0], cur[1], c[p], c[p + 1]); cur = [c[p], c[p + 1]]; p += 2; }
+              else if (op === O.curveTo) p += 6;
+              else if (op === O.curveTo2 || op === O.curveTo3) p += 4;
+            });
+          }
+        });
+        pages.push({ height: view.height, items, v, h });
+      }
+      return pages;
+    }
+
+    // Gom các mẩu chữ thành dòng, rồi thành cụm chữ
+    function pdfLines(items, n, top) {
+      const lines = [];
+      items.slice().sort((a, b) => a.y - b.y).forEach(i => {
+        const line = lines[lines.length - 1];
+        if (line && Math.abs(line.y - i.y) <= Math.min(3, i.h * 0.35)) line.raw.push(i);
+        else lines.push({ y: i.y, raw: [i] });
+      });
+      return lines.map(l => {
+        const cells = [];
+        l.raw.sort((a, b) => a.x - b.x).forEach(i => {
+          const last = cells[cells.length - 1];
+          const gap = last ? i.x - last.r : 0;
+          if (last && gap < i.h * 0.55) {
+            last.t += (gap > i.h * 0.12 && !/\s$/.test(last.t) && !/^\s/.test(i.t) ? ' ' : '') + i.t;
+            last.r = Math.max(last.r, i.r);
+          } else cells.push({ x: i.x, r: i.r, t: i.t });
+        });
+        cells.forEach(c => { c.t = c.t.replace(/\s+/g, ' ').trim(); });
+        return { y: top + l.y, page: n, items: cells };
+      });
+    }
+
+    // Bộ đọc PDF hay dính chữ của các ô sát nhau thành một cụm: cắt lại tại khoảng trắng gần đường kẻ dọc nhất
+    const pdfMeasure = document.createElement('canvas').getContext('2d');
+    function splitAtWalls(item, v) {
+      const y = item.y - item.h * 0.35, pad = item.h * 0.3;
+      const walls = [...new Set(v.filter(s => s.from - 1 <= y && s.to + 1 >= y && s.at > item.x + pad && s.at < item.r - pad).map(s => s.at))]
+        .sort((a, b) => a - b).filter((x, k, all) => !k || x - all[k - 1] > 2.5);
+      if (!walls.length || !/\S\s+\S/.test(item.t)) return [item];
+      pdfMeasure.font = '100px Arial';
+      const scale = (item.r - item.x) / (pdfMeasure.measureText(item.t).width || 1);
+      const at = k => item.x + pdfMeasure.measureText(item.t.slice(0, k)).width * scale;
+      const spaces = [...item.t.matchAll(/\s+/g)].map(m => ({ k: m.index, len: m[0].length, x: (at(m.index) + at(m.index + m[0].length)) / 2 }));
+      const cuts = [];
+      walls.forEach(w => {
+        const free = spaces.filter(p => !cuts.includes(p));
+        if (free.length) cuts.push(free.reduce((a, b) => (Math.abs(b.x - w) < Math.abs(a.x - w) ? b : a)));
+      });
+      cuts.sort((a, b) => a.k - b.k);
+      const parts = [];
+      let from = 0, x = item.x;
+      cuts.forEach(c => {
+        const wall = walls[parts.length];
+        parts.push({ ...item, x, r: wall - 0.5, t: item.t.slice(from, c.k) });
+        from = c.k + c.len;
+        x = wall + 0.5;
+      });
+      parts.push({ ...item, x, t: item.t.slice(from) });
+      return parts;
+    }
+
+    // Bảng có kẻ khung: chia ô theo đúng đường kẻ, kể cả ô gộp. Trả về các khối { text } hoặc { xs, rows } theo thứ tự trong trang
+    function pdfRuledBlocks(page, columns = new Map()) {
+      const uniq = list => {
+        const out = [];
+        list.slice().sort((a, b) => a - b).forEach(x => { if (!out.length || x - out[out.length - 1] > 2.5) out.push(x); });
+        return out;
+      };
+      const bands = [];
+      page.v.slice().sort((a, b) => a.from - b.from).forEach(s => {
+        const last = bands[bands.length - 1];
+        if (last && s.from <= last.to + 2.5) last.to = Math.max(last.to, s.to);
+        else bands.push({ from: s.from, to: s.to });
+      });
+      const blocks = [];
+      let rest = page.items;
+      for (const [index, band] of bands.entries()) {
+        const v = page.v.filter(s => s.from >= band.from - 1 && s.to <= band.to + 1);
+        const h = page.h.filter(s => s.at >= band.from - 3 && s.at <= band.to + 3);
+        const xs = columns.get(index) || uniq(v.map(s => s.at)), ys = uniq([band.from, band.to, ...h.map(s => s.at)]);
+        if (xs.length < 3 || ys.length < 2) continue;
+        const inside = i => i.y - i.h * 0.35 > ys[0] && i.y - i.h * 0.35 < ys[ys.length - 1] && (i.x + i.r) / 2 > xs[0] && (i.x + i.r) / 2 < xs[xs.length - 1];
+        const found = rest.filter(inside);
+        if (!found.length) continue;
+        rest = rest.filter(i => !found.includes(i));
+        const mine = found.flatMap(i => splitAtWalls(i, v));
+        const walls = (segs, at, pos) => segs.some(s => Math.abs(s.at - at) <= 2.5 && s.from - 1.5 <= pos && s.to + 1.5 >= pos);
+        const cells = new Map();
+        mine.forEach(i => {
+          const cx = (i.x + i.r) / 2, cy = i.y - i.h * 0.35;
+          let c0 = xs.findIndex((x, k) => k + 1 < xs.length && cx >= x && cx <= xs[k + 1]), c1 = c0;
+          let r0 = ys.findIndex((y, k) => k + 1 < ys.length && cy >= y && cy <= ys[k + 1]), r1 = r0;
+          while (c0 > 0 && !walls(v, xs[c0], cy)) c0--;
+          while (c1 < xs.length - 2 && !walls(v, xs[c1 + 1], cy)) c1++;
+          while (r0 > 0 && !walls(h, ys[r0], cx)) r0--;
+          while (r1 < ys.length - 2 && !walls(h, ys[r1 + 1], cx)) r1++;
+          const key = [r0, c0, r1, c1].join();
+          if (!cells.has(key)) cells.set(key, { r0, c0, r1, c1, items: [] });
+          cells.get(key).items.push(i);
+        });
+        const rows = ys.slice(1).map(() => xs.slice(1).map(() => ''));
+        cells.forEach(c => {
+          const text = pdfLines(c.items, 0, 0).map(l => l.items.map(i => i.t).join(' ')).join(' ');
+          for (let r = c.r0; r <= c.r1; r++) for (let k = c.c0; k <= c.c1; k++) rows[r][k] = text;
+        });
+        blocks.push({ y: ys[0], xs, rows, index });
+      }
+      pdfLines(rest, 0, 0).forEach(l => blocks.push({ y: l.y, text: l.items.map(i => i.t) }));
+      return blocks.sort((a, b) => a.y - b.y);
+    }
+
+    const pdfRow = r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>';
+
+    function pdfRuledTables(pages) {
+      const perPage = pages.map(p => pdfRuledBlocks(p));
+      // Bảng bị ngắt trang: phần ở trang này có thể thiếu vài đường kẻ dọc (dòng tiêu đề gộp ô), lấy theo phần ở trang kia
+      const part = (a, b) => a.xs.length < b.xs.length && a.xs.every(x => b.xs.some(y => Math.abs(x - y) <= 2.5))
+        && Math.abs(a.xs[0] - b.xs[0]) <= 2.5 && Math.abs(a.xs[a.xs.length - 1] - b.xs[b.xs.length - 1]) <= 2.5;
+      const fixes = pages.map(() => new Map());
+      for (let i = 0; i + 1 < pages.length; i++) {
+        const a = perPage[i].filter(b => b.rows).pop(), b = perPage[i + 1].find(x => x.rows);
+        if (!a || !b) continue;
+        if (part(a, b)) fixes[i].set(a.index, b.xs);
+        else if (part(b, a)) fixes[i + 1].set(b.index, a.xs);
+      }
+      const blocks = pages.flatMap((p, i) => (fixes[i].size ? pdfRuledBlocks(p, fixes[i]) : perPage[i]));
+      if (!blocks.some(b => b.rows && b.xs.length > 3)) return null;
+      const out = [];
+      let text = [], cur = null;
+      for (const b of blocks) {
+        if (b.text) { text.push(b.text.join(' ')); continue; }
+        const h = b.rows.findIndex(r => r.some(isNameHeader));
+        const start = h === -1 ? null : b.rows.slice(h + 1).map(r => r.slice(0, 2).find(c => /^\d{1,3}$/.test(c))).find(Boolean);
+        // Trang sau của cùng một bảng: không có tiêu đề, hoặc lặp lại tiêu đề mà số thứ tự chạy tiếp
+        const goesOn = cur && (h === -1 || (start && +start > 1)) && Math.abs(b.xs.length - cur.xs.length) === 0;
+        if (goesOn) cur.rows.push(...(h === -1 ? b.rows : b.rows.slice(h + 1)));
+        else if (h !== -1) { cur = { xs: b.xs, rows: b.rows.slice(), text }; out.push(cur); }
+        else continue;
+        text = [];
+      }
+      if (out.length) return out.map(t => ({ name: '', html: t.text.map(x => `<p>${esc(x)}</p>`).join('') + '<table>' + t.rows.map(pdfRow).join('') + '</table>' }));
+      // Phiếu từng em: giữ nguyên thứ tự chữ và bảng
+      return [{ name: '', html: blocks.map(b => '<table>' + (b.text ? [b.text] : b.rows).map(pdfRow).join('') + '</table>').join('') }];
+    }
+
+    async function readPdfLines(pages) {
+      let top = 0;
+      return pages.flatMap((p, n) => {
+        const lines = pdfLines(p.items, n, top);
+        top += p.height;
+        return lines;
+      });
+    }
+
+    // Bảng danh sách lớp: các dòng có số thứ tự 1, 2, 3... Trả về [{ from, to, rows }]
+    function pdfClassTables(lines) {
+      const sttOf = l => {
+        const m = l.items[0].t.match(/^(\d{1,3})(?:\s+(?=\D)|$)/);
+        return m && l.items.some(i => /\p{L}{2}/u.test(i.t)) ? +m[1] : null;
+      };
+      const isStt = i => /^(stt|tt|so tt)$/.test(removeVietnameseTones(i.t));
+      const groups = [];
+      lines.forEach((l, i) => {
+        const n = sttOf(l);
+        if (n === 1) groups.push([i]);
+        else if (n && groups.length && n === groups[groups.length - 1].length + 1) groups[groups.length - 1].push(i);
+      });
+
+      const tables = [];
+      for (const idx of groups) {
+        const first = idx[0];
+        let head = first - 1;
+        while (head >= 0 && lines[first].y - lines[head].y < 110 && !lines[head].items.some(isStt)) head--;
+        if (head < 0 || !lines[head].items.some(isStt)) continue;
+        const sttY = lines[head].y;
+        // Tiêu đề 2 dòng: "STT" nằm giữa, tên nhóm cột nằm cao hơn một chút
+        while (head > 0 && lines[head - 1].page === lines[head].page && sttY - lines[head - 1].y < 16
+          && !/(^|\s)lop\b|nam hoc|bang diem|truong /.test(removeVietnameseTones(lines[head - 1].items.map(i => i.t).join(' ')))) head--;
+
+        const data = idx.map(i => {
+          const items = lines[i].items.map(c => ({ ...c }));
+          // "1 Mẫu Một" dính nhau thì tách số thứ tự ra
+          const glued = items[0].t.match(/^(\d{1,3})\s+(\D.*)$/);
+          if (glued) {
+            const w = (items[0].r - items[0].x) / items[0].t.length;
+            items.splice(0, 1, { x: items[0].x, r: items[0].x + w * glued[1].length, t: glued[1] }, { x: items[0].x + w * (glued[1].length + 1), r: items[0].r, t: glued[2] });
+          }
+          return { y: lines[i].y, page: lines[i].page, items };
+        });
+        const pitches = data.slice(1).map((d, i) => d.y - data[i].y).filter((v, i) => data[i + 1].page === data[i].page).sort((a, b) => a - b);
+        const pitch = pitches.length ? pitches[Math.floor(pitches.length / 2)] : 16;
+        // Ô có chữ xuống dòng: phần chữ nằm trên hoặc dưới dòng có số thứ tự
+        const used = new Set(idx);
+        const last = idx[idx.length - 1];
+        for (let i = first - 2; i <= Math.min(last + 2, lines.length - 1); i++) {
+          if (i < 0 || used.has(i)) continue;
+          const near = data.filter(d => d.page === lines[i].page).sort((a, b) => Math.abs(a.y - lines[i].y) - Math.abs(b.y - lines[i].y))[0];
+          if (!near || Math.abs(near.y - lines[i].y) > pitch * 0.5) continue;
+          used.add(i);
+          near.extra = near.extra || [];
+          near.extra.push(lines[i]);
+        }
+
+        // Cột = các khoảng ngang có chữ, gộp từ mọi dòng học sinh
+        const cols = [];
+        const addCol = c => {
+          const hit = cols.filter(k => c.x < k.r - 0.5 && c.r > k.x + 0.5);
+          if (!hit.length) { cols.push({ x: c.x, r: c.r }); return; }
+          hit[0].x = Math.min(c.x, ...hit.map(k => k.x));
+          hit[0].r = Math.max(c.r, ...hit.map(k => k.r));
+          hit.slice(1).forEach(k => cols.splice(cols.indexOf(k), 1));
+        };
+        data.forEach(d => { d.items.forEach(addCol); (d.extra || []).forEach(l => l.items.forEach(addCol)); });
+        const header = [];
+        for (let i = head; i < first; i++) if (!used.has(i)) lines[i].items.forEach(c => { if (!/^\(.*\)$/.test(c.t)) header.push({ ...c, y: lines[i].y }); });
+        // Cột chưa có điểm nào: chỉ thấy ở dòng tiêu đề
+        const bottom = Math.max(...header.map(h => h.y));
+        header.filter(h => !cols.some(k => h.x < k.r + 1 && h.r > k.x - 1))
+          .filter(h => !header.some(o => o !== h && o.y > h.y + 2 && o.x < h.r + 14 && o.r > h.x - 14) || h.y >= bottom - 2)
+          .forEach(h => { if (!cols.some(k => h.x < k.r && h.r > k.x)) cols.push({ x: h.x, r: h.r }); else addColHeader(h); });
+        function addColHeader(h) { const k = cols.find(c => h.x < c.r && h.r > c.x); k.x = Math.min(k.x, h.x); k.r = Math.max(k.r, h.r); }
+        cols.sort((a, b) => a.x - b.x);
+
+        const put = (row, c) => {
+          let k = cols.findIndex(o => c.x < o.r && c.r > o.x);
+          if (k === -1) {
+            const mid = (c.x + c.r) / 2;
+            k = cols.reduce((best, o, i) => (Math.abs((o.x + o.r) / 2 - mid) < Math.abs((cols[best].x + cols[best].r) / 2 - mid) ? i : best), 0);
+          }
+          row[k] = (row[k] ? row[k] + ' ' : '') + c.t;
+        };
+        const labels = cols.map(k => {
+          const own = header.filter(h => h.x < k.r + 1 && h.r > k.x - 1).sort((a, b) => a.y - b.y || a.x - b.x).map(h => h.t).join(' ').trim();
+          // Cột chỉ ghi 1, 2, 3, 4 là điểm thường xuyên
+          return /^\d$/.test(own) ? 'Thường xuyên ' + own : own;
+        });
+        const rows = data.map(d => {
+          const row = cols.map(() => '');
+          [...(d.extra || []).filter(l => l.y < d.y), d, ...(d.extra || []).filter(l => l.y >= d.y)].forEach(l => l.items.forEach(c => put(row, c)));
+          return row;
+        });
+        tables.push({ from: head, to: last, rows: [labels, ...rows] });
+      }
+      return tables.filter(t => t.rows[0].some(isNameHeader));
+    }
+
+    async function readPdfTables(buffer) {
+      const pages = await readPdfPages(buffer);
+      const ruled = pdfRuledTables(pages);
+      if (ruled) return ruled;
+      // Bảng không kẻ khung: đoán cột theo vị trí chữ
+      const lines = await readPdfLines(pages);
+      if (!lines.length) throw new Error('PDF này là bản scan hoặc ảnh chụp nên app không đọc được chữ. Hãy tải PDF, Excel hoặc Word trực tiếp từ phần mềm của trường.');
+      const td = r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>';
+      const text = list => list.map(l => `<p>${esc(l.items.map(i => i.t).join(' '))}</p>`).join('');
+      const tables = pdfClassTables(lines);
+      if (tables.some(t => { const c = t.rows[0].findIndex(isNameHeader); return t.rows.slice(1).some(r => /\d/.test(r[c])); })) {
+        throw new Error('Bảng trong PDF này không kẻ khung nên app không tách được cột chắc chắn. Hãy dùng file Excel hoặc Word.');
+      }
+      if (tables.length) {
+        // Một file PDF có thể có nhiều bảng (nhiều môn hoặc nhiều lớp): mỗi bảng đi kèm phần chữ ngay phía trên
+        return tables.map((t, i) => ({ name: '', html: text(lines.slice(i ? tables[i - 1].to + 1 : 0, t.from)) + '<table>' + t.rows.map(td).join('') + '</table>' }));
+      }
+      // Phiếu từng em (phiếu liên lạc): xếp điểm vào đúng cột theo dòng tiêu đề "Môn"
+      let cols = null;
+      const rows = lines.map(l => {
+        const k = l.items.findIndex(i => /^mon( hoc.*)?$/.test(removeVietnameseTones(i.t)));
+        if (k !== -1 && l.items.length > 1) { cols = l.items; return l.items.map(i => i.t); }
+        if (!cols || !l.items.slice(0, 2).some(i => isSubject(i.t))) return l.items.map(i => i.t);
+        const row = cols.map(() => '');
+        l.items.forEach(i => {
+          const mid = c => (c.x + c.r) / 2;
+          const at = isSubject(i.t) ? cols.findIndex(c => /^mon/.test(removeVietnameseTones(c.t)))
+            : cols.reduce((best, c, n) => (Math.abs(mid(c) - mid(i)) < Math.abs(mid(cols[best]) - mid(i)) ? n : best), 0);
+          row[at] = (row[at] ? row[at] + ' ' : '') + i.t;
+        });
+        return row;
+      });
+      return [{ name: '', html: '<table>' + rows.map(td).join('') + '</table>' }];
+    }
+
     // Đọc mọi loại file bảng điểm thành danh sách { name, html }. Nhận dạng theo nội dung, không chỉ theo đuôi file.
     async function readTables(file) {
       const ext = file.name.split('.').pop().toLowerCase();
@@ -842,7 +1207,7 @@
       const isZip = b[0] === 0x50 && b[1] === 0x4b;
       const isOle = b[0] === 0xd0 && b[1] === 0xcf;
       if (ext === 'pdf' || (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44)) {
-        throw new Error('App không đọc được PDF. Hãy tải bảng điểm dạng Excel hoặc Word.');
+        return readPdfTables(buffer);
       }
       if (isOle && ext === 'doc') {
         throw new Error('File .doc kiểu cũ này chưa đọc được. Hãy mở bằng Word, chọn Lưu thành (Save As) dạng .docx rồi tải lại.');
@@ -1079,12 +1444,12 @@
       try {
         let workbook;
         const data = await file.arrayBuffer();
-        if (/\.(docx?|html?)$/i.test(file.name)) {
+        if (/\.(docx?|html?|pdf)$/i.test(file.name)) {
           // Mẫu Word: chuyển bảng có cột Họ và tên thành bảng tính
           const [{ html }] = await readTables(file);
           const doc = new DOMParser().parseFromString(html, 'text/html');
           const table = Array.from(doc.querySelectorAll('table')).find(t => Array.from(t.querySelectorAll('th, td')).some(c => isNameHeader(c.textContent)));
-          if (!table) throw new Error('Không tìm thấy bảng có cột Họ và tên trong file Word này.');
+          if (!table) throw new Error('Không tìm thấy bảng có cột Họ và tên trong file này.');
           workbook = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(workbook, XLSX.utils.table_to_sheet(table), 'Bang');
         } else {
@@ -1591,7 +1956,12 @@
     // =========================================================================
     // 9. DRAG & DROP SETUP + EVENT LISTENERS
     // =========================================================================
-    function setupDropZone(zoneId, inputId, handler, many = false) {
+    let readingFiles = 0;
+    function setupDropZone(zoneId, inputId, onFiles, many = false) {
+      const handler = async files => {
+        readingFiles++;
+        try { await onFiles(files); } finally { readingFiles--; }
+      };
       const zone = document.getElementById(zoneId);
       const input = document.getElementById(inputId);
 
@@ -2330,7 +2700,7 @@
     ];
     const defaultLimits = () => Object.fromEntries(GVCN_GROUPS.map(g => [g.key, g.limit]));
     const defaultExamLimits = () => Object.fromEntries(GVCN_GROUPS.map(g => [g.key, g.exam]));
-    const gvcn = { form: null, exams: [], term: '', partial: false, fileName: '', examLimits: defaultExamLimits(), cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
+    const gvcn = { source: '', form: null, exams: [], term: '', partial: false, fileName: '', examLimits: defaultExamLimits(), cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
 
     // Nhận tên môn trong tiêu đề cột
     const SUBJECT_PATTERNS = [
@@ -2396,12 +2766,13 @@
           if (e) (cur.finals = cur.finals || []).push({ name: fullSubject(row[0]), ...e });
           continue;
         }
+        const after = i => (row[i].split(':')[1] || '').trim() || row.slice(i + 1).find(Boolean) || '';
         keys.forEach((k, i) => {
-          if (k.startsWith('ket qua hoc tap')) cur.study = parseLevel(row[i + 1] || row[i].split(':')[1]);
-          if (k.startsWith('ket qua ren luyen')) cur.conduct = parseLevel(row[i + 1] || row[i].split(':')[1]);
+          if (k.startsWith('ket qua hoc tap')) cur.study = parseLevel(after(i));
+          if (k.startsWith('ket qua ren luyen')) cur.conduct = parseLevel(after(i));
         });
       }
-      return students.length ? { cls, students, partial } : null;
+      return students.length ? { cls, students, partial, detail: true } : null;
     }
 
     // Mẫu 2: bảng tổng hợp, mỗi em một dòng, mỗi môn một cột
@@ -2485,8 +2856,8 @@
       const fromFile = removeVietnameseTones(fileName).replace(/[_-]+/g, ' ').match(/ mon (.+?)(?: hk\d.*| lop .*|\.\w+.*)$/);
       const subject = fullSubject(data.subject || (fromFile ? fromFile[1] : ''));
       if (!subject) throw new Error('Không thấy tên môn trong bảng điểm này.');
-      const list = data.students.map((s, i) => ({ name: s.name, code: data.codes[i], score: s.scores[c] })).filter(s => s.score !== null);
-      return { subject, cls: data.cls, term: data.term, list };
+      const roster = data.students.map((s, i) => ({ name: s.name, code: data.codes[i], score: s.scores[c], avg: computeAvg(data.cols, s.scores) }));
+      return { subject, cls: data.cls, term: data.term, roster, list: roster.filter(s => s.score !== null) };
     }
 
     function detectTerm(text) {
@@ -2537,13 +2908,20 @@
         if (exam) finals.push(exam);
       }
       if (finals.length) return { finals };
-      if (reportCard) throw new Error('Phiếu điểm chỉ có điểm giữa kỳ, không có điểm thi cuối kỳ nên app không dùng. Hãy tải bảng điểm của từng môn.');
+      if (reportCard) throw new Error('Phiếu điểm chỉ có điểm giữa kỳ, không có điểm thi cuối kỳ nên app không dùng. Hãy dùng Sổ điểm tổng kết hoặc Bảng điểm chi tiết của từng môn.');
       return null;
     }
 
     function groupOf(student) {
       const scores = student.subjects.filter(s => s.score !== undefined).map(s => s.score);
-      if (scores.length < 6) return null;
+      student.groupTemp = false;
+      if (scores.length < 6) {
+        // Chỉ có bảng điểm chi tiết vài môn: xếp nhóm tạm theo trung bình các môn đã có
+        if (gvcn.source !== 'exam' || !scores.length) return null;
+        student.groupTemp = true;
+        const mean = Math.round(scores.reduce((a, v) => a + v, 0) / scores.length * 10) / 10;
+        return GVCN_GROUPS.find(g => mean >= g.from);
+      }
       return GVCN_GROUPS.find(g => scores.filter(v => v >= g.from).length >= 6) || GVCN_GROUPS[GVCN_GROUPS.length - 1];
     }
 
@@ -2551,17 +2929,21 @@
       s.group = groupOf(s);
       s.weak = s.subjects.filter(x => x.fail || (s.group && x.score !== undefined && x.score <= gvcn.limits[s.group.key]));
       s.examWeak = (s.exams || []).filter(x => x.fail || (s.group && x.score !== undefined && x.score <= gvcn.examLimits[s.group.key]));
+      // Gộp chung: môn thấp ở điểm trung bình hoặc ở điểm thi chỉ kể tên một lần
+      const names = [...new Set([...s.subjects, ...(s.exams || [])].map(x => x.name))];
+      const pick = (list, name) => list.find(x => x.name === name);
+      s.need = names.filter(n => pick(s.weak, n) || pick(s.examWeak, n))
+        .map(name => ({ name, avg: pick(s.subjects, name), exam: pick(s.exams || [], name) }));
       if (s.edited) return;
       const base = s.study && s.conduct ? gvcn.texts[`${s.study}_${s.conduct}`] : '';
-      s.comment = !base ? '' : [
+      s.comment = [
         base,
-        s.weak.length && `Em cần cố gắng hơn ở môn ${s.weak.map(x => x.name).join(', ')}.`,
-        s.examWeak.length && `Em cần chú ý hơn điểm thi cuối kỳ môn ${s.examWeak.map(x => x.name).join(', ')}.`
+        s.need.length && `Em cần cố gắng hơn ở môn ${s.need.map(x => x.name).join(', ')}${s.examWeak.length ? ' và chú ý điểm thi cuối kỳ' : ''}.`
       ].filter(Boolean).join(' ');
     }
 
-    const listText = list => list.map(x => `${x.name} (${x.fail ? 'CĐ' : x.score})`).join(', ');
-    const weakText = s => listText(s.weak);
+    const markText = x => (x.score !== undefined ? x.score : x.fail ? 'CĐ' : 'Đ');
+    const needText = s => s.need.map(x => `${x.name} (${[x.avg && `TBM ${markText(x.avg)}`, x.exam && `thi ${markText(x.exam)}`].filter(Boolean).join(', ')})`).join('; ');
 
     // Gắn điểm thi cuối kỳ từng môn vào học sinh, trả về lời báo nếu có gì chưa khớp
     function attachExams() {
@@ -2571,6 +2953,7 @@
       for (const part of gvcn.exams) {
         if (part.cls && gvcn.cls && part.cls !== gvcn.cls) { notes.push(`Điểm thi môn ${part.subject} là lớp ${part.cls}, không phải lớp ${gvcn.cls}, nên app không dùng.`); continue; }
         if (part.term && gvcn.term && part.term !== gvcn.term) { notes.push(`Điểm thi môn ${part.subject} là học kỳ ${part.term}, không phải học kỳ ${gvcn.term}, nên app không dùng.`); continue; }
+        if (!part.list.length) { notes.push(`Môn ${part.subject} có cột cuối kỳ còn trống${gvcn.source === 'exam' ? ', điểm trung bình đang tính tạm' : ''}.`); continue; }
         const { found } = matchPeople(gvcn.students, part.list);
         const missing = [];
         gvcn.students.forEach((s, i) => {
@@ -2593,27 +2976,74 @@
       return [...new Set(gvcn.students.flatMap(s => s.subjects.filter(x => x.score !== undefined).map(x => x.name)))].filter(n => !have.has(subjectKey(n)));
     }
 
+    // Danh sách lớp lấy từ file tốt nhất đang có: sổ tổng kết, rồi bảng điểm chi tiết, rồi phiếu GVCN.
+    // Đổi nguồn thì giữ lại lời đã sửa tay và mức học tập, rèn luyện GV đã chọn.
+    function setRoster(source, students, { cls, term, partial, detail, fileName }) {
+      const old = gvcn.students;
+      const { found } = matchPeople(students, cls && gvcn.cls && cls !== gvcn.cls ? [] : old);
+      gvcn.students = students.map((s, i) => {
+        const o = found[i];
+        const next = { code: '', subjects: [], study: '', conduct: '', comment: '', exams: [], ...s, pick: {} };
+        if (!o) return next;
+        next.code = next.code || o.code || '';
+        for (const k of ['study', 'conduct']) if (!next[k] && o.pick && o.pick[k] && o[k]) { next[k] = o[k]; next.pick[k] = true; }
+        if (o.edited) { next.edited = true; next.comment = o.comment; }
+        return next;
+      });
+      Object.assign(gvcn, { source, cls, term: term || '', partial: !!partial, detail: !!detail, fileName: fileName || '' });
+      document.getElementById('gvcnClass').value = cls;
+    }
+
+    function rosterFromExams() {
+      const students = [];
+      for (const part of gvcn.exams) {
+        const { found, extra } = matchPeople(students, part.roster || []);
+        const add = (s, p) => { if (p && p.avg !== null) s.subjects.push({ name: part.subject, score: p.avg }); };
+        students.forEach((s, i) => add(s, found[i]));
+        extra.forEach(p => {
+          const s = { name: p.name, code: p.code, subjects: [], study: '', conduct: '' };
+          add(s, p);
+          students.push(s);
+        });
+      }
+      return students;
+    }
+
+    // Phiếu GVCN có thể đã có sẵn mức rèn luyện: dùng luôn cho em còn thiếu
+    function fillFromForm() {
+      const form = gvcn.form;
+      if (!form || (form.cls && gvcn.cls && form.cls !== gvcn.cls) || form.cols.conduct === -1) return;
+      const names = Object.fromEntries(Object.entries(CONDUCT_CODES).map(([name, code]) => [code, name]));
+      matchGvcnForm(form).pairs.forEach(({ form: f, student: s }) => {
+        if (s && !s.conduct) s.conduct = names[cellText(f.values[form.cols.conduct]).toUpperCase()] || '';
+      });
+    }
+
+    const keepEdits = cls => !gvcn.students.some(s => s.edited) || !cls || !gvcn.cls || cls === gvcn.cls
+      || confirm(`Đang mở lớp ${gvcn.cls}, có nhận xét đã sửa tay. Chuyển sang lớp ${cls} thì phần đó sẽ mất. Tiếp tục?`);
+
     function renderGvcnFiles(examNote) {
       const badge = (id, count, unit = 'em') => {
         const el = document.getElementById(id);
-        el.textContent = count ? `✓ Đã nhận ${count} ${unit}` : 'Chưa có';
-        el.className = 'px-2 py-0.5 rounded-full text-xs font-semibold ' + (count ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+        el.textContent = count ? `✓ Đã nhận ${count} ${unit}` : 'Chưa chọn';
+        el.className = 'px-2 py-0.5 rounded-full text-xs font-semibold ' + (count ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
       };
-      badge('gvcnBadge1', gvcn.students.length);
-      badge('gvcnBadge2', gvcn.exams.length, 'môn');
+      badge('gvcnBadge1', gvcn.source === 'summary' && !gvcn.detail && gvcn.students.length);
+      if (gvcn.detail) badge('gvcnBadge2', gvcn.students.length);
+      else badge('gvcnBadge2', gvcn.exams.length, 'môn');
       badge('gvcnBadge3', gvcn.form && gvcn.form.students.length);
-      if (gvcn.fileName) document.getElementById('gvcnFileName').textContent = gvcn.fileName;
-      if (gvcn.exams.length) document.getElementById('gvcnExamName').textContent = gvcn.exams.map(x => x.subject).join(', ');
-      const need = [
-        !gvcn.students.length && 'Sổ điểm tổng kết (ô 1)',
-        !gvcn.exams.length && 'Điểm thi cuối kỳ (ô 2)',
-        !gvcn.form && 'Phiếu nhận xét GVCN (ô 3)'
+      document.getElementById('gvcnFileName').textContent = (!gvcn.detail && gvcn.fileName) || 'Bảng tổng hợp của lớp (Excel, Word hoặc PDF)';
+      document.getElementById('gvcnExamName').textContent = gvcn.detail ? gvcn.fileName : gvcn.exams.map(x => x.subject).join(', ') || 'Có nơi gọi là phiếu liên lạc theo đợt';
+      const more = [
+        gvcn.source !== 'summary' && 'Sổ điểm tổng kết (tự có học tập, rèn luyện)',
+        !gvcn.exams.length && 'Bảng điểm chi tiết (nhắc môn thi cuối kỳ)',
+        !gvcn.form && 'Phiếu nhận xét GVCN (nạp lại phần mềm trường)'
       ].filter(Boolean);
-      const any = gvcn.students.length || gvcn.exams.length || gvcn.form;
-      const lack = gvcn.students.length && gvcn.exams.length ? subjectsWithoutExam() : [];
-      document.getElementById('gvcnNeed').textContent = !any ? '' : [
-        need.length && `Còn thiếu: ${need.join(', ')}.`,
-        lack.length && `Chưa có điểm thi cuối kỳ môn: ${lack.join(', ')}.`
+      const lack = gvcn.source === 'summary' && gvcn.exams.length ? subjectsWithoutExam() : [];
+      document.getElementById('gvcnNeed').textContent = !gvcn.students.length ? '' : [
+        '✓ Dùng được rồi.',
+        more.length && `Không bắt buộc, có thể thêm: ${more.join('; ')}.`,
+        lack.length && `Môn chưa có bảng điểm chi tiết: ${lack.join(', ')}.`
       ].filter(Boolean).join(' ');
       document.getElementById('gvcnExamInfo').textContent = examNote;
     }
@@ -2629,23 +3059,29 @@
       const missing = gvcn.students.filter(s => !s.study || !s.conduct).length;
       const noGroup = gvcn.students.filter(s => !s.group).length;
       document.getElementById('gvcnInfo').textContent =
-        `${gvcn.students.length} học sinh, ${gvcn.students.filter(s => s.weak.length).length} em có môn cần cố gắng${gvcn.exams.length ? `, ${gvcn.students.filter(s => s.examWeak.length).length} em có điểm thi cuối kỳ cần chú ý` : ''}. Đã nhận các môn: ${gvcn.subjects.join(', ') || 'không có'}.`;
+        `${gvcn.students.length} học sinh, ${gvcn.students.filter(s => s.need.length).length} em có môn cần cố gắng (${gvcn.exams.length ? 'xét cả TBM và điểm thi cuối kỳ' : 'chỉ xét TBM, chưa có điểm thi'}). Đã nhận các môn: ${gvcn.subjects.join(', ') || 'không có'}.`;
       document.getElementById('gvcnWarn').textContent = [
-        gvcn.partial && 'CHÚ Ý: phiếu liên lạc này mới có điểm thường xuyên, TBm chưa phải điểm tổng kết. Hãy dùng Sổ điểm tổng kết ở ô 1.',
-        missing && `${missing} em thiếu kết quả học tập hoặc rèn luyện nên chưa có nhận xét.`,
-        noGroup && `${noGroup} em chưa đủ 6 môn có điểm nên chưa xếp nhóm để lọc môn.`
+        gvcn.partial && 'CHÚ Ý: file này mới có điểm thường xuyên, TBm chưa phải điểm tổng kết. Hãy tải lại file đợt Cuối kỳ.',
+        missing && `${missing} em thiếu kết quả học tập hoặc rèn luyện. Chọn ở phần Điền nhanh hoặc ngay trong bảng để app viết nhận xét đầy đủ.`,
+        gvcn.students.some(s => s.groupTemp) && `Mới có điểm ${gvcn.subjects.length} môn nên nhóm xếp tạm theo điểm trung bình các môn đó.`,
+        noGroup && gvcn.source !== 'form' && `${noGroup} em chưa đủ 6 môn có điểm nên chưa xếp nhóm để lọc môn.`
       ].filter(Boolean).join(' ');
 
+      document.getElementById('gvcnQuick').classList.toggle('hidden', !missing);
+      const options = value => ['', ...LEVELS].map(l => `<option value="${l}"${l === value ? ' selected' : ''}>${l || 'Chọn...'}</option>`).join('');
+      document.querySelectorAll('[data-quick]').forEach(el => { el.innerHTML = options(''); });
+      // Mức có trong file thì hiện chữ, mức còn thiếu thì cho GV chọn
+      const level = (s, i, key, label) => (s[key] && !(s.pick && s.pick[key])) ? s[key]
+        : `<select data-pick="${key}" data-i="${i}" aria-label="${label} ${esc(s.name)}" class="px-2 py-1.5 border ${s[key] ? 'border-slate-300' : 'border-amber-400'} rounded-lg bg-white">${options(s[key])}</select>`;
       const only = document.getElementById('gvcnOnlyWeak').checked;
-      document.getElementById('gvcnBody').innerHTML = gvcn.students.map((s, i) => (only && !s.weak.length && !s.examWeak.length) ? '' : `
+      document.getElementById('gvcnBody').innerHTML = gvcn.students.map((s, i) => (only && !s.need.length) ? '' : `
         <tr class="align-top border-b border-slate-100">
           <td class="px-3 py-3 text-center text-slate-500">${i + 1}</td>
           <td class="px-3 py-3 font-medium text-slate-900">${esc(s.name)}</td>
-          <td class="px-3 py-3" data-label="Học tập">${s.study || '<span class="text-rose-600">Thiếu</span>'}</td>
-          <td class="px-3 py-3" data-label="Rèn luyện">${s.conduct || '<span class="text-rose-600">Thiếu</span>'}</td>
-          <td class="px-3 py-3" data-label="Nhóm theo điểm">${s.group ? `<span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium border ${getBadgeClasses(s.group.color)}">${s.group.label}</span>` : '–'}</td>
-          <td class="px-3 py-3 text-rose-700" data-label="Môn cần cố gắng">${esc(weakText(s)) || '<span class="text-slate-400">Không</span>'}</td>
-          <td class="px-3 py-3 text-orange-800" data-label="Thi cuối kỳ cần chú ý">${esc(listText(s.examWeak)) || `<span class="text-slate-500">${s.exams.length ? 'Không' : 'Chưa có điểm thi'}</span>`}</td>
+          <td class="px-3 py-3" data-label="Học tập">${level(s, i, 'study', 'Học tập')}</td>
+          <td class="px-3 py-3" data-label="Rèn luyện">${level(s, i, 'conduct', 'Rèn luyện')}</td>
+          <td class="px-3 py-3" data-label="Nhóm theo điểm">${s.group ? `<span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium border ${getBadgeClasses(s.group.color)}">${s.group.label}${s.groupTemp ? ' (tạm)' : ''}</span>` : '–'}</td>
+          <td class="px-3 py-3 text-rose-700" data-label="Môn cần cố gắng">${esc(needText(s)) || '<span class="text-slate-400">Không</span>'}</td>
           <td class="px-3 py-3"><textarea data-g="${i}" rows="4" aria-label="Nhận xét ${esc(s.name)}" class="gvcn-comment w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400 leading-snug resize-y">${esc(s.comment)}</textarea></td>
         </tr>`).join('');
     }
@@ -2790,13 +3226,13 @@
     function renderGvcnForm() {
       const form = gvcn.form;
       const el = document.getElementById('gvcnFormInfo');
-      document.getElementById('gvcnFormName').textContent = form ? form.fileName : 'Phiếu "Kết quả GVCN" (Excel hoặc Word)';
+      document.getElementById('gvcnFormName').textContent = form ? form.fileName : 'Phiếu "Kết quả GVCN" (Excel, Word hoặc PDF)';
       if (!form) {
         el.textContent = '';
         return;
       }
       if (!gvcn.students.length) {
-        el.textContent = `Phiếu${form.cls ? ' lớp ' + form.cls : ''}: ${form.students.length} học sinh. Hãy tải thêm Sổ điểm tổng kết ở ô số 1.`;
+        el.textContent = `Phiếu${form.cls ? ' lớp ' + form.cls : ''}: ${form.students.length} học sinh. Có thể thêm Sổ điểm tổng kết ở ô 1.`;
         return;
       }
       const { pairs, extra } = matchGvcnForm(form);
@@ -2838,7 +3274,7 @@
       const ws = XLSX.utils.aoa_to_sheet([
         [''], ['KẾT QUẢ RÈN LUYỆN VÀ NHẬN XÉT CỦA GIÁO VIÊN CHỦ NHIỆM'], ['PHIẾU NHẬP KẾT QUẢ RÈN LUYỆN'], [`Lớp ${cls}`], [''], [''],
         ['STT', 'Mã học sinh', 'Họ và tên', 'Ngày sinh', 'Kết quả rèn luyện', 'Căn cứ (bắt buộc khi Chưa đạt)', 'Nhận xét của GVCN'],
-        ...gvcn.students.map((s, i) => [i + 1, '', s.name, '', CONDUCT_CODES[s.conduct] || '', '', s.comment])
+        ...gvcn.students.map((s, i) => [i + 1, s.code || '', s.name, '', CONDUCT_CODES[s.conduct] || '', '', s.comment])
       ]);
       ws['!cols'] = [5, 16, 28, 12, 16, 30, 70].map(wch => ({ wch }));
       ws['!merges'] = [1, 2, 3].map(r => ({ s: { r, c: 0 }, e: { r, c: 6 } }));
@@ -2864,13 +3300,13 @@
     function renderGvcnConfig() {
       const field = (g, attr, value, text) => `
           <label class="mt-1.5 flex items-center justify-between gap-2 text-sm text-slate-700">${text}
-            <input type="text" inputmode="decimal" autocomplete="off" ${attr}="${g.key}" value="${value}" class="w-16 py-1.5 text-center font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            <input type="text" inputmode="decimal" autocomplete="off" ${attr}="${g.key}" value="${value}" class="ml-auto w-14 py-1.5 text-center font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-400" /> <span class="text-xs whitespace-nowrap">trở xuống</span>
           </label>`;
       document.getElementById('gvcnLimits').innerHTML = GVCN_GROUPS.map(g => `
         <div class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
-          <strong>${g.label}</strong> <span class="text-xs text-slate-600">${g.key === 'yeu' ? '(còn lại)' : `(6 môn từ ${g.from.toFixed(1)})`}</span>
-          ${field(g, 'data-limit', gvcn.limits[g.key], 'Nhắc môn có TB từ mức này trở xuống')}
-          ${field(g, 'data-exam-limit', gvcn.examLimits[g.key], 'Nhắc điểm thi cuối kỳ từ mức này trở xuống')}
+          <strong>Học sinh ${g.label}</strong> <span class="block text-xs text-slate-600">${g.key === 'yeu' ? 'các em còn lại' : `có 6 môn từ ${g.from.toFixed(1)} trở lên`}</span>
+          ${field(g, 'data-exam-limit', gvcn.examLimits[g.key], '<strong>Điểm thi cuối kỳ</strong>')}
+          ${field(g, 'data-limit', gvcn.limits[g.key], '<strong>TBM</strong>')}
         </div>`).join('');
       document.getElementById('gvcnTexts').innerHTML = LEVELS.flatMap(a => LEVELS.map(b => `
         <label class="block text-xs font-semibold text-slate-700">Học tập ${a} – Rèn luyện ${b}
@@ -2884,16 +3320,28 @@
         // Thả nhầm ô cũng được: app tự nhận ra phiếu của trường
         const form = await readGvcnForm(file);
         if (form) {
+          if (!gvcn.students.length || gvcn.source === 'form') {
+            if (!keepEdits(form.cls)) return;
+            gvcn.form = form;
+            setRoster('form', form.students.map(f => {
+              const comment = cellText(f.values[form.cols.comment]);
+              return { name: f.name, code: f.code, comment, edited: !!comment };
+            }), { cls: form.cls });
+          }
           gvcn.form = form;
-          if (!document.getElementById('gvcnClass').value) document.getElementById('gvcnClass').value = form.cls;
+          fillFromForm();
           renderGvcn();
           showToast(`Đã nhận phiếu GVCN${form.cls ? ' lớp ' + esc(form.cls) : ''}: ${form.students.length} học sinh.`, 'success');
           return;
         }
         const read = await readGvcnFile(file);
-        if (!read) throw new Error(`Không nhận ra file "${file.name}". App cần Sổ điểm tổng kết, bảng điểm từng môn hoặc Phiếu nhận xét GVCN.`);
-        const finals = read.finals.filter(x => x.list.length);
-        if (read.finals.length && !finals.length) throw new Error(`File "${file.name}" có cột cuối kỳ còn trống. Hãy tải lại bảng điểm mới nhất từ phần mềm của trường.`);
+        if (!read) throw new Error(`Không nhận ra file "${file.name}". App đọc được Sổ điểm tổng kết, Bảng điểm chi tiết từng môn hoặc Phiếu nhận xét GVCN.`);
+        const finals = read.finals;
+        // Chưa có sổ tổng kết mà mở bảng điểm lớp khác hoặc học kỳ khác: bắt đầu lại với lớp đó
+        const first = finals[0];
+        const fresh = first && !read.summary && gvcn.source !== 'summary' && gvcn.exams.some(x => x.cls !== first.cls || x.term !== first.term);
+        if (first && !read.summary && gvcn.source !== 'summary' && !keepEdits(first.cls)) return;
+        if (fresh) gvcn.exams = [];
         finals.forEach(x => {
           // Tải lại cùng môn thì thay bản cũ
           const i = gvcn.exams.findIndex(y => subjectKey(y.subject) === subjectKey(x.subject));
@@ -2901,17 +3349,20 @@
         });
         const data = read.summary;
         if (!data) {
+          if (gvcn.source !== 'summary') setRoster('exam', rosterFromExams(), first);
+          fillFromForm();
           renderGvcn();
-          showToast(`Đã nhận điểm thi cuối kỳ môn ${esc(finals.map(x => x.subject).join(', '))}.`, 'success');
+          showToast(`Đã nhận bảng điểm chi tiết môn ${esc(finals.map(x => x.subject).join(', '))}.`, 'success');
           return;
         }
-        if (gvcn.students.some(s => s.edited) && !confirm('Các nhận xét đã sửa tay của danh sách đang mở sẽ mất. Mở file mới?')) return;
-        gvcn.cls = data.cls;
-        gvcn.students = data.students;
-        gvcn.term = data.term;
-        gvcn.partial = !!data.partial;
-        gvcn.fileName = file.name;
-        document.getElementById('gvcnClass').value = data.cls;
+        if (!keepEdits(data.cls)) return;
+        if (data.partial && gvcn.source === 'summary' && !gvcn.partial && gvcn.cls === data.cls) {
+          showToast('File này mới có điểm thường xuyên nên app giữ nguyên điểm tổng kết đang mở.', 'warning');
+          return;
+        }
+        gvcn.exams = gvcn.exams.filter(x => !x.cls || !data.cls || x.cls === data.cls);
+        setRoster('summary', data.students, { ...data, fileName: file.name });
+        fillFromForm();
         renderGvcn();
         showToast(`Đã đọc ${data.students.length} học sinh${data.cls ? ' lớp ' + esc(data.cls) : ''}.`, 'success');
       } catch (err) {
@@ -2935,13 +3386,13 @@
           showToast(`Nhận xét dài quá 1000 ký tự, phần mềm trường không nhận: ${esc(tooLong.join(', '))}.`, 'error');
           return;
         }
-        if (!gvcn.students.some(s => s.exams.length)
-          && !confirm('Chưa có điểm thi cuối kỳ (ô số 2), nên nhận xét chưa nhắc môn thi nào. Vẫn xuất?')) return;
+        const blank = gvcn.students.filter(s => !cellText(s.comment)).length;
+        if (blank && !confirm(`Còn ${blank} em chưa có nhận xét. Vẫn xuất?`)) return;
         if (!gvcn.form) {
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, buildPlainGvcnSheet(cls), 'Kết quả GVCN');
           XLSX.writeFile(wb, name);
-          showToast('Đã xuất theo cột của mẫu, nhưng chưa có mã học sinh. Muốn nạp lại phần mềm trường, hãy tải phiếu của lớp vào ô số 3 rồi xuất lại.', 'warning');
+          showToast('Đã xuất Excel theo mẫu. Muốn nạp lại phần mềm trường, hãy thêm Phiếu nhận xét GVCN ở ô 3 rồi xuất lại.', 'success');
           return;
         }
         if (gvcn.form.cls && gvcn.cls && gvcn.form.cls !== gvcn.cls
@@ -2990,8 +3441,24 @@
         }, true);
       });
       document.getElementById('gvcnOnlyWeak').addEventListener('change', renderGvcn);
+      const setLevel = (s, key, value) => { s[key] = value; s.pick = { ...s.pick, [key]: true }; };
+      document.getElementById('gvcnQuick').addEventListener('change', e => {
+        const key = e.target.dataset.quick;
+        if (!key || !e.target.value) return;
+        gvcn.students.filter(s => !s[key]).forEach(s => setLevel(s, key, e.target.value));
+        renderGvcn();
+      });
+      document.getElementById('gvcnBody').addEventListener('change', e => {
+        const { pick, i } = e.target.dataset;
+        if (!pick) return;
+        setLevel(gvcn.students[+i], pick, e.target.value);
+        renderGvcn();
+        const el = document.querySelector(`[data-pick="${pick}"][data-i="${i}"]`);
+        if (el) el.focus();
+      });
       document.getElementById('btnGvcnExport').addEventListener('click', exportGvcn);
       document.getElementById('gvcnBody').addEventListener('input', e => {
+        if (!e.target.dataset.g) return;
         const s = gvcn.students[+e.target.dataset.g];
         s.comment = e.target.value;
         s.edited = true;
@@ -3078,16 +3545,90 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.2';
-    const VIEW_KEY = 'nxmh_view_v1';
+    const APP_VERSION = '2026-12-29.3';
+    const RESUME_KEY = 'nxmh_resume_v1';
 
-    // Đang mở bảng điểm hoặc đang gõ thì chờ, vì tải lại sẽ mất phần chưa xuất Excel
-    const isWorking = () => state.results.length > 0 || gvcn.students.length > 0 || gvcn.exams.length > 0 || !!gvcn.form
-      || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
+    let lastAction = 0;
+    ['input', 'change', 'keydown', 'pointerdown', 'drop'].forEach(type => document.addEventListener(type, () => { lastAction = Date.now(); }, true));
+    const isBusy = () => Date.now() - lastAction < 5000 || readingFiles > 0
+      || document.getElementById('btnCfgLock').dataset.state !== 'locked' || document.getElementById('installDialog').open;
+
+    // Cất tạm phần đang làm dở (chỉ trong thẻ trình duyệt này) để mở lại đúng chỗ sau khi cập nhật
+    const infoTexts = () => Array.from(document.querySelectorAll('#wordFileName, #excelFileName, #wordInfoBar [id], #excelInfoBar [id]')).filter(el => !el.children.length && el.tagName !== 'SELECT');
+    const infoBoxes = ['wordStatusBadge', 'excelStatusBadge', 'wordInfoBar', 'excelInfoBar'];
+    const toBase64 = buffer => {
+      let text = '';
+      const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+      return btoa(text);
+    };
+
+    function saveWork() {
+      const { rules, passFailRules, ...work } = state;
+      const { texts, limits, examLimits, form, ...gv } = gvcn;
+      sessionStorage.setItem(RESUME_KEY, JSON.stringify({
+        view: (['Book', 'Convert', 'Gvcn'].find(v => !document.getElementById('view' + v).classList.contains('hidden')) || 'Comments').toLowerCase(),
+        scroll: window.scrollY,
+        work,
+        texts: Object.fromEntries(infoTexts().map(el => [el.id, el.textContent])),
+        shown: infoBoxes.filter(id => !document.getElementById(id).classList.contains('hidden')),
+        fields: { classInput: document.getElementById('classInput').value, searchInput: document.getElementById('searchInput').value, gvcnClass: document.getElementById('gvcnClass').value },
+        onlyWeak: document.getElementById('gvcnOnlyWeak').checked,
+        gv,
+        form: form && { ...form, buffer: form.original ? toBase64(form.buffer) : '' },
+        convert: { mode: (document.querySelector('.conv-mode.is-on') || { dataset: {} }).dataset.mode, inputs: Array.from(document.querySelectorAll('.conv-input'), el => el.value) }
+      }));
+    }
+
+    function restoreWork() {
+      let saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null');
+        sessionStorage.removeItem(RESUME_KEY);
+      } catch (err) {
+        console.warn(err);
+      }
+      if (!saved) return;
+      const step = fn => { try { fn(); } catch (err) { console.error(err); } };
+      const field = id => { document.getElementById(id).value = saved.fields[id] || ''; };
+      step(() => {
+        if (saved.work.mode !== state.mode) document.getElementById(saved.work.mode === 'passfail' ? 'btnModePassFail' : 'btnModeScore').click();
+        Object.keys(state).forEach(k => { if (k in saved.work) state[k] = saved.work[k]; });
+        Object.entries(saved.texts).forEach(([id, t]) => { const el = document.getElementById(id); if (el) el.textContent = t; });
+        saved.shown.forEach(id => document.getElementById(id).classList.remove('hidden'));
+        if (state.excelWorkbook) {
+          document.getElementById('excelSheetSelect').innerHTML = state.excelWorkbook.SheetNames.map(n => `<option value="${esc(n)}"${n === state.excelSheetName ? ' selected' : ''}>${esc(n)}</option>`).join('');
+        }
+        field('searchInput');
+        renderPreviewTable();
+        updateStats();
+        field('classInput');
+      });
+      step(() => {
+        Object.assign(gvcn, saved.gv);
+        if (saved.form) gvcn.form = { ...saved.form, buffer: Uint8Array.from(atob(saved.form.buffer), c => c.charCodeAt(0)).buffer };
+        document.getElementById('gvcnOnlyWeak').checked = !!saved.onlyWeak;
+        field('gvcnClass');
+        if (gvcn.students.length) renderGvcn();
+      });
+      step(() => {
+        const on = document.querySelector('.conv-mode.is-on');
+        const btn = document.querySelector(`.conv-mode[data-mode="${saved.convert.mode}"]`);
+        if (btn && btn !== on) btn.click();
+        document.querySelectorAll('.conv-input').forEach((el, i) => { el.value = saved.convert.inputs[i] || ''; });
+        document.querySelectorAll('.conv-card').forEach(updateConvertCard);
+      });
+      step(() => {
+        if (saved.view !== 'comments') showView(saved.view);
+        window.scrollTo(0, saved.scroll || 0);
+      });
+      showToast('App vừa cập nhật bản mới. Phần đang làm vẫn giữ nguyên.', 'success');
+    }
 
     let checkingUpdate = false;
     async function checkUpdate() {
-      if (checkingUpdate || isWorking()) return;
+      if (checkingUpdate) return;
       checkingUpdate = true;
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -3095,28 +3636,24 @@
         if (!/^[\w.-]{1,40}$/.test(latest) || latest === APP_VERSION) return;
         // Tải trang mới vào bộ nhớ trình duyệt trước, chắc chắn đúng bản mới rồi mới mở lại
         const page = await fetch(location.pathname, { cache: 'reload' });
-        if (!page.ok || !(await page.text()).includes(`APP_VERSION = '${latest}'`) || isWorking()) return;
-        const view = ['Book', 'Convert', 'Gvcn'].find(v => { const el = document.getElementById('view' + v); return el && !el.classList.contains('hidden'); });
-        sessionStorage.setItem(VIEW_KEY, (view || 'comments').toLowerCase());
+        if (!page.ok || !(await page.text()).includes(`APP_VERSION = '${latest}'`)) return;
+        // Đang gõ dở thì đợi ngừng tay vài giây
+        while (isBusy()) await new Promise(r => setTimeout(r, 1000));
+        saveWork();
         location.reload();
       } catch (err) {
-        console.warn('Chưa kiểm tra được bản mới', err);
+        // Không cất được phần đang làm (hoặc mất mạng) thì không tải lại, để khỏi mất dữ liệu
+        console.warn('Chưa cập nhật được', err);
       } finally {
         checkingUpdate = false;
       }
     }
 
     function initAutoUpdate() {
-      try {
-        const view = sessionStorage.getItem(VIEW_KEY);
-        sessionStorage.removeItem(VIEW_KEY);
-        if (['book', 'convert', 'gvcn'].includes(view)) showView(view);
-      } catch (err) {
-        console.warn(err);
-      }
+      restoreWork();
       if (!/^https?:$/.test(location.protocol)) return;
       checkUpdate();
-      setInterval(checkUpdate, 60000);
+      setInterval(checkUpdate, 30000);
       window.addEventListener('focus', checkUpdate);
       window.addEventListener('online', checkUpdate);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
