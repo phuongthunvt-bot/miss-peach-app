@@ -297,8 +297,8 @@
   <!-- Nhận xét của GVCN -->
   <main id="viewGvcn" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
     <div>
-    <p class="text-lg font-bold text-slate-900">Chỉ cần 1 trong 3 file dưới đây là dùng được</p>
-    <p class="mb-3 text-sm text-slate-700">Có file nào thì thả file đó, nhận cả Excel, Word và PDF. Thả vào ô nào cũng được: app nhận theo các cột điểm bên trong, tên file khác cũng không sao.</p>
+    <p class="text-lg font-bold text-slate-900">Thầy cô chỉ cần nhập 1 trong 3 file là dùng được. Muốn nhập cả 3 cũng được, tùy ý.</p>
+    <p class="mb-3 text-sm text-slate-700"><strong>Nhập 1 file:</strong> nên chọn file số 2 vì đầy đủ nhất, không có thì dùng file nào mình có. <strong>Nhập 2 hoặc 3 file:</strong> app tự gộp lại thành một nhận xét chung cho từng em.<br>Nhận cả Excel, Word và PDF. Tên file khác hoặc thả nhầm ô cũng không sao, app tự nhận ra.</p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
     <label id="gvcnDropZone" for="gvcnFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-purple-400 p-4 text-center cursor-pointer transition">
       <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-purple-700">1. Sổ điểm tổng kết</span><span id="gvcnBadge1" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa chọn</span></span>
@@ -3044,7 +3044,7 @@
     function renderGvcnFiles(examNote) {
       const badge = (id, count, unit = 'em') => {
         const el = document.getElementById(id);
-        el.textContent = count ? `✓ Đã nhận ${count} ${unit}` : 'Chưa chọn';
+        el.textContent = count ? `✓ Đã nhận ${count} ${unit}` : (gvcn.students.length ? 'Không bắt buộc' : 'Chưa chọn');
         el.className = 'px-2 py-0.5 rounded-full text-xs font-semibold ' + (count ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
       };
       badge('gvcnBadge1', gvcn.source === 'summary' && !gvcn.detail && gvcn.students.length);
@@ -3564,7 +3564,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.4';
+    const APP_VERSION = '2026-12-29.5';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
