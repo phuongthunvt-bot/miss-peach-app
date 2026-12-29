@@ -335,7 +335,7 @@
     </section>
     <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
       <summary class="text-sm font-semibold text-slate-900 cursor-pointer">16 câu nhận xét mẫu (bấm để xem, sửa)</summary>
-      <p class="mt-2 text-sm text-slate-600">App ghi thêm loại học lực (xuất sắc, giỏi...). Em nào có điểm thi thấp thì app nhắc rõ môn thi trước, rồi nối phần sau dấu chấm phẩy của câu mẫu.</p>
+      <p class="mt-2 text-sm text-slate-600">App ghi thêm loại học lực (xuất sắc, giỏi...). Em nào có điểm thi chưa tốt so với học lực thì app nhắc rõ môn thi và đổi lời khuyên theo môn đó. Câu mẫu nào thầy cô tự sửa thì app nối nguyên phần sau dấu chấm phẩy.</p>
       <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       <div class="mt-3"><button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu nhận xét</button></div>
     </details>
@@ -2674,22 +2674,58 @@
     const LEVELS = ['Tốt', 'Khá', 'Đạt', 'Chưa đạt'];
     // Khóa: "Học tập_Rèn luyện"
     const DEFAULT_GVCN_TEXTS = {
-      "Tốt_Tốt": "Em phát triển toàn diện, nổi bật cả học tập lẫn rèn luyện; hãy tự giữ vững phong độ và tiếp tục thử thách bản thân ở mục tiêu cao hơn.",
-      "Tốt_Khá": "Em học tập rất tốt, ý thức rèn luyện khá; cần tự điều chỉnh thêm tác phong, kỷ luật để đạt sự hoàn thiện toàn diện.",
-      "Tốt_Đạt": "Em có học lực tốt nhưng rèn luyện mới ở mức đạt; cần tự nâng cao ý thức kỷ luật và chủ động tham gia hoạt động tập thể hơn.",
-      "Tốt_Chưa đạt": "Em có kết quả học tập nổi bật nhưng rèn luyện chưa đạt; cần tự chấn chỉnh ngay nề nếp, hành vi để giữ vững thành tích chung.",
+      "Tốt_Tốt": "Em phát triển toàn diện, nổi bật cả rèn luyện lẫn học tập; hãy tự giữ vững phong độ và tiếp tục thử thách bản thân ở mục tiêu cao hơn.",
+      "Tốt_Khá": "Em có ý thức rèn luyện khá, học tập rất tốt; cần tự điều chỉnh thêm tác phong, kỷ luật để đạt sự hoàn thiện toàn diện.",
+      "Tốt_Đạt": "Em rèn luyện mới ở mức đạt nhưng học tập tốt; cần tự nâng cao ý thức kỷ luật và chủ động tham gia hoạt động tập thể hơn.",
+      "Tốt_Chưa đạt": "Em rèn luyện chưa đạt dù kết quả học tập nổi bật; cần tự chấn chỉnh ngay nề nếp, hành vi để giữ vững thành tích chung.",
       "Khá_Tốt": "Em rèn luyện tốt, học tập đạt mức khá; hãy tự rà soát các phần kiến thức chưa chắc để sớm bứt phá lên mức tốt.",
-      "Khá_Khá": "Em duy trì tốt cả học tập lẫn rèn luyện; tự đặt mục tiêu cao hơn và nỗ lực đều đặn sẽ giúp em tiến xa hơn nữa.",
-      "Khá_Đạt": "Em học tập ở mức khá, rèn luyện đạt yêu cầu; cần tự giác hơn trong nề nếp và sinh hoạt để phát huy trọn vẹn năng lực.",
-      "Khá_Chưa đạt": "Em có năng lực học tập khá nhưng rèn luyện chưa đạt; cần tự nghiêm khắc điều chỉnh thái độ và ý thức kỷ luật ngay từ bây giờ.",
+      "Khá_Khá": "Em duy trì tốt cả rèn luyện lẫn học tập; tự đặt mục tiêu cao hơn và nỗ lực đều đặn sẽ giúp em tiến xa hơn nữa.",
+      "Khá_Đạt": "Em rèn luyện đạt yêu cầu, học tập ở mức khá; cần tự giác hơn trong nề nếp và sinh hoạt để phát huy trọn vẹn năng lực.",
+      "Khá_Chưa đạt": "Em rèn luyện chưa đạt dù có năng lực học tập khá; cần tự nghiêm khắc điều chỉnh thái độ và ý thức kỷ luật ngay từ bây giờ.",
       "Đạt_Tốt": "Em có ý thức rèn luyện rất tốt, học tập đạt yêu cầu; hãy tự đầu tư thêm thời gian ôn bài mỗi ngày để kết quả tương xứng với phẩm chất.",
       "Đạt_Khá": "Em rèn luyện khá, học tập đạt mức cơ bản; cần tự củng cố nền tảng kiến thức và chủ động hơn trong giờ học để tiến bộ rõ rệt.",
       "Đạt_Đạt": "Em hoàn thành yêu cầu cơ bản ở cả hai mặt; cần tự lập kế hoạch học tập và rèn luyện đều đặn hơn để bứt phá trong chặng tới.",
-      "Đạt_Chưa đạt": "Em học tập đạt yêu cầu nhưng rèn luyện chưa đạt; cần tự xem lại ý thức kỷ luật và nghiêm túc sửa đổi hành vi hằng ngày.",
+      "Đạt_Chưa đạt": "Em rèn luyện chưa đạt, học tập đạt yêu cầu; cần tự xem lại ý thức kỷ luật và nghiêm túc sửa đổi hành vi hằng ngày.",
       "Chưa đạt_Tốt": "Em có ý thức rèn luyện rất tốt nhưng học tập chưa đạt; hãy phát huy tinh thần tự giác sẵn có để tự lập kế hoạch ôn lại kiến thức ngay.",
       "Chưa đạt_Khá": "Em rèn luyện khá nhưng học tập chưa đạt yêu cầu; cần tự điều chỉnh phương pháp học và dành nhiều thời gian tự ôn tập hơn nữa.",
       "Chưa đạt_Đạt": "Em rèn luyện đạt yêu cầu nhưng học tập chưa đạt; cần tự sắp xếp lại thời gian biểu và bám sát bài vở ngay để tránh thi lại.",
-      "Chưa đạt_Chưa đạt": "Em có cả học tập và rèn luyện đều chưa đạt yêu cầu; cần tự siết lại kỷ luật cá nhân và lập kế hoạch khắc phục ngay để kịp tiến bộ."
+      "Chưa đạt_Chưa đạt": "Em có cả rèn luyện và học tập đều chưa đạt yêu cầu; cần tự siết lại kỷ luật cá nhân và lập kế hoạch khắc phục ngay để kịp tiến bộ."
+    };
+    // Phần đầu của các câu mẫu đời trước (học tập đứng trước). Máy đã lưu câu cũ mà chưa sửa thì đổi sang câu mới
+    const OLD_GVCN_STARTS = {
+      "Tốt_Tốt": "Em phát triển toàn diện, nổi bật cả học tập lẫn rèn luyện;",
+      "Tốt_Khá": "Em học tập rất tốt, ý thức rèn luyện khá;",
+      "Tốt_Đạt": "Em có học lực tốt nhưng rèn luyện mới ở mức đạt;",
+      "Tốt_Chưa đạt": "Em có kết quả học tập nổi bật nhưng rèn luyện chưa đạt;",
+      "Khá_Khá": "Em duy trì tốt cả học tập lẫn rèn luyện;",
+      "Khá_Đạt": "Em học tập ở mức khá, rèn luyện đạt yêu cầu;",
+      "Khá_Chưa đạt": "Em có năng lực học tập khá nhưng rèn luyện chưa đạt;",
+      "Đạt_Chưa đạt": "Em học tập đạt yêu cầu nhưng rèn luyện chưa đạt;",
+      "Chưa đạt_Chưa đạt": "Em có cả học tập và rèn luyện đều chưa đạt yêu cầu;"
+    };
+    const upgradeText = (key, text) => {
+      const old = OLD_GVCN_STARTS[key], now = DEFAULT_GVCN_TEXTS[key];
+      return old && text === old + now.slice(now.indexOf(';') + 1) ? now : text;
+    };
+
+    // Lời khuyên của 16 câu trên khi em có điểm thi thấp: gắn với đúng môn thi đó ({mon} = "môn này" hoặc "các môn này")
+    const EXAM_ADVICE = {
+      "Tốt_Tốt": "hãy giữ vững phong độ và nâng điểm thi {mon} cho xứng với học lực của mình.",
+      "Tốt_Khá": "cần tự điều chỉnh thêm tác phong, kỷ luật và nâng điểm thi {mon} để đạt sự hoàn thiện toàn diện.",
+      "Tốt_Đạt": "cần tự nâng cao ý thức kỷ luật, chủ động tham gia hoạt động tập thể và nâng điểm thi {mon} cho xứng với học lực.",
+      "Tốt_Chưa đạt": "cần tự chấn chỉnh ngay nề nếp, hành vi và ôn kỹ {mon} để giữ vững thành tích chung.",
+      "Khá_Tốt": "hãy tự rà soát các phần kiến thức chưa chắc ở {mon} để sớm bứt phá lên mức tốt.",
+      "Khá_Khá": "tự đặt mục tiêu cao hơn ở {mon} và nỗ lực đều đặn sẽ giúp em tiến xa hơn nữa.",
+      "Khá_Đạt": "cần tự giác hơn trong nề nếp, sinh hoạt và việc ôn {mon} để phát huy trọn vẹn năng lực.",
+      "Khá_Chưa đạt": "cần tự nghiêm khắc điều chỉnh thái độ, ý thức kỷ luật và việc ôn {mon} ngay từ bây giờ.",
+      "Đạt_Tốt": "hãy tự đầu tư thêm thời gian ôn {mon} mỗi ngày để kết quả tương xứng với phẩm chất.",
+      "Đạt_Khá": "cần tự củng cố nền tảng kiến thức ở {mon} và chủ động hơn trong giờ học để tiến bộ rõ rệt.",
+      "Đạt_Đạt": "cần tự lập kế hoạch ôn {mon} và rèn luyện đều đặn hơn để bứt phá trong chặng tới.",
+      "Đạt_Chưa đạt": "cần tự xem lại ý thức kỷ luật, nghiêm túc sửa đổi hành vi hằng ngày và ôn kỹ {mon}.",
+      "Chưa đạt_Tốt": "hãy phát huy tinh thần tự giác sẵn có để tự lập kế hoạch ôn lại kiến thức ở {mon} ngay.",
+      "Chưa đạt_Khá": "cần tự điều chỉnh phương pháp học và dành nhiều thời gian tự ôn {mon} hơn nữa.",
+      "Chưa đạt_Đạt": "cần tự sắp xếp lại thời gian biểu và bám sát bài vở ở {mon} ngay để tránh thi lại.",
+      "Chưa đạt_Chưa đạt": "cần tự siết lại kỷ luật cá nhân và lập kế hoạch khắc phục {mon} ngay để kịp tiến bộ."
     };
     // Nhóm xét theo điểm: có ít nhất 6 môn từ "from" trở lên. "limit": môn có điểm trung bình từ mức này trở xuống là cần cố gắng. "exam": tương tự với điểm thi.
     const GVCN_GROUPS = [
@@ -2939,7 +2975,7 @@
       const base = s.study && s.conduct ? gvcn.texts[`${s.study}_${s.conduct}`] : '';
       const low = s.weak.filter(x => !x.fail), failed = s.weak.filter(x => x.fail);
       s.comment = [
-        s.examWeak.length ? examComment(s, base) : [base && ['xuất sắc', 'giỏi'].includes(studyKind(s)) && `Học lực của em ở mức ${studyKind(s)}.`, base].filter(Boolean).join(' '),
+        s.examWeak.length ? examComment(s, base) : withKind(s, base),
         low.length && `TBM môn ${listNames(low)} còn thấp, em cần cố gắng hơn.`,
         failed.length && `Môn ${listNames(failed)} chưa đạt, em cần cố gắng hơn.`
       ].filter(Boolean).join(' ');
@@ -2953,25 +2989,32 @@
       return !s.groupTemp && s.group && ['xs', 'gioi'].includes(s.group.key) ? s.group.label.toLowerCase() : 'tốt';
     }
 
-    // Phần lời gốc (1 trong 16 câu) nối sau câu về điểm thi: học lực đã nói rồi nên chỉ giữ rèn luyện và lời khuyên
-    function baseAdvice(s, base) {
+    // Em không có điểm thi thấp: giữ câu mẫu, ghi thêm loại xuất sắc, giỏi vào sau phần rèn luyện và học tập
+    function withKind(s, base) {
+      const kind = studyKind(s);
+      if (!base || !['xuất sắc', 'giỏi'].includes(kind)) return base;
       const cut = base.indexOf(';');
-      if (cut === -1) return base;
-      const conduct = { 'Tốt': 'Em rèn luyện tốt', 'Khá': 'Em rèn luyện khá', 'Đạt': 'Em rèn luyện đạt yêu cầu', 'Chưa đạt': 'Rèn luyện của em chưa đạt' }[s.conduct];
-      return `${conduct}; ${base.slice(cut + 1).trim()}`;
+      return cut === -1 ? `${base} Học lực của em ở mức ${kind}.` : `${base.slice(0, cut)}, học lực ở mức ${kind}${base.slice(cut)}`;
     }
 
-    // Em có điểm thi thấp: câu riêng về điểm thi, kể rõ môn. Chỉ nói "so với TBM" khi mọi môn kể ra đều thi thấp hơn TBM
+    // Lời khuyên nối sau câu về điểm thi
+    function examAdvice(s, base) {
+      const key = `${s.study}_${s.conduct}`;
+      // Câu GV đã tự sửa thì dùng đúng lời của GV, câu mẫu thì gắn với môn thi
+      const text = base !== DEFAULT_GVCN_TEXTS[key] ? base.slice(base.indexOf(';') + 1).trim()
+        : EXAM_ADVICE[key].replace('{mon}', s.examWeak.length > 1 ? 'các môn này' : 'môn này');
+      return text.startsWith('cần ') ? `Em ${text}` : text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    // Em có điểm thi thấp: câu riêng về điểm thi so với học lực, kể rõ môn
     function examComment(s, base) {
-      const below = s.examWeak.every(x => {
-        const avg = s.subjects.find(y => y.name === x.name);
-        return avg && x.score < avg.score;
-      });
-      const exam = `điểm thi môn ${listNames(s.examWeak)} còn thấp${below ? ' so với TBM' : ''}`;
-      const start = !s.study ? exam.replace('đ', 'Đ')
-        : s.study === 'Chưa đạt' ? `Học lực của em chưa đạt yêu cầu và ${exam}`
-        : `Học lực của em duy trì ở mức ${studyKind(s)} nhưng ${exam}`;
-      return `${start}; em cần ôn luyện chăm chỉ, đúng phương pháp trước các kỳ thi nhé.${base ? ` ${baseAdvice(s, base)}` : ''}`;
+      const exam = `điểm thi môn ${listNames(s.examWeak)}`;
+      const start = !s.study ? `Đ${exam.slice(1)} còn thấp`
+        : s.study === 'Chưa đạt' ? `Học lực của em chưa đạt yêu cầu và ${exam} còn thấp`
+        : `Học lực của em duy trì ở mức ${studyKind(s)} nhưng ${exam} chưa tốt so với học lực`;
+      // Rèn luyện trước, học tập sau
+      const conduct = { 'Tốt': 'Em rèn luyện tốt.', 'Khá': 'Em rèn luyện khá.', 'Đạt': 'Em rèn luyện đạt yêu cầu.', 'Chưa đạt': 'Rèn luyện của em chưa đạt.' }[s.conduct];
+      return [conduct, `${start}; em cần ôn luyện chăm chỉ, đúng phương pháp trước các kỳ thi nhé.`, base && examAdvice(s, base)].filter(Boolean).join(' ');
     }
 
     const markText = x => (x.score !== undefined ? x.score : x.fail ? 'CĐ' : 'Đ');
@@ -3453,7 +3496,7 @@
       try {
         const saved = JSON.parse(localStorage.getItem(GVCN_KEY) || 'null');
         if (saved) {
-          Object.keys(gvcn.texts).forEach(k => { if (saved.texts && typeof saved.texts[k] === 'string') gvcn.texts[k] = saved.texts[k]; });
+          Object.keys(gvcn.texts).forEach(k => { if (saved.texts && typeof saved.texts[k] === 'string') gvcn.texts[k] = upgradeText(k, saved.texts[k]); });
           Object.keys(gvcn.limits).forEach(k => { if (saved.limits && typeof saved.limits[k] === 'number') gvcn.limits[k] = saved.limits[k]; });
           Object.keys(gvcn.examLimits).forEach(k => { if (saved.examLimits && typeof saved.examLimits[k] === 'number') gvcn.examLimits[k] = saved.examLimits[k]; });
         }
@@ -3577,7 +3620,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.7';
+    const APP_VERSION = '2026-12-29.8';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
