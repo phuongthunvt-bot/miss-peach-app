@@ -77,6 +77,14 @@
       #previewTable textarea { min-height: 112px; }
       #previewTable td[colspan] { grid-column: 1 / -1; text-align: center; padding: 24px 8px; }
 
+      #gvcnTable, #gvcnTable tbody { display: block; }
+      #gvcnTable thead { display: none; }
+      #gvcnTable tr { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 12px; }
+      #gvcnTable td { padding: 0; }
+      #gvcnTable td[data-label], #gvcnTable td:last-child { grid-column: 1 / -1; }
+      #gvcnTable td[data-label]::before { content: attr(data-label) ': '; color: #475569; font-size: 12px; }
+      #gvcnTable textarea { min-height: 150px; }
+
       /* Đổi điểm: gọn để thấy kết quả ngay */
       .conv-config { padding: 10px 12px; gap: 6px 10px; font-size: 13px; }
       .conv-config .conv-cfg { width: 48px; margin: 0 2px; padding: 2px 0; }
@@ -135,6 +143,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button id="btnToggleBook" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Sổ điểm các lớp</button>
         <button id="btnToggleConvert" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition cursor-pointer">Đổi điểm</button>
+        <button id="btnToggleGvcn" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm transition cursor-pointer">Nhận xét GVCN</button>
         <button id="btnResetAll" type="button" class="only-comments inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -275,6 +284,45 @@
       </section>
     </div>
     <p class="text-center text-xs text-slate-500">Gõ số câu Bài I, nhấn Enter, gõ số câu Còn lại là ra điểm. Nhấn Enter lần nữa hoặc bấm "Bài tiếp theo" để chấm bài kế.</p>
+  </main>
+
+  <!-- Nhận xét của GVCN -->
+  <main id="viewGvcn" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+    <label id="gvcnDropZone" for="gvcnFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-purple-400 p-5 text-center cursor-pointer transition">
+      <span id="gvcnFileName" class="block text-sm font-semibold text-slate-900">Nhấn chọn hoặc kéo thả phiếu liên lạc / bảng tổng hợp kết quả học tập và rèn luyện</span>
+      <span class="block text-xs text-slate-500 mt-1">File Excel hoặc Word, cần có điểm trung bình từng môn, kết quả học tập và kết quả rèn luyện.</span>
+      <input id="gvcnFileInput" type="file" accept=".xlsx,.xls,.doc,.docx,.htm,.html" class="hidden" />
+    </label>
+    <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
+      <summary class="text-sm font-semibold text-slate-900 cursor-pointer">Mức điểm cần nhắc và 16 câu nhận xét mẫu (bấm để xem, sửa)</summary>
+      <div id="gvcnLimits" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div class="mt-3 flex items-center gap-3 text-xs text-slate-600">
+        <span id="gvcnSaved"></span>
+        <button id="btnGvcnReset" type="button" class="hidden px-3 py-1.5 font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Trả về ban đầu</button>
+      </div>
+    </details>
+    <section id="gvcnPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="max-w-2xl">
+          <p id="gvcnInfo" class="text-sm text-slate-700"></p>
+          <p id="gvcnWarn" class="text-sm font-medium text-rose-700"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input id="gvcnOnlyWeak" type="checkbox" class="w-4 h-4" /> Chỉ hiện em có môn cần cố gắng</label>
+          <label class="inline-flex items-center gap-1.5 font-medium">Lớp <input id="gvcnClass" type="text" maxlength="10" autocomplete="off" placeholder="7/3" class="w-16 px-2 py-2 text-center font-semibold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-400" /></label>
+          <button id="btnGvcnExport" type="button" class="px-4 py-2 font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition cursor-pointer">Xuất Excel</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table id="gvcnTable" class="w-full text-left text-sm border-collapse">
+          <thead><tr class="bg-slate-50 border-y border-slate-200 text-xs font-semibold text-slate-600">
+            <th class="px-3 py-3 w-12 text-center">STT</th><th class="px-3 py-3 min-w-[160px]">Họ và tên học sinh</th><th class="px-3 py-3 whitespace-nowrap">Học tập</th><th class="px-3 py-3 whitespace-nowrap">Rèn luyện</th><th class="px-3 py-3 whitespace-nowrap">Nhóm theo điểm</th><th class="px-3 py-3 min-w-[150px]">Môn cần cố gắng</th><th class="px-3 py-3 min-w-[360px] w-1/2">Nhận xét của GVCN</th>
+          </tr></thead>
+          <tbody id="gvcnBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <main id="viewComments" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -1834,6 +1882,8 @@
       const back = '← Về trang nhận xét';
       document.getElementById('viewBook').classList.toggle('hidden', view !== 'book');
       document.getElementById('viewConvert').classList.toggle('hidden', view !== 'convert');
+      document.getElementById('viewGvcn').classList.toggle('hidden', view !== 'gvcn');
+      document.getElementById('btnToggleGvcn').textContent = view === 'gvcn' ? '← Về nhận xét môn' : 'Nhận xét GVCN';
       document.getElementById('viewComments').classList.toggle('hidden', view !== 'comments');
       document.querySelectorAll('.only-comments').forEach(el => el.classList.toggle('hidden', view !== 'comments'));
       document.getElementById('btnToggleBook').textContent = view === 'book' ? back : 'Sổ điểm các lớp';
@@ -2123,7 +2173,330 @@
       renderConvert();
     }
 
+    // =========================================================================
+    // 12. NHẬN XÉT CỦA GVCN (từ phiếu liên lạc hoặc bảng tổng hợp học tập - rèn luyện)
+    // =========================================================================
+    const GVCN_KEY = 'nxmh_gvcn_v1';
+    const LEVELS = ['Tốt', 'Khá', 'Đạt', 'Chưa đạt'];
+    // Khóa: "Học tập_Rèn luyện"
+    const DEFAULT_GVCN_TEXTS = {
+      "Tốt_Tốt": "Em phát triển toàn diện, nổi bật cả học tập lẫn rèn luyện; hãy tự giữ vững phong độ và tiếp tục thử thách bản thân ở mục tiêu cao hơn.",
+      "Tốt_Khá": "Em học tập rất tốt, ý thức rèn luyện khá; cần tự điều chỉnh thêm tác phong, kỷ luật để đạt sự hoàn thiện toàn diện.",
+      "Tốt_Đạt": "Em có học lực tốt nhưng rèn luyện mới ở mức đạt; cần tự nâng cao ý thức kỷ luật và chủ động tham gia hoạt động tập thể hơn.",
+      "Tốt_Chưa đạt": "Em có kết quả học tập nổi bật nhưng rèn luyện chưa đạt; cần tự chấn chỉnh ngay nề nếp, hành vi để giữ vững thành tích chung.",
+      "Khá_Tốt": "Em rèn luyện tốt, học tập đạt mức khá; hãy tự rà soát các phần kiến thức chưa chắc để sớm bứt phá lên mức tốt.",
+      "Khá_Khá": "Em duy trì tốt cả học tập lẫn rèn luyện; tự đặt mục tiêu cao hơn và nỗ lực đều đặn sẽ giúp em tiến xa hơn nữa.",
+      "Khá_Đạt": "Em học tập ở mức khá, rèn luyện đạt yêu cầu; cần tự giác hơn trong nề nếp và sinh hoạt để phát huy trọn vẹn năng lực.",
+      "Khá_Chưa đạt": "Em có năng lực học tập khá nhưng rèn luyện chưa đạt; cần tự nghiêm khắc điều chỉnh thái độ và ý thức kỷ luật ngay từ bây giờ.",
+      "Đạt_Tốt": "Em có ý thức rèn luyện rất tốt, học tập đạt yêu cầu; hãy tự đầu tư thêm thời gian ôn bài mỗi ngày để kết quả tương xứng với phẩm chất.",
+      "Đạt_Khá": "Em rèn luyện khá, học tập đạt mức cơ bản; cần tự củng cố nền tảng kiến thức và chủ động hơn trong giờ học để tiến bộ rõ rệt.",
+      "Đạt_Đạt": "Em hoàn thành yêu cầu cơ bản ở cả hai mặt; cần tự lập kế hoạch học tập và rèn luyện đều đặn hơn để bứt phá trong chặng tới.",
+      "Đạt_Chưa đạt": "Em học tập đạt yêu cầu nhưng rèn luyện chưa đạt; cần tự xem lại ý thức kỷ luật và nghiêm túc sửa đổi hành vi hằng ngày.",
+      "Chưa đạt_Tốt": "Em có ý thức rèn luyện rất tốt nhưng học tập chưa đạt; hãy phát huy tinh thần tự giác sẵn có để tự lập kế hoạch ôn lại kiến thức ngay.",
+      "Chưa đạt_Khá": "Em rèn luyện khá nhưng học tập chưa đạt yêu cầu; cần tự điều chỉnh phương pháp học và dành nhiều thời gian tự ôn tập hơn nữa.",
+      "Chưa đạt_Đạt": "Em rèn luyện đạt yêu cầu nhưng học tập chưa đạt; cần tự sắp xếp lại thời gian biểu và bám sát bài vở ngay để tránh thi lại.",
+      "Chưa đạt_Chưa đạt": "Em có cả học tập và rèn luyện đều chưa đạt yêu cầu; cần tự siết lại kỷ luật cá nhân và lập kế hoạch khắc phục ngay để kịp tiến bộ."
+    };
+    // Nhóm xét theo điểm: có ít nhất 6 môn từ "from" trở lên. "limit": môn từ mức này trở xuống là cần cố gắng.
+    const GVCN_GROUPS = [
+      { key: 'xs', label: 'Xuất sắc', from: 9, limit: 7.9, color: 'emerald' },
+      { key: 'gioi', label: 'Giỏi', from: 8, limit: 6.4, color: 'teal' },
+      { key: 'kha', label: 'Khá', from: 6.5, limit: 4.9, color: 'blue' },
+      { key: 'dat', label: 'Đạt', from: 5, limit: 4.9, color: 'amber' },
+      { key: 'yeu', label: 'Yếu', from: 0, limit: 4.9, color: 'rose' }
+    ];
+    const defaultLimits = () => Object.fromEntries(GVCN_GROUPS.map(g => [g.key, g.limit]));
+    const gvcn = { cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
+
+    // Nhận tên môn trong tiêu đề cột
+    const SUBJECT_PATTERNS = [
+      /toan/, /ngu van|^van$/, /tieng (anh|phap|nhat|han|trung|duc)|ngoai ngu|^anh$|^nn ?\d?$/, /khoa hoc tu nhien|khtn/,
+      /lich su|dia li|dia ly|ls ?(&|va|-)? ?dl|^su$|^dia$/, /cong dan|gdcd/, /cong nghe|^cn$/, /^tin/, /the chat|gdtc|the duc/,
+      /nghe thuat|am nhac|mi thuat|my thuat/, /trai nghiem|hdtn/, /dia phuong|gddp/, /vat li|vat ly|hoa hoc|sinh hoc/
+    ];
+    const isSubject = name => SUBJECT_PATTERNS.some(re => re.test(removeVietnameseTones(name)));
+
+    function parseLevel(val) {
+      const t = removeVietnameseTones(val).replace(/[^a-z ]/g, '').trim();
+      if (/^(chua dat|cd|yeu|kem)$/.test(t)) return 'Chưa đạt';
+      if (/^(tot|t|gioi|xuat sac)$/.test(t)) return 'Tốt';
+      if (/^(kha|k)$/.test(t)) return 'Khá';
+      if (/^(dat|d|trung binh|tb)$/.test(t)) return 'Đạt';
+      return '';
+    }
+
+    // { score } với môn chấm điểm, { fail } với môn Đ/CĐ, null nếu trống
+    function parseSubjectValue(val) {
+      const n = readScoreCell(val);
+      if (n !== null && !Number.isNaN(n)) return { score: n };
+      const pf = parsePassFail(val);
+      return pf ? { fail: pf === 'fail' } : null;
+    }
+
+    const titleCase = name => name.toLocaleLowerCase('vi').replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('vi'));
+
+    // Mẫu 1: phiếu liên lạc, mỗi em một khối "HỌ TÊN - Lớp: 7/3 - STT: 1"
+    function parseContactSheets(rows) {
+      const students = [];
+      let cls = '', cur = null, col = -1;
+      for (const raw of rows) {
+        const row = raw.map(c => String(c === null || c === undefined ? '' : c).normalize('NFC').trim());
+        const head = row.map(c => c.match(/^(.+?)\s*-\s*Lớp:\s*(.+?)\s*-\s*STT:\s*\d+/i)).find(Boolean);
+        if (head) {
+          cur = { name: head[1] === head[1].toLocaleUpperCase('vi') ? titleCase(head[1]) : head[1], subjects: [], study: '', conduct: '' };
+          cls = cls || head[2];
+          col = -1;
+          students.push(cur);
+          continue;
+        }
+        if (!cur) continue;
+        const keys = row.map(removeVietnameseTones);
+        if (keys[0] === 'mon' || keys[0] === 'mon hoc') {
+          keys.forEach((k, i) => { if (/^(dtb|tb)/.test(k)) col = i; });
+          continue;
+        }
+        if (col > 0 && row[0] && isSubject(row[0])) {
+          const v = parseSubjectValue(row[col]);
+          if (v) cur.subjects.push({ name: row[0], ...v });
+          continue;
+        }
+        keys.forEach((k, i) => {
+          if (k.startsWith('ket qua hoc tap')) cur.study = parseLevel(row[i + 1] || row[i].split(':')[1]);
+          if (k.startsWith('ket qua ren luyen')) cur.conduct = parseLevel(row[i + 1] || row[i].split(':')[1]);
+        });
+      }
+      return students.length ? { cls, students } : null;
+    }
+
+    // Mẫu 2: bảng tổng hợp, mỗi em một dòng, mỗi môn một cột
+    function parseSummaryTable(html, fileName) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const isNameHeader = t => /ho va ten|ho ten|ten hoc sinh/.test(removeVietnameseTones(t || ''));
+      for (const table of doc.querySelectorAll('table')) {
+        const grid = buildGrid(Array.from(table.querySelectorAll('tr')));
+        const h0 = grid.slice(0, 15).findIndex(row => row && row.some(isNameHeader));
+        if (h0 === -1) continue;
+        const nameCol = grid[h0].findIndex(isNameHeader);
+        let h1 = h0;
+        while (grid[h1 + 1] && isNameHeader(grid[h1 + 1][nameCol])) h1++;
+        const data = grid.slice(h1 + 1).filter(r => r && (r[nameCol] || '').trim().length > 1 && /\p{L}/u.test(r[nameCol]));
+
+        // Một môn có nhiều cột (TX, GK, CK, TB): lấy cột cuối cùng có dữ liệu
+        const subjectCols = new Map();
+        let studyCol = -1, conductCol = -1;
+        for (let c = nameCol + 1; c < Math.max(...grid.slice(h0, h1 + 1).map(r => r.length)); c++) {
+          const labels = [...new Set(grid.slice(h0, h1 + 1).map(r => (r[c] || '').trim()).filter(Boolean))];
+          const t = removeVietnameseTones(labels.join(' '));
+          const levels = data.some(r => parseLevel(r[c]));
+          if (/ren luyen|hanh kiem|\brl\b/.test(t)) { if (levels) conductCol = c; continue; }
+          if (/hoc tap|hoc luc|\bht\b/.test(t)) { if (levels) studyCol = c; continue; }
+          const subject = labels.find(isSubject);
+          if (subject && data.some(r => parseSubjectValue(r[c]))) subjectCols.set(subject, c);
+        }
+        if (!data.length || (!subjectCols.size && studyCol === -1)) continue;
+
+        return {
+          cls: detectClass(getPlainText(html), fileName),
+          students: data.map(r => ({
+            name: r[nameCol].trim().normalize('NFC'),
+            subjects: [...subjectCols].map(([name, c]) => ({ name, ...parseSubjectValue(r[c]) })).filter(s => s.score !== undefined || s.fail !== undefined),
+            study: studyCol === -1 ? '' : parseLevel(r[studyCol]),
+            conduct: conductCol === -1 ? '' : parseLevel(r[conductCol])
+          }))
+        };
+      }
+      return null;
+    }
+
+    async function readGvcnFile(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'xlsx' || ext === 'xls') {
+        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+        for (const name of wb.SheetNames) {
+          const ws = wb.Sheets[name];
+          if (!ws['!ref']) continue;
+          const found = parseContactSheets(XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }))
+            || parseSummaryTable(XLSX.utils.sheet_to_html(ws), file.name);
+          if (found) return found;
+        }
+        return null;
+      }
+      const html = ext === 'docx'
+        ? (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value
+        : await file.text();
+      return parseSummaryTable(html, file.name);
+    }
+
+    function groupOf(student) {
+      const scores = student.subjects.filter(s => s.score !== undefined).map(s => s.score);
+      if (scores.length < 6) return null;
+      return GVCN_GROUPS.find(g => scores.filter(v => v >= g.from).length >= 6) || GVCN_GROUPS[GVCN_GROUPS.length - 1];
+    }
+
+    function analyzeStudent(s) {
+      s.group = groupOf(s);
+      s.weak = s.subjects.filter(x => x.fail || (s.group && x.score !== undefined && x.score <= gvcn.limits[s.group.key]));
+      if (s.edited) return;
+      const base = s.study && s.conduct ? gvcn.texts[`${s.study}_${s.conduct}`] : '';
+      s.comment = base && s.weak.length
+        ? `${base} Em cần cố gắng hơn ở môn ${s.weak.map(x => x.name).join(', ')}.`
+        : base;
+    }
+
+    const weakText = s => s.weak.map(x => `${x.name} (${x.fail ? 'CĐ' : x.score})`).join(', ');
+
+    function renderGvcn() {
+      gvcn.students.forEach(analyzeStudent);
+      const has = gvcn.students.length > 0;
+      document.getElementById('gvcnPanel').classList.toggle('hidden', !has);
+      if (!has) return;
+      const missing = gvcn.students.filter(s => !s.study || !s.conduct).length;
+      const noGroup = gvcn.students.filter(s => !s.group).length;
+      document.getElementById('gvcnInfo').textContent =
+        `${gvcn.students.length} học sinh, ${gvcn.students.filter(s => s.weak.length).length} em có môn cần cố gắng. Đã nhận các môn: ${gvcn.subjects.join(', ') || 'không có'}.`;
+      document.getElementById('gvcnWarn').textContent = [
+        missing && `${missing} em thiếu kết quả học tập hoặc rèn luyện nên chưa có nhận xét.`,
+        noGroup && `${noGroup} em chưa đủ 6 môn có điểm nên chưa xếp nhóm để lọc môn.`
+      ].filter(Boolean).join(' ');
+
+      const only = document.getElementById('gvcnOnlyWeak').checked;
+      document.getElementById('gvcnBody').innerHTML = gvcn.students.map((s, i) => (only && !s.weak.length) ? '' : `
+        <tr class="align-top border-b border-slate-100">
+          <td class="px-3 py-3 text-center text-slate-500">${i + 1}</td>
+          <td class="px-3 py-3 font-medium text-slate-900">${esc(s.name)}</td>
+          <td class="px-3 py-3" data-label="Học tập">${s.study || '<span class="text-rose-600">Thiếu</span>'}</td>
+          <td class="px-3 py-3" data-label="Rèn luyện">${s.conduct || '<span class="text-rose-600">Thiếu</span>'}</td>
+          <td class="px-3 py-3" data-label="Nhóm theo điểm">${s.group ? `<span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium border ${getBadgeClasses(s.group.color)}">${s.group.label}</span>` : '–'}</td>
+          <td class="px-3 py-3 text-rose-700" data-label="Môn cần cố gắng">${esc(weakText(s)) || '<span class="text-slate-400">Không</span>'}</td>
+          <td class="px-3 py-3"><textarea data-g="${i}" rows="4" aria-label="Nhận xét ${esc(s.name)}" class="gvcn-comment w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400 leading-snug resize-y">${esc(s.comment)}</textarea></td>
+        </tr>`).join('');
+    }
+
+    function saveGvcnConfig() {
+      const status = document.getElementById('gvcnSaved');
+      const edited = !sameRules(gvcn.texts, DEFAULT_GVCN_TEXTS) || !sameRules(gvcn.limits, defaultLimits());
+      document.getElementById('btnGvcnReset').classList.toggle('hidden', !edited);
+      try {
+        if (edited) localStorage.setItem(GVCN_KEY, JSON.stringify({ texts: gvcn.texts, limits: gvcn.limits }));
+        else localStorage.removeItem(GVCN_KEY);
+        status.textContent = edited ? 'Đã lưu trên máy này.' : '';
+      } catch (err) {
+        console.error(err);
+        status.textContent = 'CHƯA LƯU ĐƯỢC: trình duyệt không cho lưu.';
+      }
+    }
+
+    function renderGvcnConfig() {
+      document.getElementById('gvcnLimits').innerHTML = GVCN_GROUPS.map(g => `
+        <label class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm">
+          <span><strong>${g.label}</strong> <span class="text-xs text-slate-500">${g.key === 'yeu' ? '(còn lại)' : `(6 môn từ ${g.from.toFixed(1)})`}</span><br /><span class="text-xs text-slate-600">nhắc môn từ mức này trở xuống</span></span>
+          <input type="text" inputmode="decimal" autocomplete="off" data-limit="${g.key}" value="${gvcn.limits[g.key]}" class="w-16 py-1.5 text-center font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-400" />
+        </label>`).join('');
+      document.getElementById('gvcnTexts').innerHTML = LEVELS.flatMap(a => LEVELS.map(b => `
+        <label class="block text-xs font-semibold text-slate-700">Học tập ${a} – Rèn luyện ${b}
+          <textarea data-text="${a}_${b}" rows="3" class="mt-1 w-full text-sm font-normal px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">${esc(gvcn.texts[`${a}_${b}`])}</textarea>
+        </label>`)).join('');
+    }
+
+    async function handleGvcnFile(file) {
+      if (!file) return;
+      try {
+        const data = await readGvcnFile(file);
+        if (!data) throw new Error('Không tìm thấy phiếu liên lạc hoặc bảng tổng hợp có cột Họ và tên trong file này.');
+        if (gvcn.students.some(s => s.edited) && !confirm('Các nhận xét đã sửa tay của danh sách đang mở sẽ mất. Mở file mới?')) return;
+        gvcn.cls = data.cls;
+        gvcn.students = data.students;
+        gvcn.subjects = [...new Set(data.students.flatMap(s => s.subjects.map(x => x.name)))];
+        document.getElementById('gvcnFileName').textContent = file.name;
+        document.getElementById('gvcnClass').value = data.cls;
+        renderGvcn();
+        showToast(`Đã đọc ${data.students.length} học sinh${data.cls ? ' lớp ' + esc(data.cls) : ''}.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(esc(err.message) || 'Không đọc được file.', 'error');
+      }
+    }
+
+    function exportGvcn() {
+      const input = document.getElementById('gvcnClass');
+      const cls = input.value.trim();
+      if (!cls) {
+        showToast('Vui lòng nhập tên lớp rồi xuất lại.', 'warning');
+        input.focus();
+        return;
+      }
+      try {
+        const ws = XLSX.utils.aoa_to_sheet([
+          [`NHẬN XÉT CỦA GVCN LỚP ${cls.toUpperCase()}`], [],
+          ['STT', 'Họ và tên học sinh', 'Học tập', 'Rèn luyện', 'Nhóm theo điểm', 'Môn cần cố gắng', 'Nhận xét của GVCN'],
+          ...gvcn.students.map((s, i) => [i + 1, s.name, s.study, s.conduct, s.group ? s.group.label : '', weakText(s), s.comment])
+        ]);
+        ws['!cols'] = [6, 30, 10, 11, 15, 40, 130].map(wch => ({ wch }));
+        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 6 } }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Nhan xet GVCN');
+        const name = `Nhận xét GVCN lớp ${cls.replace(/[\\/:*?"<>|]+/g, '-')}.xlsx`;
+        XLSX.writeFile(wb, name);
+        showToast(`Đã xuất file "${esc(name)}"`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Có lỗi khi xuất file Excel.', 'error');
+      }
+    }
+
+    function initGvcn() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GVCN_KEY) || 'null');
+        if (saved) {
+          Object.keys(gvcn.texts).forEach(k => { if (saved.texts && typeof saved.texts[k] === 'string') gvcn.texts[k] = saved.texts[k]; });
+          Object.keys(gvcn.limits).forEach(k => { if (saved.limits && typeof saved.limits[k] === 'number') gvcn.limits[k] = saved.limits[k]; });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      renderGvcnConfig();
+      saveGvcnConfig();
+
+      document.getElementById('btnToggleGvcn').addEventListener('click', () => {
+        showView(document.getElementById('viewGvcn').classList.contains('hidden') ? 'gvcn' : 'comments');
+      });
+      const input = document.getElementById('gvcnFileInput');
+      setupDropZone('gvcnDropZone', 'gvcnFileInput', async file => { await handleGvcnFile(file); input.value = ''; });
+      document.getElementById('gvcnOnlyWeak').addEventListener('change', renderGvcn);
+      document.getElementById('btnGvcnExport').addEventListener('click', exportGvcn);
+      document.getElementById('gvcnBody').addEventListener('input', e => {
+        const s = gvcn.students[+e.target.dataset.g];
+        s.comment = e.target.value;
+        s.edited = true;
+      });
+      document.getElementById('gvcnLimits').addEventListener('change', e => {
+        const v = readScoreCell(e.target.value);
+        if (v === null || Number.isNaN(v)) {
+          showToast('Mức điểm phải từ 0 đến 10.', 'warning');
+          e.target.value = gvcn.limits[e.target.dataset.limit];
+          return;
+        }
+        gvcn.limits[e.target.dataset.limit] = v;
+        saveGvcnConfig();
+        renderGvcn();
+      });
+      document.getElementById('gvcnTexts').addEventListener('input', e => {
+        gvcn.texts[e.target.dataset.text] = e.target.value.replace(/\s+/g, ' ').trim();
+        saveGvcnConfig();
+        renderGvcn();
+      });
+      document.getElementById('btnGvcnReset').addEventListener('click', () => {
+        if (!confirm('Trả mức điểm và 16 câu nhận xét về như ban đầu?')) return;
+        gvcn.texts = { ...DEFAULT_GVCN_TEXTS };
+        gvcn.limits = defaultLimits();
+        renderGvcnConfig();
+        saveGvcnConfig();
+        renderGvcn();
+      });
+    }
+
     function initApp() {
+      initGvcn();
       // Nhấp vào tên app để hiện tên tác giả, nhấp lần nữa để trở lại
       document.getElementById('btnAppName').addEventListener('click', e => {
         const el = e.currentTarget;
