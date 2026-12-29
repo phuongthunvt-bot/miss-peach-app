@@ -3071,7 +3071,7 @@
       const focus = s.need.slice();
       if (!focus.some(x => below.some(y => y.name === x.name))) focus.push(below.reduce((a, b) => (b.score > a.score ? b : a)));
       return (good ? 'Em học giỏi, rèn luyện tốt và có nhiều môn đạt kết quả rất cao.' : `Em rèn luyện tốt, ${s.examWeak.length ? '' : 'học đều các môn và '}có nhiều môn đạt kết quả cao, học lực khá.`)
-        + ` Em cố gắng thêm một chút ở môn ${listNames(focus)} để hướng tới danh hiệu học sinh ${good ? 'xuất sắc' : 'giỏi'} cuối năm nhé.`;
+        + ` Em cố gắng thêm một chút ở môn ${listNames(focus)} để hướng tới danh hiệu học sinh ${good ? 'xuất sắc' : 'giỏi'} nhé.`;
     }
 
     function analyzeStudent(s) {
@@ -3775,7 +3775,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.21';
+    const APP_VERSION = '2026-12-29.22';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
