@@ -333,7 +333,7 @@
           <input id="gvcnFormInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
         </label>
       </div>
-      <button id="btnGvcnForm" type="button" disabled class="mt-3 w-full px-4 py-2.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition cursor-pointer disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed">Tải file đúng định dạng của trường</button>
+      <button id="btnGvcnForm" type="button" class="">Có đủ file ở ô 3 và ô 4 thì tải được tại đây</button>
       <p class="mt-2 text-sm text-slate-700">Có file rồi: về màn hình "Kết quả rèn luyện", chọn đúng lớp và học kỳ, bấm <strong>"Nạp Excel"</strong>, soát lại rồi bấm <strong>Lưu</strong>.</p>
       <p id="gvcnFormInfo" class="mt-2 text-sm font-medium text-emerald-700" aria-live="polite"></p>
     </section>
@@ -3090,6 +3090,11 @@
       if (gvcn.detail) badge('gvcnBadge2', gvcn.students.length);
       else badge('gvcnBadge2', gvcn.exams.length, 'môn');
       badge('gvcnBadge3', gvcn.form && gvcn.form.students.length);
+      if (!gvcn.form && gvcn.students.length) {
+        const el = document.getElementById('gvcnBadge3');
+        el.textContent = 'Còn thiếu phiếu này';
+        el.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900';
+      }
       document.getElementById('gvcnFileName').textContent = (!gvcn.detail && gvcn.fileName) || 'Bảng tổng hợp của lớp (Excel, Word hoặc PDF)';
       document.getElementById('gvcnExamName').textContent = gvcn.detail ? gvcn.fileName : gvcn.exams.map(x => x.subject).join(', ') || 'Có nơi gọi là phiếu liên lạc theo đợt';
       const more = [
@@ -3292,7 +3297,12 @@
       badge.textContent = done ? `✓ Đã có ${done} nhận xét` : 'Chưa chọn';
       badge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold ' + (done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
       document.getElementById('gvcnTextName').textContent = gvcn.textFile || (done ? 'Đã có sẵn từ Bước 1, không cần thả' : 'Thả file đã xuất ở Bước 1');
-      document.getElementById('btnGvcnForm').disabled = !form || !gvcn.students.some(s => cellText(s.comment));
+      const button = document.getElementById('btnGvcnForm');
+      const need = !gvcn.students.some(s => cellText(s.comment)) ? 'gvcnTextInput' : !form ? 'gvcnFormInput' : '';
+      button.dataset.need = need;
+      const empty = !form && !gvcn.students.length;
+      button.textContent = empty ? 'Có đủ file ở ô 3 và ô 4 thì tải được tại đây' : need === 'gvcnTextInput' ? 'Còn thiếu file nhận xét (ô 3). Bấm để chọn file' : need ? 'Còn thiếu phiếu mẫu của trường (ô 4). Bấm để chọn file' : 'Tải file đúng định dạng của trường';
+      button.className = 'mt-3 w-full px-4 py-2.5 text-sm font-semibold rounded-xl transition cursor-pointer ' + (empty ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : need ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300' : 'text-white bg-emerald-700 hover:bg-emerald-800');
       if (!form) {
         el.textContent = '';
         return;
@@ -3554,7 +3564,12 @@
         if (el) el.focus();
       });
       document.getElementById('btnGvcnExport').addEventListener('click', exportGvcn);
-      document.getElementById('btnGvcnForm').addEventListener('click', exportGvcn);
+      document.getElementById('btnGvcnForm').addEventListener('click', e => {
+        const need = e.currentTarget.dataset.need;
+        if (need) document.getElementById(need).click();
+        else exportGvcn();
+      });
+      renderGvcnForm();
       document.getElementById('gvcnBody').addEventListener('input', e => {
         if (!e.target.dataset.g) return;
         const s = gvcn.students[+e.target.dataset.g];
@@ -3643,7 +3658,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.13';
+    const APP_VERSION = '2026-12-29.14';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
