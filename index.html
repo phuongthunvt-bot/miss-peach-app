@@ -777,7 +777,7 @@
       return t.length <= 40 && /ho va ten|ho ten|ten hoc sinh/.test(t);
     };
 
-    // Có mẫu tách họ tên thành 2 cột (Lữ Bảo | An) dưới một tiêu đề "Họ và tên": ghép lại cho đủ
+    // Có mẫu tách họ tên thành 2 cột (Họ đệm | Tên) dưới một tiêu đề "Họ và tên": ghép lại cho đủ
     function makeNameReader(rows, headerIdx, nameCol) {
       const header = rows[headerIdx] || [];
       let data = rows.slice(headerIdx + 1).filter(r => r && /\p{L}/u.test(r[nameCol] || '') && !isNameHeader(r[nameCol]));
