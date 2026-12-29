@@ -2945,7 +2945,7 @@
       ].filter(Boolean).join(' ');
     }
 
-    const listNames = list => list.map(x => x.name).join(', ');
+    const listNames = list => list.map(x => x.name.replace('Lịch sử và Địa lí', 'Lịch sử & Địa lí')).join(', ');
 
     // Em có điểm thi thấp: câu riêng về điểm thi, kể rõ môn. Chỉ nói "so với TBM" khi mọi môn kể ra đều thi thấp hơn TBM
     function examComment(s) {
@@ -2953,12 +2953,12 @@
         const avg = s.subjects.find(y => y.name === x.name);
         return avg && x.score < avg.score;
       });
-      const exam = `điểm thi còn thấp${below ? ' so với TBM' : ''}`;
+      const exam = `điểm thi môn ${listNames(s.examWeak)} còn thấp${below ? ' so với TBM' : ''}`;
       const start = !s.study ? exam.replace('đ', 'Đ')
-        : s.study === 'Chưa đạt' ? `Nhìn chung học lực chưa đạt yêu cầu và ${exam}`
-        : `Nhìn chung học lực duy trì ở mức ${s.study.toLowerCase()} nhưng ${exam}`;
+        : s.study === 'Chưa đạt' ? `Học lực của em chưa đạt yêu cầu và ${exam}`
+        : `Học lực của em duy trì ở mức ${s.study === 'Tốt' ? 'tốt (giỏi)' : s.study.toLowerCase()} nhưng ${exam}`;
       const conduct = { 'Đạt': ' Em cũng cần nâng cao ý thức rèn luyện.', 'Chưa đạt': ' Rèn luyện chưa đạt, em cần nghiêm túc chấn chỉnh nề nếp.' }[s.conduct] || '';
-      return `${start}; em cần ôn luyện chăm chỉ, đúng phương pháp trước các kỳ thi và tập trung khắc phục kiến thức ở ${listNames(s.examWeak)}.${conduct}`;
+      return `${start}; em cần ôn luyện chăm chỉ, đúng phương pháp trước các kỳ thi nhé.${conduct}`;
     }
 
     const markText = x => (x.score !== undefined ? x.score : x.fail ? 'CĐ' : 'Đ');
@@ -3564,7 +3564,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.5';
+    const APP_VERSION = '2026-12-29.6';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
