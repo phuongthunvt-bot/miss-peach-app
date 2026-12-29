@@ -177,7 +177,7 @@
     <label id="bookDropZone" for="bookFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-400 p-5 text-center cursor-pointer transition">
       <span class="block text-sm font-semibold text-slate-900">+ Thêm lớp: nhấn chọn hoặc kéo thả bảng điểm Excel hoặc Word vào đây (chọn nhiều file cùng lúc được)</span>
       <span class="block text-xs text-slate-500 mt-1">Mỗi file tạo một lớp, giữ đúng thứ tự học sinh và cột điểm; ô điểm để trống. Thả file "Sổ điểm" Excel đã xuất từ đây để lấy lại cả điểm.</span>
-      <input id="bookFileInput" type="file" multiple accept=".doc,.docx,.htm,.html,.xlsx,.xls" class="hidden" />
+      <input id="bookFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
     </label>
     <div id="bookWipeBar" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
       <p id="bookWipeText" class="text-sm text-amber-900"></p>
@@ -297,25 +297,25 @@
   <!-- Nhận xét của GVCN -->
   <main id="viewGvcn" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
     <div>
-    <p class="mb-3 text-sm text-slate-700"><strong>Cần 3 file của cùng một lớp</strong>, đều tải từ phần mềm của trường. Có thể chọn hoặc kéo thả cả 3 file cùng lúc, app tự nhận ra từng file.</p>
+    <p class="mb-3 text-sm text-slate-700"><strong>Cần 3 loại file của cùng một lớp</strong>, đều tải từ phần mềm của trường. Có thể chọn hoặc kéo thả tất cả cùng lúc, app tự nhận ra từng file.</p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
     <label id="gvcnDropZone" for="gvcnFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-purple-400 p-4 text-center cursor-pointer transition">
       <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-purple-700">1. Sổ điểm tổng kết</span><span id="gvcnBadge1" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa có</span></span>
-      <span id="gvcnFileName" class="block text-sm font-semibold text-slate-900 break-words">so_diem_tong_ket_lop_….xlsx</span>
+      <span id="gvcnFileName" class="block text-sm font-semibold text-slate-900 break-words">Bảng tổng hợp của lớp (Excel hoặc Word)</span>
       <span class="block text-xs text-slate-600 mt-1">Cho app biết điểm trung bình từng môn, kết quả học tập và rèn luyện.</span>
-      <input id="gvcnFileInput" type="file" multiple accept=".xlsx,.xls,.doc,.docx,.htm,.html" class="hidden" />
+      <input id="gvcnFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
     </label>
     <label id="gvcnExamZone" for="gvcnExamInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-orange-400 p-4 text-center cursor-pointer transition">
-      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-orange-700">2. Phiếu điểm</span><span id="gvcnBadge2" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa có</span></span>
-      <span id="gvcnExamName" class="block text-sm font-semibold text-slate-900 break-words">Phieu-diem-Lop-….xlsx</span>
-      <span class="block text-xs text-slate-600 mt-1">Cho app biết điểm thi giữa kỳ từng môn, để nhắc môn thi còn thấp.</span>
-      <input id="gvcnExamInput" type="file" multiple accept=".xlsx,.xls,.doc,.docx,.htm,.html" class="hidden" />
+      <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-orange-700">2. Điểm thi cuối kỳ</span><span id="gvcnBadge2" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa có</span></span>
+      <span id="gvcnExamName" class="block text-sm font-semibold text-slate-900 break-words">Bảng điểm từng môn (Excel hoặc Word)</span>
+      <span class="block text-xs text-slate-600 mt-1">Mỗi môn một file, chọn nhiều file cùng lúc được. App chỉ lấy cột cuối kỳ (ĐĐGck).</span>
+      <input id="gvcnExamInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
     </label>
     <label id="gvcnFormZone" for="gvcnFormInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-400 p-4 text-center cursor-pointer transition">
       <span class="flex flex-wrap items-center justify-center gap-2 mb-1"><span class="text-sm font-bold text-emerald-700">3. Phiếu nhận xét GVCN</span><span id="gvcnBadge3" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa có</span></span>
-      <span id="gvcnFormName" class="block text-sm font-semibold text-slate-900 break-words">Phiếu "Kết quả GVCN" (.xlsx)</span>
-      <span class="block text-xs text-slate-600 mt-1">Phiếu trống của lớp. App điền nhận xét vào chính phiếu này để nạp lại phần mềm.</span>
-      <input id="gvcnFormInput" type="file" multiple accept=".xlsx,.xls,.doc,.docx,.htm,.html" class="hidden" />
+      <span id="gvcnFormName" class="block text-sm font-semibold text-slate-900 break-words">Phiếu "Kết quả GVCN" (Excel hoặc Word)</span>
+      <span class="block text-xs text-slate-600 mt-1">Phiếu trống của lớp. Muốn nạp lại phần mềm trường thì dùng phiếu .xlsx gốc.</span>
+      <input id="gvcnFormInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.htm,.html" class="hidden" />
     </label>
     </div>
     <p id="gvcnNeed" class="mt-3 text-sm font-semibold text-amber-800" aria-live="polite"></p>
@@ -348,7 +348,7 @@
       <div class="overflow-x-auto">
         <table id="gvcnTable" class="w-full text-left text-sm border-collapse">
           <thead><tr class="bg-slate-50 border-y border-slate-200 text-xs font-semibold text-slate-600">
-            <th class="px-3 py-3 w-12 text-center">STT</th><th class="px-3 py-3 min-w-[160px]">Họ và tên học sinh</th><th class="px-3 py-3 whitespace-nowrap">Học tập</th><th class="px-3 py-3 whitespace-nowrap">Rèn luyện</th><th class="px-3 py-3 whitespace-nowrap">Nhóm theo điểm</th><th class="px-3 py-3 min-w-[150px]">Môn cần cố gắng</th><th class="px-3 py-3 min-w-[150px]">Điểm thi cần chú ý</th><th class="px-3 py-3 min-w-[340px] w-2/5">Nhận xét của GVCN</th>
+            <th class="px-3 py-3 w-12 text-center">STT</th><th class="px-3 py-3 min-w-[160px]">Họ và tên học sinh</th><th class="px-3 py-3 whitespace-nowrap">Học tập</th><th class="px-3 py-3 whitespace-nowrap">Rèn luyện</th><th class="px-3 py-3 whitespace-nowrap">Nhóm theo điểm</th><th class="px-3 py-3 min-w-[150px]">Môn cần cố gắng</th><th class="px-3 py-3 min-w-[150px]">Thi cuối kỳ cần chú ý</th><th class="px-3 py-3 min-w-[340px] w-2/5">Nhận xét của GVCN</th>
           </tr></thead>
           <tbody id="gvcnBody"></tbody>
         </table>
@@ -1742,7 +1742,8 @@
           if (w) { cols.push({ group, label, w }); colIdx.push(c); }
         }
 
-        const students = [];
+        const students = [], codes = [];
+        const codeCol = grid[h0].findIndex(c => /^ma (hoc sinh|hs)$/.test(removeVietnameseTones(c || '')));
         for (const row of grid.slice(h1 + 1)) {
           const name = readName(row);
           if (name.length < 2 || !/\p{L}/u.test(name)) continue;
@@ -1751,6 +1752,7 @@
             return Number.isNaN(v) ? null : v;
           });
           students.push({ name, scores });
+          codes.push(codeCol === -1 ? '' : (row[codeCol] || '').trim());
         }
         if (students.length === 0) continue;
 
@@ -1768,6 +1770,7 @@
           year: year ? `${year[1]} - ${year[2]}` : '',
           knownCols: cols.length > 0,
           cols: cols.length ? cols : JSON.parse(JSON.stringify(DEFAULT_COLS)),
+          codes,
           students
         };
       }
@@ -1788,7 +1791,7 @@
 
     // Trả về true nếu lớp đã được thêm / cập nhật
     function addClassToBook(data) {
-      const { restore, knownCols, ...entry } = data;
+      const { restore, knownCols, codes, ...entry } = data;
       // Trường ghi "Ngoại ngữ" hay "Tiếng Anh" tùy mẫu: cùng lớp, học kỳ, năm học thì là một sổ
       const isEnglish = t => /^(ngoai ngu( 1)?|tieng anh)$/.test(removeVietnameseTones(t));
       const twin = isEnglish(entry.subject) && book.books.find(b =>
@@ -2327,7 +2330,7 @@
     ];
     const defaultLimits = () => Object.fromEntries(GVCN_GROUPS.map(g => [g.key, g.limit]));
     const defaultExamLimits = () => Object.fromEntries(GVCN_GROUPS.map(g => [g.key, g.exam]));
-    const gvcn = { form: null, exams: null, term: '', partial: false, fileName: '', examLimits: defaultExamLimits(), cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
+    const gvcn = { form: null, exams: [], term: '', partial: false, fileName: '', examLimits: defaultExamLimits(), cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
 
     // Nhận tên môn trong tiêu đề cột
     const SUBJECT_PATTERNS = [
@@ -2366,7 +2369,7 @@
     // Mẫu 1: phiếu liên lạc, mỗi em một khối "HỌ TÊN - Lớp: 7/3 - STT: 1"
     function parseContactSheets(rows) {
       const students = [];
-      let cls = '', cur = null, col = -1, partial = false;
+      let cls = '', cur = null, col = -1, examCol = -1, partial = false;
       for (const raw of rows) {
         const row = raw.map(c => String(c === null || c === undefined ? '' : c).normalize('NFC').trim());
         const head = row.map(c => c.match(/^(.+?)\s*-\s*Lớp:\s*(.+?)\s*-\s*STT:\s*\d+/i)).find(Boolean);
@@ -2381,6 +2384,7 @@
         const keys = row.map(removeVietnameseTones);
         if (keys[0] === 'mon' || keys[0] === 'mon hoc') {
           keys.forEach((k, i) => { if (/^(dtb|tb)/.test(k)) col = i; });
+          examCol = keys.findIndex(k => /ck|cuoi/.test(k));
           // Có cột thường xuyên mà không có cột cuối kỳ: TBm chưa phải điểm tổng kết
           if (keys.some(k => /tx/.test(k)) && !keys.some(k => /ck|cuoi/.test(k))) partial = true;
           continue;
@@ -2388,6 +2392,8 @@
         if (col > 0 && row[0] && isSubject(row[0])) {
           const v = parseSubjectValue(row[col]);
           if (v) cur.subjects.push({ name: fullSubject(row[0]), ...v });
+          const e = examCol === -1 ? null : parseSubjectValue(row[examCol]);
+          if (e) (cur.finals = cur.finals || []).push({ name: fullSubject(row[0]), ...e });
           continue;
         }
         keys.forEach((k, i) => {
@@ -2461,41 +2467,26 @@
       return rows;
     }
 
-    // Phiếu điểm: mỗi em một phiếu "Họ và tên: ...", cột "Giữa học kỳ" là điểm bài thi giữa kỳ
-    function parseReportCards(rows) {
-      const list = [];
-      let cls = '', cur = null, cols = null;
-      for (const row of rows) {
-        const first = String(row[0] || '').normalize('NFC').trim();
-        const name = first.match(/^Họ và tên(?: học sinh)?\s*:\s*(.+)$/i);
-        if (name) {
-          cur = { name: name[1].trim(), code: '', I: [], II: [] };
-          cols = null;
-          list.push(cur);
-          continue;
-        }
-        if (!cur) continue;
-        const code = first.match(/^Mã học sinh\s*:\s*(\S+)/i);
-        const lop = first.match(/^Lớp\s*:\s*(.+)$/i);
-        if (code) cur.code = code[1];
-        if (lop) cls = cls || detectClass('Lớp ' + lop[1]);
-        const keys = row.map(c => removeVietnameseTones(c || ''));
-        if (keys.some(k => /^mon/.test(k)) && keys.some(k => /^giua/.test(k))) {
-          cols = {
-            subject: keys.findIndex(k => /^mon/.test(k)),
-            I: keys.findIndex(k => /^giua ?(hoc ?)?ky ?(i|1)?$/.test(k)),
-            II: keys.findIndex(k => /^giua ?(hoc ?)?ky ?(ii|2)$/.test(k))
-          };
-          continue;
-        }
-        const subject = cols && String(row[cols.subject] || '').trim();
-        if (!subject || !isSubject(subject)) continue;
-        for (const term of ['I', 'II']) {
-          const v = cols[term] === -1 ? null : parseSubjectValue(row[cols[term]]);
-          if (v) cur[term].push({ name: fullSubject(subject), ...v });
-        }
-      }
-      return list.some(x => x.I.length || x.II.length) ? { exams: true, cls, list } : null;
+    // Phiếu điểm chỉ có điểm giữa kỳ và trung bình học kỳ, không có điểm thi cuối kỳ
+    const isReportCard = rows => rows.some(r => /^ho va ten[^:]*:/.test(removeVietnameseTones(r[0] || '')))
+      && rows.some(r => r.some(c => /^mon/.test(removeVietnameseTones(c || ''))) && r.some(c => /^giua/.test(removeVietnameseTones(c || ''))))
+      && !rows.some(r => r.some(c => /^cuoi/.test(removeVietnameseTones(c || ''))));
+
+    const subjectKey = name => {
+      const k = removeVietnameseTones(fullSubject(name)).replace(/y/g, 'i').replace(/[^a-z0-9]/g, '');
+      return /^(tieng(anh|phap|nhat|han|trung|duc)|ngoaingu)/.test(k) ? 'ngoaingu' : k;
+    };
+
+    // Sổ điểm chi tiết một môn: lấy cột thi cuối kỳ
+    function parseFinalExam(html, fileName) {
+      const data = parseClassTable(html, fileName, true);
+      const c = data && data.knownCols ? data.cols.findIndex(x => x.w === 3) : -1;
+      if (c === -1) return null;
+      const fromFile = removeVietnameseTones(fileName).replace(/[_-]+/g, ' ').match(/ mon (.+?)(?: hk\d.*| lop .*|\.\w+.*)$/);
+      const subject = fullSubject(data.subject || (fromFile ? fromFile[1] : ''));
+      if (!subject) throw new Error('Không thấy tên môn trong bảng điểm này.');
+      const list = data.students.map((s, i) => ({ name: s.name, code: data.codes[i], score: s.scores[c] })).filter(s => s.score !== null);
+      return { subject, cls: data.cls, term: data.term, list };
     }
 
     function detectTerm(text) {
@@ -2524,12 +2515,29 @@
       return { found, extra: pool };
     }
 
+    // Trả về { finals: [điểm thi từng môn], summary: kết quả học tập - rèn luyện }
     async function readGvcnFile(file) {
+      const finals = [];
+      let reportCard = false;
       for (const { name, html } of await readTables(file)) {
         const rows = htmlToRows(html);
-        const found = parseReportCards(rows) || parseContactSheets(rows) || parseSummaryTable(html, `${file.name} lop ${name}`);
-        if (found) return { ...found, term: detectTerm(getPlainText(html)) };
+        if (isReportCard(rows)) { reportCard = true; continue; }
+        const source = `${file.name} lop ${name}`;
+        const term = detectTerm(getPlainText(html));
+        const summary = parseContactSheets(rows) || parseSummaryTable(html, source);
+        if (summary) {
+          const bySubject = new Map();
+          summary.students.forEach(s => (s.finals || []).forEach(({ name: subject, ...v }) => {
+            if (!bySubject.has(subject)) bySubject.set(subject, []);
+            bySubject.get(subject).push({ name: s.name, code: s.code, ...v });
+          }));
+          return { summary: { ...summary, term }, finals: [...bySubject].map(([subject, list]) => ({ subject, cls: summary.cls, term, list })) };
+        }
+        const exam = parseFinalExam(html, source);
+        if (exam) finals.push(exam);
       }
+      if (finals.length) return { finals };
+      if (reportCard) throw new Error('Phiếu điểm chỉ có điểm giữa kỳ, không có điểm thi cuối kỳ nên app không dùng. Hãy tải bảng điểm của từng môn.');
       return null;
     }
 
@@ -2548,51 +2556,65 @@
       s.comment = !base ? '' : [
         base,
         s.weak.length && `Em cần cố gắng hơn ở môn ${s.weak.map(x => x.name).join(', ')}.`,
-        s.examWeak.length && `Em cần chú ý hơn điểm thi giữa kỳ môn ${s.examWeak.map(x => x.name).join(', ')}.`
+        s.examWeak.length && `Em cần chú ý hơn điểm thi cuối kỳ môn ${s.examWeak.map(x => x.name).join(', ')}.`
       ].filter(Boolean).join(' ');
     }
 
     const listText = list => list.map(x => `${x.name} (${x.fail ? 'CĐ' : x.score})`).join(', ');
     const weakText = s => listText(s.weak);
 
-    // Gắn điểm thi trong Phiếu điểm vào từng học sinh, trả về lời báo nếu có gì chưa khớp
+    // Gắn điểm thi cuối kỳ từng môn vào học sinh, trả về lời báo nếu có gì chưa khớp
     function attachExams() {
       gvcn.students.forEach(s => { s.exams = []; });
-      const ex = gvcn.exams;
-      if (!ex || !gvcn.students.length) return '';
-      if (ex.cls && gvcn.cls && ex.cls !== gvcn.cls) return `Phiếu điểm là lớp ${ex.cls} nhưng sổ điểm là lớp ${gvcn.cls}, nên app chưa dùng điểm thi. Hãy tải lại đúng lớp.`;
-      const term = gvcn.term || (ex.list.some(x => x.II.length) ? 'II' : 'I');
-      if (!ex.list.some(x => x[term].length)) return `Phiếu điểm chưa có điểm giữa học kỳ ${term}.`;
-      const { found } = matchPeople(gvcn.students, ex.list);
-      const missing = [];
-      gvcn.students.forEach((s, i) => {
-        if (!found[i]) { missing.push(s.name); return; }
-        s.exams = found[i][term];
-        // Sổ tổng kết chỉ ghi "Ngoại ngữ", Phiếu điểm ghi rõ "Tiếng Anh"
-        const lang = s.exams.find(x => /^tieng /.test(removeVietnameseTones(x.name)));
-        if (lang) s.subjects.forEach(x => { if (x.name === 'Ngoại ngữ') x.name = lang.name; });
-      });
-      return missing.length ? `Không thấy điểm thi của: ${missing.join(', ')}.` : '';
+      if (!gvcn.students.length) return '';
+      const notes = [];
+      for (const part of gvcn.exams) {
+        if (part.cls && gvcn.cls && part.cls !== gvcn.cls) { notes.push(`Điểm thi môn ${part.subject} là lớp ${part.cls}, không phải lớp ${gvcn.cls}, nên app không dùng.`); continue; }
+        if (part.term && gvcn.term && part.term !== gvcn.term) { notes.push(`Điểm thi môn ${part.subject} là học kỳ ${part.term}, không phải học kỳ ${gvcn.term}, nên app không dùng.`); continue; }
+        const { found } = matchPeople(gvcn.students, part.list);
+        const missing = [];
+        gvcn.students.forEach((s, i) => {
+          if (!found[i]) { missing.push(s.name); return; }
+          const { score, fail } = found[i];
+          // Sổ tổng kết chỉ ghi "Ngoại ngữ", file khác có thể ghi rõ "Tiếng Anh"
+          const same = s.subjects.find(x => subjectKey(x.name) === subjectKey(part.subject));
+          if (same && same.name === 'Ngoại ngữ') same.name = part.subject;
+          const name = same ? same.name : part.subject;
+          s.exams.push(fail === undefined ? { name, score } : { name, fail });
+        });
+        if (missing.length) notes.push(`Môn ${part.subject} chưa có điểm thi của: ${missing.join(', ')}.`);
+      }
+      return notes.join(' ');
+    }
+
+    // Môn chấm điểm có trong sổ tổng kết mà chưa có điểm thi cuối kỳ
+    function subjectsWithoutExam() {
+      const have = new Set(gvcn.students.flatMap(s => s.exams.map(x => subjectKey(x.name))));
+      return [...new Set(gvcn.students.flatMap(s => s.subjects.filter(x => x.score !== undefined).map(x => x.name)))].filter(n => !have.has(subjectKey(n)));
     }
 
     function renderGvcnFiles(examNote) {
-      const badge = (id, count) => {
+      const badge = (id, count, unit = 'em') => {
         const el = document.getElementById(id);
-        el.textContent = count ? `✓ Đã nhận ${count} em` : 'Chưa có';
+        el.textContent = count ? `✓ Đã nhận ${count} ${unit}` : 'Chưa có';
         el.className = 'px-2 py-0.5 rounded-full text-xs font-semibold ' + (count ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
       };
       badge('gvcnBadge1', gvcn.students.length);
-      badge('gvcnBadge2', gvcn.exams && gvcn.exams.list.length);
+      badge('gvcnBadge2', gvcn.exams.length, 'môn');
       badge('gvcnBadge3', gvcn.form && gvcn.form.students.length);
       if (gvcn.fileName) document.getElementById('gvcnFileName').textContent = gvcn.fileName;
-      if (gvcn.exams) document.getElementById('gvcnExamName').textContent = gvcn.exams.fileName;
+      if (gvcn.exams.length) document.getElementById('gvcnExamName').textContent = gvcn.exams.map(x => x.subject).join(', ');
       const need = [
         !gvcn.students.length && 'Sổ điểm tổng kết (ô 1)',
-        !gvcn.exams && 'Phiếu điểm (ô 2)',
+        !gvcn.exams.length && 'Điểm thi cuối kỳ (ô 2)',
         !gvcn.form && 'Phiếu nhận xét GVCN (ô 3)'
       ].filter(Boolean);
-      const any = gvcn.students.length || gvcn.exams || gvcn.form;
-      document.getElementById('gvcnNeed').textContent = !any ? '' : need.length ? `Còn thiếu: ${need.join(', ')}.` : '';
+      const any = gvcn.students.length || gvcn.exams.length || gvcn.form;
+      const lack = gvcn.students.length && gvcn.exams.length ? subjectsWithoutExam() : [];
+      document.getElementById('gvcnNeed').textContent = !any ? '' : [
+        need.length && `Còn thiếu: ${need.join(', ')}.`,
+        lack.length && `Chưa có điểm thi cuối kỳ môn: ${lack.join(', ')}.`
+      ].filter(Boolean).join(' ');
       document.getElementById('gvcnExamInfo').textContent = examNote;
     }
 
@@ -2607,7 +2629,7 @@
       const missing = gvcn.students.filter(s => !s.study || !s.conduct).length;
       const noGroup = gvcn.students.filter(s => !s.group).length;
       document.getElementById('gvcnInfo').textContent =
-        `${gvcn.students.length} học sinh, ${gvcn.students.filter(s => s.weak.length).length} em có môn cần cố gắng${gvcn.exams ? `, ${gvcn.students.filter(s => s.examWeak.length).length} em có điểm thi cần chú ý` : ''}. Đã nhận các môn: ${gvcn.subjects.join(', ') || 'không có'}.`;
+        `${gvcn.students.length} học sinh, ${gvcn.students.filter(s => s.weak.length).length} em có môn cần cố gắng${gvcn.exams.length ? `, ${gvcn.students.filter(s => s.examWeak.length).length} em có điểm thi cuối kỳ cần chú ý` : ''}. Đã nhận các môn: ${gvcn.subjects.join(', ') || 'không có'}.`;
       document.getElementById('gvcnWarn').textContent = [
         gvcn.partial && 'CHÚ Ý: phiếu liên lạc này mới có điểm thường xuyên, TBm chưa phải điểm tổng kết. Hãy dùng Sổ điểm tổng kết ở ô 1.',
         missing && `${missing} em thiếu kết quả học tập hoặc rèn luyện nên chưa có nhận xét.`,
@@ -2623,7 +2645,7 @@
           <td class="px-3 py-3" data-label="Rèn luyện">${s.conduct || '<span class="text-rose-600">Thiếu</span>'}</td>
           <td class="px-3 py-3" data-label="Nhóm theo điểm">${s.group ? `<span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium border ${getBadgeClasses(s.group.color)}">${s.group.label}</span>` : '–'}</td>
           <td class="px-3 py-3 text-rose-700" data-label="Môn cần cố gắng">${esc(weakText(s)) || '<span class="text-slate-400">Không</span>'}</td>
-          <td class="px-3 py-3 text-orange-800" data-label="Điểm thi cần chú ý">${esc(listText(s.examWeak)) || `<span class="text-slate-500">${s.exams.length ? 'Không' : 'Chưa có điểm thi'}</span>`}</td>
+          <td class="px-3 py-3 text-orange-800" data-label="Thi cuối kỳ cần chú ý">${esc(listText(s.examWeak)) || `<span class="text-slate-500">${s.exams.length ? 'Không' : 'Chưa có điểm thi'}</span>`}</td>
           <td class="px-3 py-3"><textarea data-g="${i}" rows="4" aria-label="Nhận xét ${esc(s.name)}" class="gvcn-comment w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400 leading-snug resize-y">${esc(s.comment)}</textarea></td>
         </tr>`).join('');
     }
@@ -2634,16 +2656,19 @@
 
     // Trả về null nếu file không phải phiếu GVCN
     async function readGvcnForm(file) {
-      if (!/\.xlsx$/i.test(file.name)) return null;
       const buffer = await file.arrayBuffer();
       const head = new Uint8Array(buffer.slice(0, 2));
-      if (head[0] !== 0x50 || head[1] !== 0x4b) return null;
-      const wb = XLSX.read(buffer, { type: 'array' });
-      for (const sheetName of wb.SheetNames) {
-        const ws = wb.Sheets[sheetName];
-        if (!ws['!ref']) continue;
+      // Phiếu .xlsx gốc thì điền thẳng vào được. Phiếu Word hoặc .xls thì đọc danh sách, xuất ra file Excel cùng mẫu.
+      const original = /\.xlsx$/i.test(file.name) && head[0] === 0x50 && head[1] === 0x4b;
+      const sources = [];
+      if (original) {
+        const wb = XLSX.read(buffer, { type: 'array' });
         // range: 0 để số dòng luôn khớp với số dòng trong Excel
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true, range: 0 });
+        wb.SheetNames.filter(n => wb.Sheets[n]['!ref']).forEach(n => sources.push([n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', blankrows: true, range: 0 })]));
+      } else {
+        for (const { name, html } of await readTables(file)) sources.push([name, Array.from(htmlToRows(html), r => Array.from(r, c => c || ''))]);
+      }
+      for (const [sheetName, rows] of sources) {
         const h = rows.slice(0, 20).findIndex(r => r.some(isNameHeader) && r.some(c => /^nhan xet cua (gvcn|giao vien chu nhiem)$/.test(removeVietnameseTones(c))));
         if (h === -1) continue;
         const find = re => rows[h].findIndex(c => re.test(removeVietnameseTones(c)));
@@ -2653,7 +2678,7 @@
         const cols = { conduct: find(/ren luyen/), reason: find(/^can cu/), comment: find(/^nhan xet cua/) };
         const students = rows.map((r, i) => ({ row: i + 1, name: i > h ? readName(r) : '', code: codeCol === -1 ? '' : cellText(r[codeCol]), values: r })).filter(s => /\p{L}/u.test(s.name));
         if (!students.length) continue;
-        return { fileName: file.name, buffer, sheetName, cols, students, cls: detectClass(rows.slice(0, h).map(r => r.join(' ')).join(' \n ')) };
+        return { fileName: file.name, original, dobCol: find(/^ngay sinh/), idCol: find(/^ma dinh danh/), title: rows.slice(0, h).map(r => cellText(r.find(c => cellText(c)))).filter(Boolean), buffer, sheetName, cols, students, cls: detectClass(rows.slice(0, h).map(r => r.join(' ')).join(' \n ')) };
       }
       return null;
     }
@@ -2765,7 +2790,7 @@
     function renderGvcnForm() {
       const form = gvcn.form;
       const el = document.getElementById('gvcnFormInfo');
-      document.getElementById('gvcnFormName').textContent = form ? form.fileName : 'Phiếu "Kết quả GVCN" (.xlsx)';
+      document.getElementById('gvcnFormName').textContent = form ? form.fileName : 'Phiếu "Kết quả GVCN" (Excel hoặc Word)';
       if (!form) {
         el.textContent = '';
         return;
@@ -2789,6 +2814,26 @@
     }
 
     // Không có phiếu của trường: vẫn xuất đúng thứ tự cột của mẫu, nhưng không có mã học sinh
+    // Phiếu Word hoặc .xls: xuất ra Excel cùng mẫu, giữ mã học sinh, ngày sinh và mức rèn luyện đã có trong phiếu
+    function buildGvcnSheetFromForm(form, pairs, cls) {
+      const cell = (f, c) => (c === -1 ? '' : cellText(f.values[c]));
+      const title = form.title.slice(0, 5);
+      const ws = XLSX.utils.aoa_to_sheet([
+        ...(title.length ? title : ['PHIẾU NHẬP KẾT QUẢ RÈN LUYỆN', `Lớp ${cls}`]).map(t => [t]),
+        ...Array.from({ length: 6 - (title.length || 2) }, () => ['']),
+        ['STT', 'Mã học sinh', 'Họ và tên', 'Ngày sinh', 'Kết quả rèn luyện', 'Căn cứ (bắt buộc khi Chưa đạt)', 'Nhận xét của GVCN', 'Mã định danh'],
+        ...pairs.map(({ form: f, student: s }, i) => [
+          i + 1, f.code, f.name, cell(f, form.dobCol),
+          cell(f, form.cols.conduct) || (s && CONDUCT_CODES[s.conduct]) || '',
+          cell(f, form.cols.reason),
+          (s && cellText(s.comment).replace(/\s+/g, ' ')) || cell(f, form.cols.comment),
+          cell(f, form.idCol)
+        ])
+      ]);
+      ws['!cols'] = [5, 16, 28, 12, 16, 30, 70, 26].map(wch => ({ wch }));
+      return ws;
+    }
+
     function buildPlainGvcnSheet(cls) {
       const ws = XLSX.utils.aoa_to_sheet([
         [''], ['KẾT QUẢ RÈN LUYỆN VÀ NHẬN XÉT CỦA GIÁO VIÊN CHỦ NHIỆM'], ['PHIẾU NHẬP KẾT QUẢ RÈN LUYỆN'], [`Lớp ${cls}`], [''], [''],
@@ -2825,7 +2870,7 @@
         <div class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
           <strong>${g.label}</strong> <span class="text-xs text-slate-600">${g.key === 'yeu' ? '(còn lại)' : `(6 môn từ ${g.from.toFixed(1)})`}</span>
           ${field(g, 'data-limit', gvcn.limits[g.key], 'Nhắc môn có TB từ mức này trở xuống')}
-          ${field(g, 'data-exam-limit', gvcn.examLimits[g.key], 'Nhắc điểm thi từ mức này trở xuống')}
+          ${field(g, 'data-exam-limit', gvcn.examLimits[g.key], 'Nhắc điểm thi cuối kỳ từ mức này trở xuống')}
         </div>`).join('');
       document.getElementById('gvcnTexts').innerHTML = LEVELS.flatMap(a => LEVELS.map(b => `
         <label class="block text-xs font-semibold text-slate-700">Học tập ${a} – Rèn luyện ${b}
@@ -2845,12 +2890,19 @@
           showToast(`Đã nhận phiếu GVCN${form.cls ? ' lớp ' + esc(form.cls) : ''}: ${form.students.length} học sinh.`, 'success');
           return;
         }
-        const data = await readGvcnFile(file);
-        if (!data) throw new Error(`Không nhận ra file "${file.name}". App cần Sổ điểm tổng kết, Phiếu điểm hoặc Phiếu nhận xét GVCN.`);
-        if (data.exams) {
-          gvcn.exams = { ...data, fileName: file.name };
+        const read = await readGvcnFile(file);
+        if (!read) throw new Error(`Không nhận ra file "${file.name}". App cần Sổ điểm tổng kết, bảng điểm từng môn hoặc Phiếu nhận xét GVCN.`);
+        const finals = read.finals.filter(x => x.list.length);
+        if (read.finals.length && !finals.length) throw new Error(`File "${file.name}" có cột cuối kỳ còn trống. Hãy tải lại bảng điểm mới nhất từ phần mềm của trường.`);
+        finals.forEach(x => {
+          // Tải lại cùng môn thì thay bản cũ
+          const i = gvcn.exams.findIndex(y => subjectKey(y.subject) === subjectKey(x.subject));
+          if (i === -1) gvcn.exams.push(x); else gvcn.exams[i] = x;
+        });
+        const data = read.summary;
+        if (!data) {
           renderGvcn();
-          showToast(`Đã nhận điểm thi${data.cls ? ' lớp ' + esc(data.cls) : ''}: ${data.list.length} học sinh.`, 'success');
+          showToast(`Đã nhận điểm thi cuối kỳ môn ${esc(finals.map(x => x.subject).join(', '))}.`, 'success');
           return;
         }
         if (gvcn.students.some(s => s.edited) && !confirm('Các nhận xét đã sửa tay của danh sách đang mở sẽ mất. Mở file mới?')) return;
@@ -2884,7 +2936,7 @@
           return;
         }
         if (!gvcn.students.some(s => s.exams.length)
-          && !confirm('Chưa có điểm thi (ô số 2: Phiếu điểm), nên nhận xét chưa nhắc môn thi nào. Vẫn xuất?')) return;
+          && !confirm('Chưa có điểm thi cuối kỳ (ô số 2), nên nhận xét chưa nhắc môn thi nào. Vẫn xuất?')) return;
         if (!gvcn.form) {
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, buildPlainGvcnSheet(cls), 'Kết quả GVCN');
@@ -2897,6 +2949,13 @@
         const { pairs } = matchGvcnForm(gvcn.form);
         if (!pairs.some(p => p.student)) {
           showToast('Không ghép được học sinh nào giữa phiếu và bảng điểm. Hãy kiểm tra lại hai file có cùng lớp không.', 'error');
+          return;
+        }
+        if (!gvcn.form.original) {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, buildGvcnSheetFromForm(gvcn.form, pairs, cls), 'Kết quả GVCN');
+          XLSX.writeFile(wb, name);
+          showToast('Đã xuất Excel theo mẫu. Nếu phần mềm trường không nhận, hãy dùng phiếu .xlsx gốc ở ô số 3, vì phiếu đó có mã ẩn của lớp.', 'warning');
           return;
         }
         downloadXlsx(fillGvcnForm(gvcn.form, pairs), name);
@@ -3019,11 +3078,11 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.1';
+    const APP_VERSION = '2026-12-29.2';
     const VIEW_KEY = 'nxmh_view_v1';
 
     // Đang mở bảng điểm hoặc đang gõ thì chờ, vì tải lại sẽ mất phần chưa xuất Excel
-    const isWorking = () => state.results.length > 0 || gvcn.students.length > 0 || !!gvcn.exams || !!gvcn.form
+    const isWorking = () => state.results.length > 0 || gvcn.students.length > 0 || gvcn.exams.length > 0 || !!gvcn.form
       || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
 
     let checkingUpdate = false;
