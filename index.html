@@ -53,7 +53,7 @@
       input, textarea, select { font-size: 16px !important; }
       .conv-input { font-size: 30px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
       #appHeader { position: static; }
-      #appHeader button { min-height: 40px; }
+      #appHeader button:not(#btnAppName) { min-height: 40px; }
       main { padding-left: 12px !important; padding-right: 12px !important; padding-top: 12px !important; }
 
       /* Sổ điểm: cột tên đứng yên khi vuốt ngang */
@@ -127,7 +127,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#fff1e6"/><path d="M32 20C20 12 9 21 9 34c0 13 11 22 23 22s23-9 23-22c0-13-11-22-23-14z" fill="#ff9e7a"/><path d="M32 20c-6 9-7 23 0 36" fill="none" stroke="#e8744f" stroke-width="2.5" stroke-linecap="round"/><path d="M33 19c1-9 9-13 18-11-1 8-9 13-18 11z" fill="#4caf6d"/><path d="M32 20c0-5-1-8-4-11" fill="none" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/></svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Miss Peach's app</h1>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight"><button id="btnAppName" type="button" class="font-bold text-left cursor-pointer">Miss Peach's app</button></h1>
           <p class="text-xs text-slate-500">Sổ điểm các lớp & nhận xét môn học</p>
         </div>
       </div>
@@ -2088,6 +2088,11 @@
     }
 
     function initApp() {
+      // Nhấp vào tên app để hiện tên tác giả, nhấp lần nữa để trở lại
+      document.getElementById('btnAppName').addEventListener('click', e => {
+        const el = e.currentTarget;
+        el.textContent = el.textContent === 'Peach Bui' ? "Miss Peach's app" : 'Peach Bui';
+      });
       initBook();
       initConvert();
       renderRules();
