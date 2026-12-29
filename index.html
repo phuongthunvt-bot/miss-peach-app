@@ -296,11 +296,13 @@
     <details class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
       <summary class="text-sm font-semibold text-slate-900 cursor-pointer">Mức điểm cần nhắc và 16 câu nhận xét mẫu (bấm để xem, sửa)</summary>
       <div id="gvcnLimits" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-      <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      <div class="mt-3 flex items-center gap-3 text-xs text-slate-600">
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
+        <button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu</button>
+        <button id="btnGvcnReset" type="button" class="hidden px-4 py-2 font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Trả về ban đầu</button>
         <span id="gvcnSaved"></span>
-        <button id="btnGvcnReset" type="button" class="hidden px-3 py-1.5 font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Trả về ban đầu</button>
       </div>
+      <div id="gvcnTexts" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div class="mt-3"><button type="button" class="gvcn-save px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition cursor-pointer">Lưu nhận xét</button></div>
     </details>
     <section id="gvcnPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -428,6 +430,7 @@
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span id="rulesStatus" class="text-slate-500"></span>
+          <button id="btnRulesSave" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition cursor-pointer">Lưu</button>
           <button id="btnRulesReset" type="button" class="hidden px-3 py-1.5 font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Trả về lời gốc</button>
         </div>
         <button id="btnGenerateComments" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl shadow-md shadow-blue-200 transition cursor-pointer">
@@ -1184,10 +1187,12 @@
         if (untouched) localStorage.removeItem(RULES_KEY);
         else localStorage.setItem(RULES_KEY, JSON.stringify({ rules: state.rules, passFailRules: state.passFailRules }));
         updateRulesStatus(state.results.length ? 'Đã lưu trên máy này. Bấm "Tạo lại toàn bộ nhận xét" để áp dụng.' : '');
+        return true;
       } catch (err) {
         console.error(err);
         updateRulesStatus('CHƯA LƯU ĐƯỢC: trình duyệt không cho lưu.');
         document.getElementById('rulesStatus').className = 'font-semibold text-rose-600';
+        return false;
       }
     }
 
@@ -2379,10 +2384,12 @@
       try {
         if (edited) localStorage.setItem(GVCN_KEY, JSON.stringify({ texts: gvcn.texts, limits: gvcn.limits }));
         else localStorage.removeItem(GVCN_KEY);
-        status.textContent = edited ? 'Đã lưu trên máy này.' : '';
+        status.textContent = edited ? '✓ Đã lưu trên máy này.' : '';
+        return true;
       } catch (err) {
         console.error(err);
         status.textContent = 'CHƯA LƯU ĐƯỢC: trình duyệt không cho lưu.';
+        return false;
       }
     }
 
@@ -2485,6 +2492,10 @@
         saveGvcnConfig();
         renderGvcn();
       });
+      document.querySelectorAll('.gvcn-save').forEach(btn => btn.addEventListener('click', () => {
+        const ok = saveGvcnConfig();
+        showToast(ok ? 'Đã lưu mức điểm và câu nhận xét trên máy này.' : 'Trình duyệt không cho lưu.', ok ? 'success' : 'error');
+      }));
       document.getElementById('btnGvcnReset').addEventListener('click', () => {
         if (!confirm('Trả mức điểm và 16 câu nhận xét về như ban đầu?')) return;
         gvcn.texts = { ...DEFAULT_GVCN_TEXTS };
@@ -2506,6 +2517,10 @@
       initConvert();
       loadRules();
       renderRules();
+      document.getElementById('btnRulesSave').addEventListener('click', () => {
+        const ok = saveRules();
+        showToast(ok ? 'Đã lưu lời nhận xét trên máy này.' : 'Trình duyệt không cho lưu.', ok ? 'success' : 'error');
+      });
       document.getElementById('btnRulesReset').addEventListener('click', () => {
         if (!confirm('Trả lời nhận xét và khoảng điểm ở mục này về như ban đầu? Lời thầy cô đã sửa ở mục này sẽ mất.')) return;
         const fresh = JSON.parse(JSON.stringify(defaultRulesOfMode()));
