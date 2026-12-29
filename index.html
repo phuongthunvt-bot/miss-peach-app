@@ -2206,9 +2206,9 @@
     const GVCN_GROUPS = [
       { key: 'xs', label: 'Xuất sắc', from: 9, limit: 7.9, color: 'emerald' },
       { key: 'gioi', label: 'Giỏi', from: 8, limit: 6.4, color: 'teal' },
-      { key: 'kha', label: 'Khá', from: 6.5, limit: 4.9, color: 'blue' },
+      { key: 'kha', label: 'Khá', from: 6.5, limit: 6.4, color: 'blue' },
       { key: 'dat', label: 'Đạt', from: 5, limit: 4.9, color: 'amber' },
-      { key: 'yeu', label: 'Yếu', from: 0, limit: 4.9, color: 'rose' }
+      { key: 'yeu', label: 'Yếu', from: 0, limit: 4.5, color: 'rose' }
     ];
     const defaultLimits = () => Object.fromEntries(GVCN_GROUPS.map(g => [g.key, g.limit]));
     const gvcn = { cls: '', students: [], subjects: [], texts: { ...DEFAULT_GVCN_TEXTS }, limits: defaultLimits() };
