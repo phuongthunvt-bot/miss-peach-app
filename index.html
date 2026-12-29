@@ -152,6 +152,7 @@
         <button id="btnToggleBook" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Sổ điểm các lớp</button>
         <button id="btnToggleConvert" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition cursor-pointer">Đổi điểm</button>
         <button id="btnToggleGvcn" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm transition cursor-pointer">Nhận xét GVCN</button>
+        <button id="btnToggleAdmin" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Quản trị</button>
         <button id="btnResetAll" type="button" class="only-comments inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -208,6 +209,21 @@
       </div>
       <p id="bookLockNote" class="px-5 pb-1 text-xs font-medium text-slate-600"></p>
       <p class="px-5 pb-4 text-xs text-slate-500">ĐTBmhk = (thường xuyên × 1 + giữa kỳ × 2 + cuối kỳ × 3) ÷ tổng hệ số của các cột đã nhập. Ô trống không tính. Nhấn Enter để xuống học sinh kế tiếp; có thể dán cả cột điểm từ Excel.</p>
+    </section>
+  </main>
+
+  <!-- Quản trị: xóa lớp đã có điểm -->
+  <main id="viewAdmin" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-5">
+      <h2 class="text-lg font-bold text-slate-900">Quản trị sổ điểm</h2>
+      <p class="mt-1 text-sm text-slate-600">Xóa lớp đã có điểm. Chỉ xóa trong máy này, không ảnh hưởng máy của thầy cô khác.</p>
+      <form id="adminForm" class="mt-4 flex flex-wrap items-center gap-2">
+        <label for="adminCode" class="text-sm font-semibold text-slate-800">Nhập mã</label>
+        <input id="adminCode" type="text" inputmode="numeric" maxlength="4" autocomplete="off" class="w-24 py-2 text-center font-bold text-slate-900 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition cursor-pointer">Mở</button>
+        <span id="adminError" class="text-sm font-medium text-rose-700" aria-live="polite"></span>
+      </form>
+      <ul id="adminList" class="hidden mt-4 divide-y divide-slate-200 border-t border-slate-200"></ul>
     </section>
   </main>
 
@@ -1215,6 +1231,20 @@
     }
 
     // Đọc mọi loại file bảng điểm thành danh sách { name, html }. Nhận dạng theo nội dung, không chỉ theo đuôi file.
+    // Bảng điểm .doc, .xls của trường là trang web. Mở bằng Word rồi lưu lại thì Word đổi sang UTF-16 hoặc bảng mã Windows
+    function decodePage(buffer) {
+      const b = new Uint8Array(buffer);
+      if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buffer);
+      if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buffer);
+      const text = new TextDecoder('utf-8').decode(buffer);
+      const charset = text.includes('\uFFFD') && /charset\s*=\s*["']?\s*([\w-]+)/i.exec(text.slice(0, 4000));
+      try {
+        return charset ? new TextDecoder(charset[1]).decode(buffer) : text;
+      } catch (err) {
+        return text;
+      }
+    }
+
     async function readTables(file) {
       const ext = file.name.split('.').pop().toLowerCase();
       const buffer = await file.arrayBuffer();
@@ -1235,7 +1265,7 @@
         return wb.SheetNames.filter(n => wb.Sheets[n]['!ref']).map(n => ({ name: n, html: XLSX.utils.sheet_to_html(wb.Sheets[n]) }));
       }
       // .doc / .xls do phần mềm trường xuất ra thường thực chất là HTML
-      return [{ name: '', html: new TextDecoder('utf-8').decode(buffer) }];
+      return [{ name: '', html: decodePage(buffer) }];
     }
 
     async function handleWordFile(file) {
@@ -2038,6 +2068,7 @@
     }
 
     function saveBook() {
+      updateDeleteButton();
       const el = document.getElementById('bookSaveStatus');
       try {
         localStorage.setItem(BOOK_KEY, JSON.stringify(book));
@@ -2144,14 +2175,14 @@
         const text = getPlainText(html).normalize('NFC').replace(/\s+/g, ' ');
         const subject = text.match(/Môn:\s*(.{2,40}?)\s*(?:·|Học k[ỳì]|Lớp|STT|TT|$)/i)
           || text.match(/(?<!\p{L})Môn\s+(.{2,30}?)\s*(?:·|-|–|Học k[ỳì]|Lớp|STT)/iu);
-        const term = text.match(/học k[ỳì]\s*(II|I|2|1)(?![\p{L}\d])/iu);
+        const term = text.match(/học k[ỳì]\s*(I ?I|I|2|1)(?![\p{L}\d])/iu);
         const oneYear = text.match(/năm học:?\s*(20\d{2})(?!\s*[-–\d])/i);
         const year = text.match(/(20\d{2})\s*[-–]\s*(20\d{2})/) || (oneYear && [0, oneYear[1], +oneYear[1] + 1]);
         return {
           cls: detectClass(text, fileName),
           subject: !subject ? '' : subject[1] === subject[1].toUpperCase()
             ? subject[1][0] + subject[1].slice(1).toLocaleLowerCase('vi') : subject[1],
-          term: term ? (/^(II|2)$/i.test(term[1]) ? 'II' : 'I') : '',
+          term: term ? (/^(I ?I|2)$/i.test(term[1]) ? 'II' : 'I') : '',
           year: year ? `${year[1]} - ${year[2]}` : '',
           knownCols: cols.length > 0,
           cols: cols.length ? cols : JSON.parse(JSON.stringify(DEFAULT_COLS)),
@@ -2264,6 +2295,7 @@
       document.getElementById('bookWipeText').textContent =
         `Đã qua ngày 1/7, có thể xóa trắng sổ điểm năm học cũ: ${expired.map(x => 'lớp ' + x.cls + (x.term ? ' HK' + x.term : '')).join(', ')}. Không bấm thì điểm vẫn được giữ.`;
 
+      updateDeleteButton();
       document.getElementById('bookEmpty').classList.toggle('hidden', !!b);
       document.getElementById('bookPanel').classList.toggle('hidden', !b);
       if (!b) return;
@@ -2275,7 +2307,7 @@
 
       document.getElementById('bookLockNote').textContent = isUnlocked(b)
         ? ''
-        : `🔒 Điểm được tự lưu và giữ đến khi thầy cô xóa. Lớp đã có điểm chỉ xóa được từ ngày ${formatDate(unlockDate(b))}.`;
+        : `🔒 Điểm được tự lưu và giữ đến khi thầy cô xóa. Muốn xóa lớp đã có điểm, hãy vào trang Quản trị.`;
 
       const th = 'border border-slate-300 px-2 py-2 bg-slate-100';
       let top = '', sub = '';
@@ -2386,10 +2418,53 @@
       }
     }
 
+    // Vào hay rời trang quản trị đều khóa lại
+    function lockAdmin() {
+      document.getElementById('adminForm').classList.remove('hidden');
+      document.getElementById('adminCode').value = '';
+      document.getElementById('adminError').textContent = '';
+      document.getElementById('adminList').classList.add('hidden');
+      document.getElementById('adminList').innerHTML = '';
+    }
+
+    function renderAdmin() {
+      const list = document.getElementById('adminList');
+      document.getElementById('adminForm').classList.add('hidden');
+      list.classList.remove('hidden');
+      list.innerHTML = book.books.map((b, i) => `
+        <li class="py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="font-semibold text-slate-900">Lớp ${esc(b.cls)}${b.term ? ' · HK' + esc(b.term) : ''}</p>
+            <p class="text-sm text-slate-600">${esc([b.subject, b.year, b.students.length + ' học sinh', hasScores(b.students) ? 'đã có điểm' : 'chưa có điểm'].filter(Boolean).join(' · '))}</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-admin-export="${i}" class="px-3 py-2 text-sm font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition cursor-pointer">Xuất Excel</button>
+            <button type="button" data-admin-delete="${i}" class="px-3 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer">Xóa lớp</button>
+          </div>
+        </li>`).join('') || '<li class="py-6 text-center text-sm text-slate-600">Không có lớp nào trong sổ điểm.</li>';
+    }
+
+    function deleteBook(b) {
+      if (!confirm(`Xóa sổ điểm lớp ${b.cls}${b.term ? ' HK' + b.term : ''} cùng toàn bộ điểm đã nhập? Không lấy lại được.`)) return;
+      book.books = book.books.filter(x => x !== b);
+      const ok = saveBook();
+      renderBook();
+      showToast(ok ? `Đã xóa lớp ${esc(b.cls)}.` : 'Chưa lưu được thay đổi.', ok ? 'success' : 'error');
+    }
+
+    // Nút "Xóa lớp" ở sổ điểm chỉ dành cho lớp chưa có điểm (thêm nhầm)
+    function updateDeleteButton() {
+      const b = activeBook();
+      document.getElementById('btnBookDelete').classList.toggle('hidden', !b || hasScores(b.students));
+    }
+
     function showView(view) {
       const back = '← Về trang nhận xét';
       document.getElementById('viewBook').classList.toggle('hidden', view !== 'book');
       document.getElementById('viewConvert').classList.toggle('hidden', view !== 'convert');
+      document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('btnToggleAdmin').textContent = view === 'admin' ? '← Về sổ điểm' : 'Quản trị';
+      lockAdmin();
       document.getElementById('viewGvcn').classList.toggle('hidden', view !== 'gvcn');
       document.getElementById('btnToggleGvcn').textContent = view === 'gvcn' ? '← Về nhận xét môn' : 'Nhận xét GVCN';
       document.getElementById('viewComments').classList.toggle('hidden', view !== 'comments');
@@ -2464,15 +2539,33 @@
       document.getElementById('btnBookExportAll').addEventListener('click', () => exportBooks(book.books, 'Sổ điểm các lớp.xlsx'));
       document.getElementById('btnBookDelete').addEventListener('click', () => {
         const b = activeBook();
-        // Lớp chưa có điểm nào (thêm nhầm) thì vẫn cho xóa
-        if (hasScores(b.students) && !isUnlocked(b)) {
-          showToast(`Lớp ${esc(b.cls)} đã có điểm nên đang khóa, chỉ xóa được từ ngày ${formatDate(unlockDate(b))}.`, 'warning');
-          return;
+        if (hasScores(b.students)) showView('admin');
+        else deleteBook(b);
+      });
+      document.getElementById('btnToggleAdmin').addEventListener('click', () => {
+        const open = document.getElementById('viewAdmin').classList.contains('hidden');
+        showView(open ? 'admin' : 'book');
+        if (open) document.getElementById('adminCode').focus();
+      });
+      document.getElementById('adminForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const code = document.getElementById('adminCode');
+        if (code.value.trim() === CONFIG_CODE) renderAdmin();
+        else {
+          document.getElementById('adminError').textContent = 'Mã chưa đúng.';
+          code.value = '';
+          code.focus();
         }
-        if (!confirm(`Xóa sổ điểm lớp ${b.cls} cùng toàn bộ điểm đã nhập? Không lấy lại được.`)) return;
-        book.books = book.books.filter(x => x !== b);
-        saveBook();
-        renderBook();
+      });
+      document.getElementById('adminList').addEventListener('click', e => {
+        const { adminDelete, adminExport } = e.target.dataset;
+        if (adminExport !== undefined) {
+          const b = book.books[+adminExport];
+          exportBooks([b], `Sổ điểm lớp ${b.cls.replace(/[\\/:*?"<>|]+/g, '-')}.xlsx`);
+        } else if (adminDelete !== undefined) {
+          deleteBook(book.books[+adminDelete]);
+          renderAdmin();
+        }
       });
       document.getElementById('btnBookWipe').addEventListener('click', () => {
         const expired = book.books.filter(isUnlocked);
@@ -2899,7 +2992,7 @@
     }
 
     function detectTerm(text) {
-      const m = removeVietnameseTones(text).match(/hoc ky\s*(ii|i|2|1)(?![a-z0-9])|ca nam/);
+      const m = removeVietnameseTones(text).match(/hoc ky\s*(i\s?i|i|2|1)(?![a-z0-9])|ca nam/);
       return !m ? '' : m[1] === 'i' || m[1] === '1' ? 'I' : 'II';
     }
 
@@ -3659,7 +3752,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.16';
+    const APP_VERSION = '2026-12-29.17';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
@@ -3682,7 +3775,7 @@
       const { rules, passFailRules, ...work } = state;
       const { texts, limits, examLimits, form, ...gv } = gvcn;
       sessionStorage.setItem(RESUME_KEY, JSON.stringify({
-        view: (['Book', 'Convert', 'Gvcn'].find(v => !document.getElementById('view' + v).classList.contains('hidden')) || 'Comments').toLowerCase(),
+        view: (['Book', 'Convert', 'Gvcn', 'Admin'].find(v => !document.getElementById('view' + v).classList.contains('hidden')) || 'Comments').toLowerCase(),
         scroll: window.scrollY,
         work,
         texts: Object.fromEntries(infoTexts().map(el => [el.id, el.textContent])),
