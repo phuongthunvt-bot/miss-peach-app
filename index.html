@@ -1265,8 +1265,9 @@
         const wb = XLSX.read(buffer, { type: 'array' });
         return wb.SheetNames.filter(n => wb.Sheets[n]['!ref']).map(n => ({ name: n, html: XLSX.utils.sheet_to_html(wb.Sheets[n]) }));
       }
-      // .doc / .xls do phần mềm trường xuất ra thường thực chất là HTML
-      return [{ name: '', html: decodePage(buffer) }];
+      // .doc / .xls do phần mềm trường xuất ra thường thực chất là HTML.
+      // Word lưu lại thì nhét thẻ <col> vào giữa ô "TT", làm lệch dòng tiêu đề, nên bỏ các thẻ này
+      return [{ name: '', html: decodePage(buffer).replace(/<\/?col(?:group)?\b[^>]*>/gi, '') }];
     }
 
     async function handleWordFile(file) {
@@ -2061,7 +2062,12 @@
         const saved = JSON.parse(localStorage.getItem(BOOK_KEY) || 'null');
         if (saved && Array.isArray(saved.books)) {
           book = saved;
-          book.books.forEach(b => { if (!b.addedAt) b.addedAt = Date.now(); });
+          book.books.forEach(b => {
+            if (!b.addedAt) b.addedAt = Date.now();
+            // Lớp nạp từ file Word lưu lại ở bản cũ: các cột thường xuyên mang tên "2, 3, 4, (trống)" thay vì "1, 2, 3, 4"
+            const tx = b.cols.filter(c => c.w === 1);
+            if (tx.length > 1 && tx.every((c, i) => c.label === (i < tx.length - 1 ? String(i + 2) : ''))) tx.forEach((c, i) => { c.label = String(i + 1); });
+          });
         }
       } catch (err) {
         console.error(err);
@@ -3775,7 +3781,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-29.22';
+    const APP_VERSION = '2026-12-30.1';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
