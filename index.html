@@ -152,6 +152,7 @@
         <button id="btnToggleBook" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Sổ điểm các lớp</button>
         <button id="btnToggleConvert" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition cursor-pointer">Đổi điểm</button>
         <button id="btnToggleGvcn" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm transition cursor-pointer">Nhận xét GVCN</button>
+        <button id="btnToggleStats" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-sm transition cursor-pointer">Thống kê</button>
         <button id="btnToggleAdmin" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Quản trị</button>
         <button id="btnResetAll" type="button" class="only-comments inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -209,6 +210,34 @@
       </div>
       <p id="bookLockNote" class="px-5 pb-1 text-xs font-medium text-slate-600"></p>
       <p class="px-5 pb-4 text-xs text-slate-500">ĐTBmhk = (thường xuyên × 1 + giữa kỳ × 2 + cuối kỳ × 3) ÷ tổng hệ số của các cột đã nhập. Ô trống không tính. Nhấn Enter để xuống học sinh kế tiếp; có thể dán cả cột điểm từ Excel.</p>
+    </section>
+  </main>
+
+  <!-- Thống kê: xếp hạng và % TBM -->
+  <main id="viewStats" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+    <div>
+      <h2 class="text-lg font-bold text-slate-900">Xếp hạng và thống kê điểm TBM</h2>
+      <p class="text-sm text-slate-600">Thả bảng điểm của tất cả các lớp mình dạy, app xếp hạng, tính tỉ lệ từng loại và xuất một file Excel tổng hợp.</p>
+    </div>
+    <label id="statDropZone" for="statFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-teal-500 p-6 text-center cursor-pointer transition">
+      <span class="block text-sm font-semibold text-slate-900">Nhấn chọn hoặc kéo thả bảng điểm các lớp vào đây (chọn nhiều file cùng lúc được)</span>
+      <span class="block text-xs text-slate-600 mt-1">Nhận Excel (.xlsx, .xls, .csv), Word (.docx, .doc) và PDF, mỗi file là bảng điểm của một môn. Thả lại lớp đã có thì app thay bằng điểm mới.</span>
+      <input id="statFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
+    </label>
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btnStatFromBook" type="button" class="px-3 py-2 text-sm font-semibold text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-xl transition cursor-pointer">Lấy điểm từ Sổ điểm các lớp</button>
+      <div id="statChips" class="flex flex-wrap gap-2"></div>
+    </div>
+    <section id="statPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+      <div class="px-5 py-4 flex flex-wrap items-center gap-2">
+        <button type="button" data-stat-tab="pct" class="stat-tab"></button>
+        <button type="button" data-stat-tab="rank" class="stat-tab"></button>
+        <label id="statPickWrap" class="hidden text-sm font-medium text-slate-700">Lớp
+          <select id="statPick" class="ml-1 py-2 px-3 font-bold border border-slate-300 rounded-xl bg-white"></select>
+        </label>
+        <button id="btnStatExport" type="button" class="sm:ml-auto px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition cursor-pointer">Xuất Excel tổng hợp</button>
+      </div>
+      <div id="statBody" class="px-5 pb-5 space-y-6 overflow-x-auto"></div>
     </section>
   </main>
 
@@ -2470,6 +2499,8 @@
       document.getElementById('viewBook').classList.toggle('hidden', view !== 'book');
       document.getElementById('viewConvert').classList.toggle('hidden', view !== 'convert');
       document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('viewStats').classList.toggle('hidden', view !== 'stats');
+      document.getElementById('btnToggleStats').textContent = view === 'stats' ? back : 'Thống kê';
       document.getElementById('btnToggleAdmin').textContent = view === 'admin' ? '← Về sổ điểm' : 'Quản trị';
       lockAdmin();
       document.getElementById('viewGvcn').classList.toggle('hidden', view !== 'gvcn');
@@ -3411,6 +3442,350 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
+    // =========================================================================
+    // THỐNG KÊ: XẾP HẠNG VÀ % TBM
+    // =========================================================================
+    const STAT_BANDS = [
+      { name: 'Giỏi', min: 8, note: 'từ 8.0' },
+      { name: 'Khá', min: 6.5, note: '6.5 - 7.9' },
+      { name: 'Đạt', min: 5, note: '5.0 - 6.4' },
+      { name: 'Yếu', min: 3.5, note: '3.5 - 4.9' },
+      { name: 'Kém', min: 0, note: 'dưới 3.5' }
+    ];
+    const bandOf = avg => STAT_BANDS.findIndex(b => avg >= b.min);
+    const stats = { list: [], tab: 'pct', pick: '' };
+
+    const statSubject = t => (/^(ngoai ngu( 1)?|tieng anh)$/.test(removeVietnameseTones(t || '')) ? 'Tiếng Anh' : t || '');
+    const termText = term => (term === 'CN' ? 'Cả năm' : term ? `Học kỳ ${term}` : '');
+    const statTitle = c => `${c.cls}${c.term === 'CN' ? ' Cả năm' : c.term ? ' HK' + c.term : ''}`;
+    const gradeOf = cls => (String(cls).match(/^\d+/) || [''])[0];
+
+    function addStatClass({ cls, term, year, subject, students }) {
+      const entry = { cls, term: term || '', year: year || '', subject: statSubject(subject), students };
+      entry.id = [entry.subject, entry.year, entry.term, entry.cls].join('|');
+      stats.list = stats.list.filter(c => c.id !== entry.id).concat(entry)
+        .sort((a, b) => a.id.localeCompare(b.id, 'vi', { numeric: true }));
+      return entry;
+    }
+
+    async function readStatFile(file) {
+      const found = [];
+      for (const { name, html } of await readTables(file)) {
+        const source = `${file.name} lop ${name}`;
+        const rows = htmlToRows(html);
+        if (isReportCard(rows) || parseContactSheets(rows) || parseSummaryTable(html, source)) {
+          throw new Error('đây là bảng nhiều môn, mục này cần bảng điểm của từng môn');
+        }
+        const data = parseClassTable(html, source, true);
+        if (!data) continue;
+        // Ưu tiên cột ĐTB có sẵn trong file, không có thì tính từ các cột điểm
+        const label = document.getElementById('wordColText');
+        const before = label.textContent;
+        const read = extractStudentsFromHTML(html);
+        label.textContent = before;
+        if (!data.knownCols && !rows.slice(0, 15).some(r => r.some(c => /dtb|trung binh|tbm/.test(removeVietnameseTones(c || ''))))) continue;
+        const { found: match } = matchPeople(data.students, read);
+        const last = data.knownCols ? data.cols.findIndex(c => c.w === 3) : -1;
+        found.push({
+          ...data,
+          students: data.students.map((s, i) => {
+            const avg = match[i] && typeof match[i].avg === 'number' ? match[i].avg : null;
+            return { name: s.name, avg, temp: avg !== null && last !== -1 && s.scores[last] === null };
+          })
+        });
+      }
+      return found;
+    }
+
+    async function handleStatFiles(files) {
+      const done = [], failed = [];
+      for (const file of files) {
+        try {
+          const list = await readStatFile(file);
+          if (!list.length) throw new Error('không tìm thấy bảng điểm có cột Họ và tên');
+          for (const data of list) {
+            if (!data.cls) data.cls = (prompt(`Không thấy tên lớp trong "${file.name}". Đây là lớp nào? (ví dụ 7/3)`) || '').trim();
+            if (!data.cls) { failed.push(file.name); continue; }
+            done.push(statTitle(addStatClass(data)));
+          }
+        } catch (err) {
+          console.error(err);
+          failed.push(`${file.name} (${err.message})`);
+        }
+      }
+      renderStats();
+      if (done.length) showToast(`Đã nhận: ${esc(done.join(', '))}`, 'success');
+      if (failed.length) showToast(`Không đọc được: ${esc(failed.join('; '))}`, 'error');
+    }
+
+    // Số lượng từng loại; tỉ lệ tính trên số em đã có TBM
+    function countStat(students) {
+      const have = students.filter(s => s.avg !== null);
+      const bands = STAT_BANDS.map((_, i) => have.filter(s => bandOf(s.avg) === i).length);
+      return { total: students.length, have: have.length, bands, pass: have.filter(s => s.avg >= 5).length };
+    }
+
+    // Lớp có đủ hai học kỳ: TBM cả năm = (HKI + 2 x HKII) / 3
+    const otherTerm = c => stats.list.find(x => x.subject === c.subject && x.year === c.year && x.cls === c.cls && x.term === (c.term === 'I' ? 'II' : 'I'));
+    function statAll() {
+      const years = stats.list.filter(c => c.term === 'II' && otherTerm(c)).map(c => {
+        const { found } = matchPeople(c.students, otherTerm(c).students);
+        return {
+          ...c, term: 'CN', id: c.id + '|CN',
+          students: c.students.map((s, i) => {
+            const first = found[i] ? found[i].avg : null;
+            if (s.avg === null || first === null) return { name: s.name, avg: null, temp: false };
+            return { name: s.name, avg: Math.round((Math.round(first * 10) + 2 * Math.round(s.avg * 10)) / 3) / 10, temp: s.temp || found[i].temp };
+          })
+        };
+      });
+      return [...stats.list, ...years];
+    }
+    // Có cả lớp HKI lẫn HKII thì nói rõ lớp nào còn thiếu một học kỳ
+    function missingTerm(subject, year) {
+      const same = stats.list.filter(c => c.subject === subject && c.year === year && c.term);
+      if (new Set(same.map(c => c.term)).size < 2) return '';
+      const list = same.filter(c => !otherTerm(c)).map(c => `${c.cls} (mới có HK${c.term})`);
+      return list.length ? `Chưa tính cả năm vì thiếu một học kỳ: ${list.join(', ')}.` : '';
+    }
+
+    // Mỗi môn, học kỳ, năm học là một bảng riêng để không đếm một em hai lần
+    function statGroups() {
+      const map = new Map();
+      statAll().forEach(c => {
+        const key = [c.subject, c.year, c.term].join('|');
+        if (!map.has(key)) map.set(key, { subject: c.subject, year: c.year, term: c.term, classes: [] });
+        map.get(key).classes.push(c);
+      });
+      return [...map.values()].map(g => {
+        const grades = [...new Set(g.classes.map(c => gradeOf(c.cls)))];
+        const rows = [];
+        grades.forEach(k => {
+          const list = g.classes.filter(c => gradeOf(c.cls) === k);
+          list.forEach(c => rows.push({ label: c.cls, ...countStat(c.students) }));
+          if (list.length > 1 && grades.length > 1) rows.push({ label: `Khối ${k}`, sum: true, ...countStat(list.flatMap(c => c.students)) });
+        });
+        rows.push({ label: `Tổng ${g.classes.length} lớp`, sum: true, ...countStat(g.classes.flatMap(c => c.students)) });
+        const term = [termText(g.term), g.year && `Năm học ${g.year}`].filter(Boolean).join(' · ');
+        return { ...g, rows, when: term };
+      });
+    }
+
+    // Bằng điểm thì cùng hạng: 1, 2, 2, 4
+    const rankIn = (students, avg) => (avg === null ? null : 1 + students.filter(s => s.avg !== null && s.avg > avg).length);
+    function rankClass(c) {
+      const mates = statAll().filter(x => x.subject === c.subject && x.year === c.year && x.term === c.term && gradeOf(x.cls) === gradeOf(c.cls));
+      const all = mates.flatMap(x => x.students);
+      return {
+        many: mates.length > 1,
+        rows: c.students.map(s => ({ ...s, rank: rankIn(c.students, s.avg), gradeRank: rankIn(all, s.avg), band: s.avg === null ? '' : STAT_BANDS[bandOf(s.avg)].name }))
+          .sort((a, b) => (a.rank === null ? 1e6 : a.rank) - (b.rank === null ? 1e6 : b.rank))
+      };
+    }
+
+    const pctText = (n, have) => (have ? (n / have * 100).toFixed(1) + '%' : '');
+    const statNote = list => {
+      const none = list.filter(c => c.students.some(s => s.avg === null)).map(c => `${statTitle(c)}: ${c.students.filter(s => s.avg === null).length} em chưa có TBM`);
+      const temp = list.filter(c => c.students.some(s => s.temp)).map(c => `${statTitle(c)}: ${c.students.filter(s => s.temp).length} em chưa có điểm cuối kỳ, TBM là tạm tính`);
+      return [...none, ...temp].map(t => t + '.').join(' ');
+    };
+
+    function renderStats() {
+      const has = stats.list.length > 0;
+      document.getElementById('btnStatExport').classList.toggle('hidden', !has);
+      document.getElementById('statChips').innerHTML = stats.list.map((c, i) => `
+        <span class="inline-flex items-center gap-1 pl-3 pr-1 py-1 text-sm font-semibold text-teal-900 bg-teal-50 border border-teal-200 rounded-xl">${esc(statTitle(c))}
+          <button type="button" data-stat-remove="${i}" aria-label="Bỏ lớp ${esc(statTitle(c))}" class="px-2 py-1 text-teal-800 hover:bg-teal-100 rounded-lg cursor-pointer">×</button></span>`).join('');
+      document.querySelectorAll('[data-stat-tab]').forEach(b => {
+        const on = has ? b.dataset.statTab === stats.tab : b.dataset.statTab === 'pct';
+        b.textContent = b.dataset.statTab === 'pct' ? 'Tính % TBM' : 'Xếp hạng học sinh';
+        b.setAttribute('aria-pressed', on);
+        b.className = 'stat-tab px-4 py-2 text-sm font-semibold rounded-xl transition cursor-pointer ' + (on ? 'text-white bg-teal-700' : 'text-teal-900 bg-teal-50 hover:bg-teal-100');
+      });
+      if (!has) {
+        document.getElementById('statPickWrap').classList.add('hidden');
+        document.getElementById('statBody').innerHTML = '<p class="text-sm text-slate-600">Bấm một trong hai nút trên để chọn bảng điểm (Excel, Word, PDF), có kết quả ngay sau khi chọn.</p>';
+        return;
+      }
+      if (!statAll().some(c => c.id === stats.pick)) stats.pick = stats.list[0].id;
+      document.getElementById('statPickWrap').classList.toggle('hidden', stats.tab !== 'rank');
+      document.getElementById('statPick').innerHTML = statAll().map(c => `<option value="${esc(c.id)}"${c.id === stats.pick ? ' selected' : ''}>${esc(statTitle(c))}</option>`).join('');
+      const th = 'border border-slate-300 px-2 py-2 bg-slate-100 font-semibold text-slate-900';
+      const td = 'border border-slate-200 px-2 py-2';
+      const body = document.getElementById('statBody');
+      if (stats.tab === 'rank') {
+        const c = statAll().find(x => x.id === stats.pick);
+        const { rows, many } = rankClass(c);
+        body.innerHTML = `<table class="w-full border-collapse text-sm text-center"><thead><tr>
+            <th class="${th} w-16">Hạng</th><th class="${th} text-left">Họ và tên học sinh</th><th class="${th} w-20">TBM</th><th class="${th} w-24">Xếp loại</th>${many ? `<th class="${th} w-24">Hạng khối ${esc(gradeOf(c.cls))}</th>` : ''}
+          </tr></thead><tbody>${rows.map(s => `<tr>
+            <td class="${td} font-bold">${s.rank === null ? '–' : s.rank}</td><td class="${td} text-left">${esc(s.name)}</td><td class="${td} font-semibold">${s.avg === null ? '' : s.avg.toFixed(1)}</td><td class="${td}">${s.band}</td>${many ? `<td class="${td}">${s.gradeRank === null ? '–' : s.gradeRank}</td>` : ''}
+          </tr>`).join('')}</tbody></table>`;
+        return;
+      }
+      body.innerHTML = statGroups().map(g => `<div>
+        <h3 class="mb-2 text-base font-bold text-slate-900">${esc([g.subject && 'Môn ' + g.subject, g.when].filter(Boolean).join(' · '))}</h3>
+        <table class="w-full border-collapse text-sm text-center"><thead>
+          <tr><th rowspan="2" class="${th} text-left">Lớp</th><th rowspan="2" class="${th}">Sĩ số</th>${STAT_BANDS.map(b => `<th colspan="2" class="${th}">${b.name}<span class="block text-xs font-normal">${b.note}</span></th>`).join('')}<th colspan="2" class="${th}">Trên TB<span class="block text-xs font-normal">từ 5.0</span></th></tr>
+          <tr>${Array(STAT_BANDS.length + 1).fill(`<th class="${th}">SL</th><th class="${th}">%</th>`).join('')}</tr></thead>
+          <tbody>${g.rows.map(r => `<tr class="${r.sum ? 'bg-teal-50 font-bold' : ''}"><td class="${td} text-left font-semibold whitespace-nowrap">${esc(r.label)}</td><td class="${td}">${r.total}</td>${[...r.bands, r.pass].map(n => `<td class="${td}">${n}</td><td class="${td}">${pctText(n, r.have)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+        </div>`).join('') + `<p class="text-sm text-slate-600">${esc([statNote(stats.list), ...new Set(stats.list.map(c => missingTerm(c.subject, c.year)))].filter(Boolean).join(' ') || 'Tất cả học sinh đã có TBM.')}</p>`;
+    }
+
+    // SheetJS bản miễn phí không ghi được kẻ khung, in đậm: tự thêm kiểu vào file sau khi tạo.
+    // sheets: [{ name, rows: [[giá trị, kiểu]], merges, widths, heights, landscape, freeze }]
+    const XSTYLE = { title: 1, sub: 2, head: 3, text: 4, center: 5, score: 6, pct: 7, sumText: 8, sum: 9, sumPct: 10, note: 11 };
+    const XSTYLES_XML = (() => {
+      const font = (size, extra = '') => `<font>${extra}<sz val="${size}"/><name val="Times New Roman"/><family val="1"/></font>`;
+      const side = t => `<${t} style="thin"><color rgb="FF7F7F7F"/></${t}>`;
+      const fill = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
+      const xf = (num, f, fl, b, h, wrap) => `<xf numFmtId="${num}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center"${wrap ? ' wrapText="1"' : ''}/></xf>`;
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts>`
+        + `<fonts count="4">${font(12)}${font(12, '<b/>')}${font(15, '<b/>')}${font(11, '<i/>')}</fonts>`
+        + `<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('FFDDEBF7')}${fill('FFE2F0D9')}</fills>`
+        + `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left', 'right', 'top', 'bottom'].map(side).join('')}<diagonal/></border></borders>`
+        + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        + `<cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(0, 2, 0, 0, 'center')}${xf(0, 1, 0, 0, 'center')}${xf(0, 1, 2, 1, 'center', true)}${xf(0, 0, 0, 1, 'left')}${xf(0, 0, 0, 1, 'center')}${xf(164, 0, 0, 1, 'center')}${xf(165, 0, 0, 1, 'center')}${xf(0, 1, 3, 1, 'center')}${xf(0, 1, 3, 1, 'center')}${xf(165, 1, 3, 1, 'center')}${xf(0, 3, 0, 0, 'left', true)}</cellXfs>`
+        + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    })();
+
+    function writeStyledXlsx(sheets) {
+      const wb = XLSX.utils.book_new();
+      sheets.forEach(sh => {
+        const ws = XLSX.utils.aoa_to_sheet(sh.rows.map(r => r.map(c => c[0])));
+        ws['!merges'] = sh.merges;
+        ws['!cols'] = sh.widths.map(wch => ({ wch }));
+        ws['!rows'] = sh.rows.map((_, i) => ({ hpt: (sh.heights && sh.heights[i]) || 19 }));
+        ws['!margins'] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 };
+        XLSX.utils.book_append_sheet(wb, ws, sh.name);
+      });
+      const zip = XLSX.CFB.read(new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' })), { type: 'array' });
+      const edit = (path, fn) => {
+        const e = zip.FileIndex[zip.FullPaths.findIndex(p => p.replace(/^[^/]*\//, '') === path)];
+        e.content = new TextEncoder().encode(fn(new TextDecoder('utf-8').decode(new Uint8Array(e.content))));
+        e.size = e.content.length;
+      };
+      edit('xl/styles.xml', () => XSTYLES_XML);
+      sheets.forEach((sh, i) => edit(`xl/worksheets/sheet${i + 1}.xml`, xml => xml
+        .replace(/(<worksheet[^>]*>)(?:<sheetPr[^>]*\/>)?/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>')
+        .replace(/<sheetView [^>]*\/>|<sheetView [^>]*>.*?<\/sheetView>/, `<sheetView workbookViewId="0" showGridLines="0"${i ? '' : ' tabSelected="1"'}><pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView>`)
+        .replace(/<c r="([A-Z]+\d+)"(?: s="\d+")?/g, (all, ref) => {
+          const { r, c } = XLSX.utils.decode_cell(ref);
+          return `<c r="${ref}" s="${(sh.rows[r][c] || [])[1] || 0}"`;
+        })
+        .replace(/(<pageMargins[^>]*\/>)/, `$1<pageSetup paperSize="9" orientation="${sh.landscape ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="${sh.landscape ? 1 : 0}"/>`)));
+      return new Uint8Array(XLSX.CFB.write(zip, { fileType: 'zip', type: 'array', compression: true }));
+    }
+
+    function buildStatSheets() {
+      const X = XSTYLE;
+      const used = [];
+      const sheetName = base => {
+        const clean = base.replace(/[\\/:*?[\]]+/g, '-').slice(0, 26);
+        let name = clean;
+        for (let n = 2; used.includes(name); n++) name = `${clean} (${n})`;
+        used.push(name);
+        return name;
+      };
+      const span = (r, c1, c2, r2 = r) => ({ s: { r, c: c1 }, e: { r: r2, c: c2 } });
+      const line = (text, style, width) => [[text, style], ...Array(width - 1).fill(['', style])];
+      const groups = statGroups();
+      const W = 14;
+      const summary = groups.map(g => {
+        const rows = [
+          line(`TỔNG HỢP KẾT QUẢ TRUNG BÌNH MÔN${g.subject ? ' ' + g.subject.toLocaleUpperCase('vi') : ''}`, X.title, W),
+          line(g.when, X.sub, W),
+          line('', 0, W),
+          [['Lớp', X.head], ['Sĩ số', X.head], ...[...STAT_BANDS, { name: 'Trên TB', note: 'từ 5.0' }].flatMap(b => [[`${b.name}\n(${b.note})`, X.head], ['', X.head]])],
+          [['', X.head], ['', X.head], ...Array(6).fill([['SL', X.head], ['%', X.head]]).flat()],
+          ...g.rows.map(r => [
+            [r.label, r.sum ? X.sumText : X.center], [r.total, r.sum ? X.sum : X.center],
+            ...[...r.bands, r.pass].flatMap(n => [[n, r.sum ? X.sum : X.center], [r.have ? n / r.have : '', r.sum ? X.sumPct : X.pct]])
+          ])
+        ];
+        const note = `Tỉ lệ % tính trên số học sinh đã có TBM. ${g.term === 'CN' ? `TBM cả năm = (HKI + HKII x 2) : 3. ${missingTerm(g.subject, g.year)} ` : ''}${statNote(g.classes)}`.trim();
+        rows.push(line('', 0, W), line(note, X.note, W));
+        const n = rows.length - 1;
+        return {
+          name: sheetName(groups.length > 1 ? `Tổng hợp ${[g.term === 'CN' ? 'Cả năm' : g.term && 'HK' + g.term, groups.some(o => o !== g && o.term === g.term) && (g.subject || g.year)].filter(Boolean).join(' ')}` : 'Tổng hợp'),
+          rows, landscape: true, freeze: 5,
+          widths: [13, 8, ...Array(6).fill([7, 9]).flat()],
+          heights: { 0: 26, 3: 36, [n]: 36 },
+          merges: [span(0, 0, W - 1), span(1, 0, W - 1), span(3, 0, 0, 4), span(3, 1, 1, 4), ...Array.from({ length: 6 }, (_, i) => span(3, 2 + i * 2, 3 + i * 2)), span(n, 0, W - 1)]
+        };
+      });
+      const ranks = statAll().map(c => {
+        const { rows: list, many } = rankClass(c);
+        const w = many ? 5 : 4;
+        return {
+          name: sheetName(`Hạng ${statTitle(c)}`), freeze: 4, widths: [9, 34, 10, 13, 13].slice(0, w), heights: { 0: 26, 3: 24 },
+          merges: [span(0, 0, w - 1), span(1, 0, w - 1)],
+          rows: [
+            line(`XẾP HẠNG HỌC SINH LỚP ${c.cls}`, X.title, w),
+            line([c.subject && 'Môn ' + c.subject, termText(c.term), c.year && 'Năm học ' + c.year].filter(Boolean).join(' · '), X.sub, w),
+            line('', 0, w),
+            ['Hạng', 'Họ và tên học sinh', 'TBM', 'Xếp loại', `Hạng khối ${gradeOf(c.cls)}`].slice(0, w).map(t => [t, X.head]),
+            ...list.map(s => [[s.rank === null ? '' : s.rank, X.center], [s.name, X.text], [s.avg === null ? '' : s.avg, X.score], [s.band, X.center], [s.gradeRank === null ? '' : s.gradeRank, X.center]].slice(0, w))
+          ]
+        };
+      });
+      return [...summary, ...ranks];
+    }
+
+    function initStats() {
+      renderStats();
+      document.getElementById('btnToggleStats').addEventListener('click', () => {
+        showView(document.getElementById('viewStats').classList.contains('hidden') ? 'stats' : 'comments');
+      });
+      setupDropZone('statDropZone', 'statFileInput', async files => {
+        await handleStatFiles(Array.from(files));
+        document.getElementById('statFileInput').value = '';
+      }, true);
+      document.getElementById('btnStatFromBook').addEventListener('click', () => {
+        const list = book.books.filter(b => hasScores(b.students));
+        if (!list.length) {
+          showToast('Sổ điểm chưa có lớp nào đã nhập điểm.', 'warning');
+          return;
+        }
+        list.forEach(b => {
+          const last = b.cols.findIndex(c => c.w === 3);
+          addStatClass({ ...b, students: b.students.map(s => {
+            const avg = computeAvg(b.cols, s.scores);
+            return { name: s.name, avg, temp: avg !== null && last !== -1 && s.scores[last] === null };
+          }) });
+        });
+        renderStats();
+        showToast(`Đã lấy ${list.length} lớp từ sổ điểm.`, 'success');
+      });
+      document.getElementById('statChips').addEventListener('click', e => {
+        const i = e.target.dataset.statRemove;
+        if (i === undefined) return;
+        stats.list.splice(+i, 1);
+        renderStats();
+      });
+      document.getElementById('statPanel').addEventListener('click', e => {
+        const tab = e.target.dataset.statTab;
+        if (!tab) return;
+        stats.tab = tab;
+        renderStats();
+        // Chưa có bảng điểm nào thì mở luôn chỗ chọn file
+        if (!stats.list.length) document.getElementById('statFileInput').click();
+      });
+      document.getElementById('statPick').addEventListener('change', e => { stats.pick = e.target.value; renderStats(); });
+      document.getElementById('btnStatExport').addEventListener('click', () => {
+        try {
+          const subjects = [...new Set(stats.list.map(c => c.subject).filter(Boolean))];
+          const name = `Tổng hợp TBM${subjects.length === 1 ? ' ' + subjects[0].replace(/[\\/:*?"<>|]+/g, '-') : ''}.xlsx`;
+          downloadXlsx(writeStyledXlsx(buildStatSheets()), name);
+          showToast(`Đã xuất file "${esc(name)}"`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Có lỗi khi xuất bảng tổng hợp.', 'error');
+        }
+      });
+    }
+
     function renderGvcnForm() {
       const form = gvcn.form;
       const el = document.getElementById('gvcnFormInfo');
@@ -3781,7 +4156,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-30.1';
+    const APP_VERSION = '2026-12-30.2';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
@@ -3804,13 +4179,14 @@
       const { rules, passFailRules, ...work } = state;
       const { texts, limits, examLimits, form, ...gv } = gvcn;
       sessionStorage.setItem(RESUME_KEY, JSON.stringify({
-        view: (['Book', 'Convert', 'Gvcn', 'Admin'].find(v => !document.getElementById('view' + v).classList.contains('hidden')) || 'Comments').toLowerCase(),
+        view: (['Book', 'Convert', 'Gvcn', 'Admin', 'Stats'].find(v => !document.getElementById('view' + v).classList.contains('hidden')) || 'Comments').toLowerCase(),
         scroll: window.scrollY,
         work,
         texts: Object.fromEntries(infoTexts().map(el => [el.id, el.textContent])),
         shown: infoBoxes.filter(id => !document.getElementById(id).classList.contains('hidden')),
         fields: { classInput: document.getElementById('classInput').value, searchInput: document.getElementById('searchInput').value, gvcnClass: document.getElementById('gvcnClass').value },
         onlyWeak: document.getElementById('gvcnOnlyWeak').checked,
+        stats,
         gv,
         form: form && { ...form, buffer: form.original ? toBase64(form.buffer) : '' },
         convert: { mode: (document.querySelector('.conv-mode.is-on') || { dataset: {} }).dataset.mode, inputs: Array.from(document.querySelectorAll('.conv-input'), el => el.value) }
@@ -3856,6 +4232,10 @@
         document.querySelectorAll('.conv-card').forEach(updateConvertCard);
       });
       step(() => {
+        Object.assign(stats, saved.stats);
+        renderStats();
+      });
+      step(() => {
         if (saved.view !== 'comments') showView(saved.view);
         window.scrollTo(0, saved.scroll || 0);
       });
@@ -3897,6 +4277,7 @@
 
     function initApp() {
       initGvcn();
+      initStats();
       // Nhấp vào tên app để hiện tên tác giả, nhấp lần nữa để trở lại
       document.getElementById('btnAppName').addEventListener('click', e => {
         const el = e.currentTarget;
