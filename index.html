@@ -149,11 +149,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnToggleBook" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Sổ điểm các lớp</button>
-        <button id="btnToggleConvert" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition cursor-pointer">Đổi điểm</button>
-        <button id="btnToggleGvcn" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm transition cursor-pointer">Nhận xét GVCN</button>
-        <button id="btnToggleStats" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-sm transition cursor-pointer">Thống kê</button>
-        <button id="btnToggleInfo" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-xl shadow-sm transition cursor-pointer">Tiện ích GVCN</button>
+        <button id="btnToggleBook" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Sổ điểm các lớp</button>
+        <button id="btnToggleConvert" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition cursor-pointer">Đổi điểm</button>
+        <button id="btnToggleGvcn" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm transition cursor-pointer">Nhận xét GVCN</button>
+        <button id="btnToggleStats" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-sm transition cursor-pointer">Thống kê</button>
+        <button id="btnToggleInfo" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-xl shadow-sm transition cursor-pointer">Tiện ích GVCN</button>
+        <button id="btnTogglePlan" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-700 hover:bg-indigo-800 rounded-xl shadow-sm transition cursor-pointer">Tiện ích GVBM</button>
         <button id="btnToggleAdmin" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Quản trị</button>
         <button id="btnResetAll" type="button" class="only-comments inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -281,6 +282,25 @@
     </div>
     <div id="infoResult" class="space-y-4"></div>
     <section id="seatBox" class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 space-y-3"></section>
+  </main>
+
+  <!-- Tiện ích GVBM: kế hoạch phụ đạo và ôn học sinh giỏi -->
+  <main id="viewPlan" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+    <div>
+      <h2 class="text-lg font-bold text-slate-900">Tiện ích dành cho GVBM</h2>
+      <div id="planTabs" class="mt-2 flex flex-wrap gap-2">
+        <button type="button" data-plan-kind="weak">Kế hoạch phụ đạo</button>
+        <button type="button" data-plan-kind="strong">Kế hoạch ôn HSG</button>
+      </div>
+      <p class="mt-3 text-sm text-slate-700">Thả bảng điểm, app lọc học sinh và soạn kế hoạch riêng từng khối, xuất file Word có chỗ ký.</p>
+    </div>
+    <label id="planDropZone" for="planFileInput" class="block bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-teal-500 p-6 text-center cursor-pointer transition">
+      <span class="block text-sm font-semibold text-slate-900">Nhấn chọn hoặc kéo thả bảng điểm các lớp vào đây (chọn nhiều file cùng lúc được)</span>
+      <span class="block text-xs text-slate-600 mt-1">Excel, Word, PDF. Bảng điểm đã thả ở trang Thống kê dùng luôn được.</span>
+      <input id="planFileInput" type="file" multiple accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
+    </label>
+    <button id="btnPlanFromBook" type="button" class="px-3 py-2 text-sm font-semibold text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-xl transition cursor-pointer">Lấy điểm từ Sổ điểm các lớp</button>
+    <div id="planBody" class="space-y-4"></div>
   </main>
 
   <!-- Quản trị: xóa lớp đã có điểm -->
@@ -2545,6 +2565,8 @@
       document.getElementById('viewStats').classList.toggle('hidden', view !== 'stats');
       document.getElementById('viewInfo').classList.toggle('hidden', view !== 'info');
       document.getElementById('btnToggleInfo').textContent = view === 'info' ? back : 'Tiện ích GVCN';
+      document.getElementById('viewPlan').classList.toggle('hidden', view !== 'plan');
+      document.getElementById('btnTogglePlan').textContent = view === 'plan' ? back : 'Tiện ích GVBM';
       document.getElementById('btnToggleStats').textContent = view === 'stats' ? back : 'Thống kê';
       document.getElementById('btnToggleAdmin').textContent = view === 'admin' ? '← Về sổ điểm' : 'Quản trị';
       lockAdmin();
@@ -3490,8 +3512,8 @@
       return new Uint8Array(XLSX.CFB.write(zip, { fileType: 'zip', type: 'array', compression: true }));
     }
 
-    function downloadXlsx(bytes, name) {
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    function downloadXlsx(bytes, name, type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
       const a = document.createElement('a');
       a.href = url;
       a.download = name;
@@ -3951,6 +3973,18 @@
       return [...summary, ...ranks];
     }
 
+    function statFromBook() {
+      const list = book.books.filter(b => hasScores(b.students));
+      list.forEach(b => {
+        const last = b.cols.findIndex(c => c.w === 3);
+        addStatClass({ ...b, students: b.students.map(s => {
+          const avg = computeAvg(b.cols, s.scores);
+          return { name: s.name, avg, temp: avg !== null && last !== -1 && s.scores[last] === null };
+        }) });
+      });
+      return list.length;
+    }
+
     function initStats() {
       renderStats();
       const pickFiles = () => document.getElementById('statFileInput').click();
@@ -3961,20 +3995,9 @@
         await handleStatFiles(Array.from(files));
         document.getElementById('statFileInput').value = '';
       }, true);
-      const fromBook = () => {
-        const list = book.books.filter(b => hasScores(b.students));
-        list.forEach(b => {
-          const last = b.cols.findIndex(c => c.w === 3);
-          addStatClass({ ...b, students: b.students.map(s => {
-            const avg = computeAvg(b.cols, s.scores);
-            return { name: s.name, avg, temp: avg !== null && last !== -1 && s.scores[last] === null };
-          }) });
-        });
-        return list.length;
-      };
       document.getElementById('btnStatFromBook').addEventListener('click', () => {
         const home = stats.kind === 'home';
-        const n = home ? homeFromGvcn() : fromBook();
+        const n = home ? homeFromGvcn() : statFromBook();
         if (!n) {
           showToast(home ? 'Trang Nhận xét GVCN chưa mở lớp nào.' : 'Sổ điểm chưa có lớp nào đã nhập điểm.', 'warning');
           return;
@@ -5213,9 +5236,377 @@
       document.getElementById('btnInstallClose').addEventListener('click', () => dialog.close());
     }
 
+    // =========================================================================
+    // TIỆN ÍCH GVBM: KẾ HOẠCH PHỤ ĐẠO, ÔN HỌC SINH GIỎI THEO KHỐI
+    // =========================================================================
+    const PLAN_KEY = 'nxmh_kehoach_v1';
+    const PLAN_KINDS = {
+      weak: { tab: 'Kế hoạch phụ đạo', file: 'Kế hoạch phụ đạo', limit: 5, limitText: 'Lấy học sinh có TBM dưới', pick: (avg, n) => avg < n },
+      strong: { tab: 'Kế hoạch ôn HSG', file: 'Kế hoạch ôn HSG', limit: 8, limitText: 'Lấy học sinh có TBM từ', pick: (avg, n) => avg >= n }
+    };
+    // Thông tin in trên kế hoạch, nhớ lại trên máy này cho lần sau
+    const PLAN_FIELDS = [
+      ['unit', 'Cơ quan cấp trên', 'Ủy ban nhân dân phường ...'], ['school', 'Tên trường', 'Trường THCS ...'], ['place', 'Địa danh (ghi trước ngày tháng)', 'Tên phường, xã'],
+      ['team', 'Tổ chuyên môn', 'Tổ Tiếng Anh'], ['teacher', 'Giáo viên bộ môn', 'Họ và tên'], ['leader', 'Tổ trưởng', 'Họ và tên']
+    ];
+    const DAY_NAMES = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    // Học sinh TP.HCM nghỉ Tết; năm khác GV tự điền
+    const TET_BREAK = { 2027: ['2027-02-01', '2027-02-10'] };
+    // Ngày lễ rơi vào tuần học: 1/1, 30/4, 1/5 và Giỗ Tổ (10/3 âm lịch)
+    const lunarDay = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' });
+    const isHoliday = d => ['01-01', '04-30', '05-01'].includes(isoDay(d).slice(5))
+      || (d.getMonth() === 3 && lunarDay.formatToParts(d).filter(x => x.type !== 'literal').map(x => x.value).join('/') === '3/10');
+    const plan = { kind: 'weak', limits: {}, skip: {}, term: {}, until: '', ends: {}, start: '', tet: null, give: 1, check: 5, topics: {}, info: {}, open: {} };
+
+    const ENGLISH_UNITS = {
+      6: ['My New School (thì hiện tại đơn, trạng từ chỉ tần suất)', 'My House (sở hữu cách, giới từ chỉ nơi chốn)', 'My Friends (thì hiện tại tiếp diễn)', 'My Neighbourhood (so sánh hơn của tính từ)', 'Natural Wonders of Viet Nam (danh từ đếm được, không đếm được; must, mustn\'t)', 'Our Tet Holiday (should, shouldn\'t; some, any)', 'Television (câu hỏi Wh-; liên từ and, but, so)', 'Sports and Games (thì quá khứ đơn, câu mệnh lệnh)', 'Cities of the World (tính từ và đại từ sở hữu)', 'Our Houses in the Future (thì tương lai đơn, might)', 'Our Greener World (mạo từ, câu điều kiện loại 1)', 'Robots (so sánh nhất của tính từ ngắn)'],
+      7: ['Hobbies (thì hiện tại đơn)', 'Healthy Living (câu đơn)', 'Community Service (thì quá khứ đơn)', 'Music and Arts (like, different from, (not) as ... as)', 'Food and Drink (some, a lot of, lots of)', 'A Visit to a School (giới từ at, in, on)', 'Traffic (it chỉ khoảng cách; should, shouldn\'t)', 'Films (although, though, however)', 'Festivals around the World (câu hỏi Yes/No)', 'Energy Sources (thì hiện tại tiếp diễn)', 'Travelling in the Future (thì tương lai đơn, đại từ sở hữu)', 'English-speaking Countries (mạo từ)'],
+      8: ['Leisure Time (động từ chỉ sự yêu thích + V-ing, to V)', 'Life in the Countryside (so sánh hơn của trạng từ)', 'Teenagers (câu đơn và câu ghép)', 'Ethnic Groups of Viet Nam (câu hỏi Yes/No, Wh-; danh từ đếm được, không đếm được)', 'Our Customs and Traditions (trường hợp không dùng mạo từ)', 'Lifestyles (thì tương lai đơn, câu điều kiện loại 1)', 'Environmental Protection (mệnh đề trạng ngữ chỉ thời gian)', 'Shopping (trạng từ chỉ tần suất; hiện tại đơn chỉ lịch trình)', 'Natural Disasters (thì quá khứ tiếp diễn)', 'Communication in the Future (giới từ chỉ nơi chốn, thời gian; đại từ sở hữu)', 'Science and Technology (câu tường thuật dạng câu kể)', 'Life on Other Planets (câu tường thuật dạng câu hỏi)'],
+      9: ['Local Community (từ để hỏi + to V, cụm động từ)', 'City Life (so sánh kép, cụm động từ)', 'Healthy Living for Teens (động từ khuyết thiếu trong câu điều kiện loại 1)', 'Remembering the Past (thì quá khứ tiếp diễn, wish + quá khứ đơn)', 'Our Experiences (thì hiện tại hoàn thành)', 'Vietnamese Lifestyle: Then and Now (động từ + to V, V-ing)', 'Natural Wonders of the World (câu tường thuật dạng câu hỏi Yes/No)', 'Tourism (đại từ quan hệ which, who, whose)', 'World Englishes (mệnh đề quan hệ xác định)', 'Planet Earth (mệnh đề quan hệ không xác định)', 'Electronic Devices (suggest, advise, recommend + V-ing hoặc mệnh đề)', 'Career Choices (mệnh đề trạng ngữ chỉ sự nhượng bộ, kết quả, lí do)']
+    };
+    // Việc học sinh làm trong từng tuần của một bài
+    const PLAN_WORK = {
+      en: {
+        weak: ['Học từ vựng cơ bản, làm bài tập nhận biết và điền từ.', 'Làm lại bài sai, luyện nghe và nói câu ngắn theo chủ đề.', 'Luyện đọc đoạn ngắn, viết câu đơn giản theo mẫu.'],
+        strong: ['Mở rộng từ vựng, từ loại; bài tập viết lại câu nâng cao.', 'Đọc hiểu, điền từ vào đoạn văn mức vận dụng.', 'Nghe và viết đoạn văn theo chủ đề.', 'Làm đề tổng hợp, tự chữa lỗi.']
+      },
+      other: {
+        weak: ['Học lại kiến thức cơ bản, làm bài tập nhận biết và thông hiểu.', 'Làm lại bài sai, luyện thêm bài cùng dạng.', 'Tự kiểm tra lại kiến thức bằng bài tập ngắn.'],
+        strong: ['Kiến thức mở rộng, bài tập vận dụng.', 'Bài tập vận dụng cao, rèn cách trình bày.', 'Làm đề tổng hợp theo chủ đề, tự chữa lỗi.']
+      }
+    };
+
+    const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const fromIso = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d); };
+    const plusDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const shortDay = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const fullDay = d => `${shortDay(d)}/${d.getFullYear()}`;
+    const commaScore = v => v.toFixed(1).replace('.', ',');
+    const planStart = () => plan.start || isoDay(new Date());
+    // Tháng 8 trở đi tính là năm học mới
+    const planYear = () => { const d = fromIso(planStart()); return d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; };
+    const planLimit = kind => (plan.limits[kind] === undefined ? PLAN_KINDS[kind].limit : plan.limits[kind]);
+
+    // Mỗi môn và khối là một kế hoạch
+    function planGroups() {
+      const map = new Map();
+      statAll().forEach(c => {
+        const key = [c.subject, c.year, gradeOf(c.cls)].join('|');
+        if (!map.has(key)) map.set(key, { key, subject: c.subject, year: c.year, grade: gradeOf(c.cls), terms: {} });
+        const { terms } = map.get(key);
+        (terms[c.term] = terms[c.term] || []).push(c);
+      });
+      return [...map.values()].map(g => {
+        // Chưa chọn thì lấy học kỳ có nhiều lớp nhất, bằng nhau thì lấy kỳ mới hơn
+        const order = ['', 'I', 'CN', 'II'];
+        const best = Object.keys(g.terms).sort((a, b) => g.terms[b].length - g.terms[a].length || order.indexOf(b) - order.indexOf(a))[0];
+        const term = g.terms[plan.term[g.key]] ? plan.term[g.key] : best;
+        const classes = g.terms[term];
+        const able = PLAN_KINDS[plan.kind];
+        const found = classes.flatMap(c => c.students.map((s, i) => ({ id: `${plan.kind}|${c.id}|${i}`, name: s.name, cls: c.cls, avg: s.avg, temp: s.temp })))
+          .filter(s => s.avg !== null && able.pick(s.avg, planLimit(plan.kind)));
+        if (plan.kind === 'strong') found.sort((a, b) => b.avg - a.avg);
+        return { ...g, term, classes, found, students: found.filter(s => !plan.skip[s.id]), noAvg: classes.flatMap(c => c.students).filter(s => s.avg === null).length };
+      });
+    }
+
+    // Đang học kỳ I mà chưa có điểm cuối kỳ thì lập đến hết HKI, còn lại đến hết HKII
+    function planUntil(groups) {
+      if (plan.until) return plan.until;
+      const marks = groups.flatMap(g => g.classes.flatMap(c => c.students)).filter(s => s.avg !== null);
+      const inTermOne = planStart() <= `${planYear() + 1}-01-17`;
+      return inTermOne && groups.every(g => g.term === 'I' || !g.term) && marks.filter(s => s.temp).length > marks.length / 2 ? 'I' : 'II';
+    }
+    const planEnd = until => plan.ends[until] || `${planYear() + 1}-${until === 'I' ? '01-17' : '05-31'}`;
+    const planTet = () => plan.tet || TET_BREAK[planYear() + 1] || ['', ''];
+
+    // Các tuần từ thứ Hai đến thứ Bảy, bỏ ngày nghỉ Tết
+    function planWeeks(until) {
+      const start = fromIso(planStart()), end = fromIso(planEnd(until));
+      const [t0, t1] = planTet();
+      const off = d => t0 && t1 && isoDay(d) >= t0 && isoDay(d) <= t1;
+      const weeks = [];
+      let no = 0;
+      for (let mon = plusDays(start, (8 - start.getDay()) % 7); mon <= end && weeks.length < 60; mon = plusDays(mon, 7)) {
+        const all = [0, 1, 2, 3, 4, 5].map(n => plusDays(mon, n));
+        const days = all.filter(d => !off(d) && !isHoliday(d) && d <= end);
+        if (all.some(off) && days.length < 3) { weeks.push({ from: all[0], to: all[5], rest: true }); continue; }
+        // Tuần cuối chỉ còn một, hai ngày thì không tính
+        if (days.length < 3 && (weeks.length || !days.length)) continue;
+        const give = days.find(d => d.getDay() >= plan.give) || days[0];
+        const check = [...days].reverse().find(d => d.getDay() <= plan.check && d >= give) || days[days.length - 1];
+        weeks.push({ no: ++no, from: days[0], to: days[days.length - 1], give, check });
+      }
+      return weeks;
+    }
+
+    const topicKey = (g, until) => [plan.kind, g.key, until].join('|');
+    function planTopics(g, until) {
+      const saved = plan.topics[topicKey(g, until)];
+      if (saved !== undefined) return saved;
+      const units = g.subject === 'Tiếng Anh' && ENGLISH_UNITS[g.grade];
+      if (!units) return '';
+      const list = units.map((t, i) => `Unit ${i + 1}: ${t}`);
+      // Phụ đạo ở học kỳ II thì lấp phần hổng học kỳ I trước, ôn HSG thì theo chương trình học kỳ II
+      return (until === 'I' ? list.slice(0, 6) : plan.kind === 'weak' ? list : list.slice(6)).join('\n');
+    }
+
+    // Chia bài vào các tuần; tuần cuối để kiểm tra, tổng kết
+    function planSchedule(g, until) {
+      const weeks = planWeeks(until);
+      const work = weeks.filter(w => !w.rest);
+      if (!work.length) return weeks;
+      const topics = planTopics(g, until).split('\n').map(t => t.trim()).filter(Boolean);
+      const jobs = PLAN_WORK[g.subject === 'Tiếng Anh' ? 'en' : 'other'][plan.kind];
+      const closing = work.length > 2;
+      const n = work.length - (closing ? 1 : 0), m = topics.length;
+      const slots = Array.from({ length: n }, () => []);
+      if (!m) slots.forEach(s => s.push(['Bài: ........................................', jobs[0]]));
+      else if (n <= m) topics.forEach((t, i) => slots[Math.floor(i * n / m)].push([t]));
+      else topics.forEach((t, i) => {
+        const a = Math.floor(i * n / m), b = Math.floor((i + 1) * n / m);
+        for (let k = a; k < b; k++) slots[k].push([t, jobs[(k - a) % jobs.length]]);
+      });
+      slots.forEach((s, i) => { work[i].text = s[0].length > 1 ? [`${s[0][0]}.`, s[0][1]] : [...s.map(x => `${x[0]}.`), jobs[0]]; });
+      if (closing) work[n].text = ['Ôn tập tổng hợp.', 'Làm bài kiểm tra đánh giá, tổng kết kết quả thực hiện kế hoạch.'];
+      return weeks;
+    }
+
+    // ---- Tạo file Word (.docx) theo thể thức Nghị định 30/2020/NĐ-CP: A4, Times New Roman, lề trái 3 cm ----
+    const wText = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const wRun = (t, { b, i, size = 26 } = {}) => `<w:r><w:rPr>${b ? '<w:b/>' : ''}${i ? '<w:i/>' : ''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr><w:t xml:space="preserve">${wText(t)}</w:t></w:r>`;
+    // parts: chuỗi, hoặc mảng [chữ, kiểu]
+    const wPara = (parts, { align = 'both', first = 0, before = 0, after = 0, left = 0, right = 0, line = 0, keep, rule, ...run } = {}) =>
+      `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}${rule ? '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>' : ''}<w:spacing w:before="${before}" w:after="${after}"${line ? ` w:line="${line}" w:lineRule="auto"` : ''}/><w:ind w:left="${left}" w:right="${right}" w:firstLine="${first}"/><w:jc w:val="${align}"/></w:pPr>${(Array.isArray(parts) ? parts : [[parts]]).map(([t, o]) => wRun(t, { ...run, ...o })).join('')}</w:p>`;
+    const wCell = (body, width, { span: n, fill, valign = 'center' } = {}) => `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${n ? `<w:gridSpan w:val="${n}"/>` : ''}${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}<w:vAlign w:val="${valign}"/></w:tcPr>${body}</w:tc>`;
+    const wRow = (cells, { head, height } = {}) => `<w:tr><w:trPr><w:cantSplit/>${height ? `<w:trHeight w:val="${height}" w:hRule="atLeast"/>` : ''}${head ? '<w:tblHeader/>' : ''}</w:trPr>${cells.join('')}</w:tr>`;
+    const wTable = (widths, rows, border = true) => `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:jc w:val="center"/>${border ? `<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')}</w:tblBorders>` : ''}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+    const wSection = land => `<w:sectPr><w:headerReference w:type="default" r:id="rId2"/>${land ? '<w:type w:val="nextPage"/>' : ''}<w:pgSz w:w="${land ? 16838 : 11906}" w:h="${land ? 11906 : 16838}"${land ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="1134" w:right="${land ? 1134 : 1021}" w:bottom="1134" w:left="${land ? 1134 : 1701}" w:header="567" w:footer="567" w:gutter="0"/>${land ? '' : '<w:titlePg/>'}</w:sectPr>`;
+
+    function writeDocx(body) {
+      const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+      const top = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+      const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const type = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+      const zip = XLSX.CFB.utils.cfb_new({ fileType: 'zip' });
+      const add = (path, xml) => XLSX.CFB.utils.cfb_add(zip, path, new TextEncoder().encode(top + xml));
+      add('/[Content_Types].xml', `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${type}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${type}.styles+xml"/><Override PartName="/word/header1.xml" ContentType="${type}.header+xml"/></Types>`);
+      add('/_rels/.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/></Relationships>`);
+      add('/word/_rels/document.xml.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${rel}/header" Target="header1.xml"/></Relationships>`);
+      add('/word/styles.xml', `<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`);
+      // Số trang ở giữa lề trên, trang đầu không ghi số
+      add('/word/header1.xml', `<w:hdr ${ns}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:hdr>`);
+      add('/word/document.xml', `<w:document ${ns}><w:body>${body}</w:body></w:document>`);
+      return new Uint8Array(XLSX.CFB.write(zip, { fileType: 'zip', type: 'array', compression: true }));
+    }
+
+    function buildPlanDoc(g, until) {
+      const weak = plan.kind === 'weak', f = plan.info, dots = '........................';
+      const day = fromIso(planStart()), weeks = planSchedule(g, until), work = weeks.filter(w => !w.rest);
+      const year = `${planYear()} - ${planYear() + 1}`, subject = g.subject || '..............';
+      const limit = commaScore(planLimit(plan.kind)), from = g.term ? termText(g.term).replace('Học kỳ', 'học kỳ').replace('Cả năm', 'cả năm') : '', list = g.students;
+      const upper = (t, none) => (t || none).toLocaleUpperCase('vi');
+      const C = { align: 'center' }, body = { first: 567, after: 100, line: 264 };
+      const p = (t, o) => wPara(t, { ...body, ...o });
+      const h = t => wPara(t, { b: true, first: 567, before: 80, after: 100, keep: true });
+      const cell = (t, w, o = {}, c) => wCell((Array.isArray(t) ? t : [t]).map(x => wPara(x, { align: 'center', before: 30, after: 30, size: 24, ...o })).join(''), w, c);
+      const title = weak ? ['Phụ đạo học sinh chưa đạt', 'phụ đạo học sinh chưa đạt'] : ['Ôn tập, bồi dưỡng học sinh giỏi', 'ôn tập, bồi dưỡng học sinh giỏi'];
+      const out = [];
+      out.push(wTable([4000, 5180], [
+        wRow([wCell(upper(f.unit, 'ỦY BAN NHÂN DÂN ' + dots).replace(/^((?:ỦY|UỶ) BAN NHÂN DÂN)\s+/, '$1\n').split('\n').map(t => wPara(t, { ...C, size: 24 })).join('') + wPara(upper(f.school, 'TRƯỜNG THCS ' + dots), { ...C, b: true, size: 24 }) + wPara('', { left: 1250, right: 1250, rule: true, size: 4 }), 4000, { valign: 'top' }),
+          wCell(wPara('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', { ...C, b: true, size: 24 }) + wPara('Độc lập - Tự do - Hạnh phúc', { ...C, b: true }) + wPara('', { left: 1000, right: 1000, rule: true, size: 4 }), 5180, { valign: 'top' })]),
+        wRow([wCell(wPara('Số:        /KH-...............', { ...C, before: 80 }), 4000), wCell(wPara(`${f.place || '....................'}, ngày ${String(day.getDate()).padStart(2, '0')} tháng ${day.getMonth() < 2 ? '0' : ''}${day.getMonth() + 1} năm ${day.getFullYear()}`, { ...C, i: true, before: 80 }), 5180)])
+      ], false));
+      out.push(wPara('KẾ HOẠCH', { ...C, b: true, size: 28, before: 280 }), wPara(`${title[0]} môn ${subject} khối ${g.grade}`, { ...C, b: true, size: 28 }),
+        wPara(`Học kỳ ${until}, năm học ${year}`, { ...C, b: true, size: 28 }), wPara('', { left: 3400, right: 3400, rule: true, size: 4, after: 200 }));
+      [
+        'Căn cứ Thông tư số 32/2018/TT-BGDĐT ngày 26 tháng 12 năm 2018 của Bộ trưởng Bộ Giáo dục và Đào tạo ban hành Chương trình giáo dục phổ thông;',
+        'Căn cứ Thông tư số 22/2021/TT-BGDĐT ngày 20 tháng 7 năm 2021 của Bộ trưởng Bộ Giáo dục và Đào tạo quy định về đánh giá học sinh trung học cơ sở và học sinh trung học phổ thông (được sửa đổi, bổ sung bởi Thông tư số 89/2026/TT-BGDĐT ngày 16 tháng 10 năm 2026);',
+        'Căn cứ Thông tư số 29/2024/TT-BGDĐT ngày 30 tháng 12 năm 2024 của Bộ trưởng Bộ Giáo dục và Đào tạo quy định về dạy thêm, học thêm (được sửa đổi, bổ sung bởi Thông tư số 19/2026/TT-BGDĐT ngày 31 tháng 3 năm 2026);',
+        `Căn cứ kế hoạch giáo dục của nhà trường năm học ${year} và kết quả học tập môn ${subject} ${from}${g.year ? ` năm học ${g.year}` : ''} của học sinh khối ${g.grade},`
+      ].forEach(t => out.push(p(t, { i: true, after: 60 })));
+      out.push(p(`Giáo viên bộ môn xây dựng kế hoạch ${title[1]} môn ${subject} khối ${g.grade} như sau:`));
+
+      out.push(h('I. MỤC ĐÍCH, YÊU CẦU'));
+      (weak ? [
+        '1. Giúp học sinh củng cố kiến thức, kỹ năng cơ bản còn thiếu, từng bước đạt yêu cầu của chương trình môn học.',
+        `2. Phấn đấu cuối học kỳ ${until} học sinh trong danh sách có điểm trung bình môn từ ${limit} trở lên; hình thành thói quen tự học.`,
+        '3. Nội dung vừa sức, đúng phần học sinh còn yếu, không dạy trước chương trình.'
+      ] : [
+        '1. Phát hiện, bồi dưỡng học sinh có năng lực môn học; mở rộng, nâng cao kiến thức và kỹ năng.',
+        '2. Rèn khả năng tự học, tự nghiên cứu, tạo nguồn học sinh tham gia các kỳ thi, sân chơi học thuật các cấp.',
+        '3. Nội dung bám sát chương trình, tăng dần mức vận dụng, không gây quá tải cho học sinh.'
+      ]).concat('4. Không thu tiền của học sinh dưới bất kỳ hình thức nào.').forEach(t => out.push(p(t)));
+
+      const byClass = [...new Set(list.map(s => s.cls))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })).map(c => `lớp ${c}: ${list.filter(s => s.cls === c).length}`);
+      out.push(h('II. ĐỐI TƯỢNG'), p(`Học sinh khối ${g.grade} có điểm trung bình môn ${subject} ${from} ${weak ? `dưới ${limit}` : `từ ${limit} trở lên`}. Tổng số: ${list.length} học sinh (${byClass.join('; ')}).`));
+      const W1 = [700, 4000, 1100, 1300, 2080];
+      out.push(wTable(W1, [wRow(['TT', 'Họ và tên', 'Lớp', 'Điểm TBM', 'Ghi chú'].map((t, i) => cell(t, W1[i], { b: true }, { fill: 'E7EEF7' })), { head: true }),
+        ...list.map((s, i) => wRow([cell(i + 1, W1[0]), cell(s.name, W1[1], { align: 'left' }), cell(s.cls, W1[2]), cell(commaScore(s.avg), W1[3]), cell('', W1[4])]))]), wPara('', { size: 12 }));
+
+      const give = DAY_NAMES[plan.give], check = DAY_NAMES[plan.check];
+      out.push(h('III. HÌNH THỨC, THỜI GIAN'),
+        p('1. Hình thức: giáo viên soạn nội dung ôn tập theo tuần, học sinh tự ôn ở nhà; giáo viên theo dõi, kiểm tra và nhận xét hàng tuần. Kế hoạch này không bố trí thêm tiết dạy ngoài kế hoạch giáo dục.'),
+        p(`2. Thời gian: ${work.length} tuần, từ ngày ${fullDay(work[0].from)} đến ngày ${fullDay(work[work.length - 1].to)} (hết học kỳ ${until}).`),
+        p(`3. Lịch hàng tuần: ${give} giao nội dung tự ôn; ${check} thu bài, kiểm tra và nhận xét.`));
+
+      out.push(h('IV. NỘI DUNG VÀ THỜI KHÓA BIỂU'));
+      const W2 = [750, 1500, 4130, 1400, 1400], dayCell = (d, w) => cell([DAY_NAMES[d.getDay()], shortDay(d)], w);
+      out.push(wTable(W2, [wRow(['Tuần', 'Thời gian', 'Nội dung tự ôn', 'Giao bài', 'Kiểm tra, nhận xét'].map((t, i) => cell(t, W2[i], { b: true }, { fill: 'E7EEF7' })), { head: true }),
+        ...weeks.map(w => (w.rest
+          ? wRow([cell('', W2[0]), cell(`${shortDay(w.from)} - ${shortDay(w.to)}`, W2[1]), cell('Nghỉ Tết Nguyên đán', W2[2] + W2[3] + W2[4], { i: true }, { span: 3 })])
+          : wRow([cell(w.no, W2[0]), cell(`${shortDay(w.from)} - ${shortDay(w.to)}`, W2[1]), cell(w.text, W2[2], { align: 'left' }), dayCell(w.give, W2[3]), dayCell(w.check, W2[4])])))]), wPara('', { size: 12 }));
+
+      out.push(h('V. TỔ CHỨC THỰC HIỆN'));
+      [
+        '1. Giáo viên bộ môn: soạn và giao nội dung tự ôn đúng lịch; kiểm tra, ghi phiếu theo dõi hàng tuần; báo cáo kết quả với tổ chuyên môn vào cuối đợt.',
+        '2. Học sinh: tự ôn đầy đủ, nộp bài đúng hạn, hỏi giáo viên phần chưa hiểu.',
+        '3. Giáo viên chủ nhiệm và cha mẹ học sinh: phối hợp nhắc nhở, tạo điều kiện để học sinh tự học ở nhà.',
+        `4. Tổ chuyên môn: theo dõi, góp ý và kiểm tra việc thực hiện kế hoạch.`
+      ].forEach(t => out.push(p(t)));
+      out.push(p(`Trên đây là kế hoạch ${title[1]} môn ${subject} khối ${g.grade}, học kỳ ${until}, năm học ${year}./.`, { keep: true, after: 160 }));
+      const sign = [['BAN GIÁM HIỆU', '(Duyệt, ký tên, đóng dấu)', ''], ['TỔ TRƯỞNG', '(Ký, ghi rõ họ tên)', f.leader], ['GIÁO VIÊN BỘ MÔN', '(Ký, ghi rõ họ tên)', f.teacher]];
+      out.push(wTable([3060, 3060, 3060], [wRow(sign.map(([a, b, name]) => wCell(wPara(a, { ...C, b: true, size: 24, keep: true }) + wPara(b, { ...C, i: true, size: 24, keep: true }) + wPara('', { before: 1250, keep: true }) + wPara(name || '', { ...C, b: true }), 3060, { valign: 'top' })))], false));
+      out.push(wPara('Nơi nhận:', { align: 'left', b: true, i: true, size: 24, before: 200, keep: true }), ...['- Ban Giám hiệu (để duyệt);', `- ${f.team || 'Tổ chuyên môn'};`, '- Lưu: Hồ sơ giáo viên.'].map((t, i) => wPara(t, { align: 'left', size: 22, keep: i < 2 })));
+      out.push(`<w:p><w:pPr>${wSection(false)}</w:pPr></w:p>`);
+
+      // Phụ lục: phiếu theo dõi hàng tuần, để trống cho GV ghi
+      const wk = Math.floor(8800 / work.length), W3 = [600, 3300, 850, ...work.map(() => Math.min(wk, 1200)), 1000];
+      const small = { size: work.length > 14 ? 18 : 22 };
+      out.push(wPara('PHIẾU THEO DÕI HÀNG TUẦN', { ...C, b: true, size: 28 }), wPara(`Kèm theo Kế hoạch ${title[1]} môn ${subject} khối ${g.grade}, học kỳ ${until}, năm học ${year}`, { ...C, i: true, after: 120 }),
+        wTable(W3, [wRow([cell('TT', W3[0], { b: true, ...small }, { fill: 'E7EEF7' }), cell('Họ và tên', W3[1], { b: true }, { fill: 'E7EEF7' }), cell('Lớp', W3[2], { b: true }, { fill: 'E7EEF7' }),
+          ...work.map((w, i) => cell(work.length > 14 ? w.no : [`T${w.no}`, shortDay(w.check)], W3[3 + i], { b: true, size: 18 }, { fill: 'E7EEF7' })), cell('Kết quả cuối đợt', W3[W3.length - 1], { b: true, size: 20 }, { fill: 'E7EEF7' })], { head: true }),
+          ...list.map((s, i) => wRow([cell(i + 1, W3[0]), cell(s.name, W3[1], { align: 'left' }), cell(s.cls, W3[2]), ...work.map((_, k) => cell('', W3[3 + k])), cell('', W3[W3.length - 1])], { height: 340 }))]),
+        wPara(`${work.length > 14 ? 'Cột 1, 2, 3... là số tuần trong thời khóa biểu. ' : ''}Cách ghi: Đ là hoàn thành; C là chưa hoàn thành; V là không nộp bài.`, { align: 'left', i: true, size: 24, before: 60, after: 80, keep: true }),
+        wTable([7285, 7285], [wRow([wCell(wPara('XÁC NHẬN CỦA TỔ TRƯỞNG', { ...C, b: true, size: 24 }) + wPara('(Ký, ghi rõ họ tên)', { ...C, i: true, size: 24 }) + wPara('', { before: 600 }) + wPara(f.leader || '', { ...C, b: true }), 7285), wCell(wPara('GIÁO VIÊN BỘ MÔN', { ...C, b: true, size: 24 }) + wPara('(Ký, ghi rõ họ tên)', { ...C, i: true, size: 24 }) + wPara('', { before: 600 }) + wPara(f.teacher || '', { ...C, b: true }), 7285)])], false),
+        '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>', wSection(true));
+      return writeDocx(out.join(''));
+    }
+
+    function renderPlan() {
+      document.querySelectorAll('[data-plan-kind]').forEach(b => {
+        const on = b.dataset.planKind === plan.kind;
+        b.setAttribute('aria-pressed', on);
+        b.className = 'px-5 py-3 text-base font-bold rounded-xl transition cursor-pointer border-2 ' + (on ? 'text-white bg-teal-700 border-teal-700' : 'text-slate-700 bg-white border-slate-300 hover:border-teal-500');
+      });
+      const box = document.getElementById('planBody'), groups = planGroups(), K = PLAN_KINDS[plan.kind];
+      if (!groups.length) { box.innerHTML = '<p class="text-sm text-slate-700">Chưa có bảng điểm nào.</p>'; return; }
+      const until = planUntil(groups), weeks = planWeeks(until), many = weeks.filter(w => !w.rest).length, [t0, t1] = planTet();
+      const input = 'mt-1 block w-full px-2 py-2 border border-slate-300 rounded-lg bg-white';
+      const days = (k, t) => `<label class="text-sm font-medium text-slate-700">${t}<select data-plan-set="${k}" class="${input}">${[1, 2, 3, 4, 5, 6].map(d => `<option value="${d}"${plan[k] === d ? ' selected' : ''}>${DAY_NAMES[d]}</option>`).join('')}</select></label>`;
+      const date = (k, t, v) => `<label class="text-sm font-medium text-slate-700">${t}<input type="date" data-plan-set="${k}" value="${v}" class="${input}" /></label>`;
+      box.innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Thời gian và cách chọn học sinh</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <label class="text-sm font-medium text-slate-700">${K.limitText}<input type="number" step="0.1" min="0" max="10" data-plan-set="limit" value="${planLimit(plan.kind).toFixed(1)}" class="${input}" /></label>
+            ${date('start', 'Ngày lập kế hoạch', planStart())}
+            <label class="text-sm font-medium text-slate-700">Lập đến hết<select data-plan-set="until" class="${input}">${['I', 'II'].map(t => `<option value="${t}"${t === until ? ' selected' : ''}>Học kỳ ${t}</option>`).join('')}</select></label>
+            ${date('end', `Ngày kết thúc học kỳ ${until}`, planEnd(until))}
+            ${days('give', 'Giao bài')}${days('check', 'Kiểm tra, nhận xét')}
+            ${date('tet0', 'Nghỉ Tết từ ngày', t0)}${date('tet1', 'đến ngày', t1)}
+          </div>
+          <p class="text-sm ${many ? 'text-slate-700' : 'font-semibold text-rose-700'}">${many ? `Thời khóa biểu có ${many} tuần. Ngày kết thúc học kỳ là ngày app tạm điền, thầy cô sửa theo lịch của trường.` : 'Không còn tuần nào từ ngày lập đến ngày kết thúc. Hãy chọn học kỳ khác hoặc sửa ngày.'}</p>
+        </section>
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Thông tin in trên kế hoạch</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${PLAN_FIELDS.map(([k, t, hint]) => `<label class="text-sm font-medium text-slate-700">${t}<input type="text" data-plan-info="${k}" value="${esc(plan.info[k] || '')}" placeholder="${hint}" class="${input}" /></label>`).join('')}</div>
+          <p class="text-sm text-slate-700">Chỉ nhập một lần, app nhớ trên máy này. Để trống thì file Word có dòng chấm để điền tay.</p>
+        </section>
+        ${groups.map((g, i) => {
+          const terms = Object.keys(g.terms), when = termText(g.term), temp = g.found.some(s => s.temp);
+          return `<section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-base font-bold text-slate-900">Khối ${esc(g.grade)}${g.subject ? ' · ' + esc(g.subject) : ''}</h3>
+            ${terms.length > 1 ? `<select data-plan-term="${i}" aria-label="Điểm dùng để lọc" class="px-2 py-2 text-sm border border-slate-300 rounded-lg bg-white">${terms.map(t => `<option value="${t}"${t === g.term ? ' selected' : ''}>Điểm ${termText(t) || 'chưa rõ học kỳ'} (${g.terms[t].map(c => c.cls).join(', ')})</option>`).join('')}</select>` : `<span class="text-sm text-slate-700">${when ? 'Điểm ' + when + ', ' : ''}lớp ${esc(g.classes.map(c => c.cls).join(', '))}</span>`}
+            <button type="button" data-plan-export="${i}" ${g.students.length && many ? '' : 'disabled'} class="sm:ml-auto px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed rounded-xl transition cursor-pointer">Xuất Word khối ${esc(g.grade)}</button>
+          </div>
+          <p class="text-sm text-slate-700">${g.found.length ? `<strong>${g.students.length} học sinh</strong> trong kế hoạch. Bỏ dấu tích em nào không đưa vào.` : `Không có học sinh nào ${plan.kind === 'weak' ? 'dưới' : 'từ'} ${planLimit(plan.kind).toFixed(1)}.`}${g.noAvg ? ` ${g.noAvg} em chưa có TBM.` : ''}${temp ? ' TBM là tạm tính vì chưa có điểm cuối kỳ.' : ''}</p>
+          ${g.found.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4">${g.found.map(s => `<label class="flex items-center gap-2 py-1.5 text-sm text-slate-900 cursor-pointer"><input type="checkbox" data-plan-skip="${esc(s.id)}"${plan.skip[s.id] ? '' : ' checked'} class="w-4 h-4" /><span class="flex-1">${esc(s.name)}</span><span class="text-slate-600">${esc(s.cls)}</span><strong class="w-8 text-right">${s.avg.toFixed(1)}</strong></label>`).join('')}</div>
+          <details data-plan-open="${i}"${plan.open[g.key] || !planTopics(g, until) ? ' open' : ''}><summary class="text-sm font-semibold text-teal-800 cursor-pointer">Bài cần ôn và thời khóa biểu</summary>
+            <label class="mt-2 block text-sm font-medium text-slate-700">Bài cần ôn, mỗi dòng một bài. App tự chia vào các tuần.<textarea data-plan-topics="${i}" rows="7" placeholder="Dán tên bài vào đây" class="${input}">${esc(planTopics(g, until))}</textarea></label>
+            <div class="mt-3 overflow-x-auto"><table class="w-full text-sm border-collapse"><thead><tr class="bg-slate-100 text-slate-900">${['Tuần', 'Thời gian', 'Nội dung tự ôn', 'Giao bài', 'Kiểm tra'].map(t => `<th class="border border-slate-300 px-2 py-2">${t}</th>`).join('')}</tr></thead><tbody>${planSchedule(g, until).map(w => (w.rest
+              ? `<tr><td class="border border-slate-300"></td><td class="border border-slate-300 px-2 py-2 text-center whitespace-nowrap">${shortDay(w.from)} - ${shortDay(w.to)}</td><td colspan="3" class="border border-slate-300 px-2 py-2 text-center text-slate-600">Nghỉ Tết Nguyên đán</td></tr>`
+              : `<tr><td class="border border-slate-300 px-2 py-2 text-center font-semibold">${w.no}</td><td class="border border-slate-300 px-2 py-2 text-center whitespace-nowrap">${shortDay(w.from)} - ${shortDay(w.to)}</td><td class="border border-slate-300 px-2 py-2 min-w-[240px]">${w.text.map(esc).join('<br>')}</td>${[w.give, w.check].map(d => `<td class="border border-slate-300 px-2 py-2 text-center whitespace-nowrap">${DAY_NAMES[d.getDay()]} ${shortDay(d)}</td>`).join('')}</tr>`)).join('')}</tbody></table></div>
+          </details>` : ''}
+        </section>`;
+        }).join('')}`;
+    }
+
+    function initPlan() {
+      try { Object.assign(plan.info, JSON.parse(localStorage.getItem(PLAN_KEY) || '{}')); } catch (err) { console.warn(err); }
+      renderPlan();
+      const box = document.getElementById('planBody');
+      document.getElementById('btnTogglePlan').addEventListener('click', () => {
+        const open = document.getElementById('viewPlan').classList.contains('hidden');
+        if (open) renderPlan();
+        showView(open ? 'plan' : 'comments');
+      });
+      document.getElementById('planTabs').addEventListener('click', e => {
+        if (!e.target.dataset.planKind) return;
+        plan.kind = e.target.dataset.planKind;
+        renderPlan();
+      });
+      setupDropZone('planDropZone', 'planFileInput', async files => {
+        const homes = stats.home.length;
+        await handleStatFiles(Array.from(files));
+        document.getElementById('planFileInput').value = '';
+        renderPlan();
+        if (stats.home.length > homes) showToast('File tổng hợp nhiều môn không dùng được ở đây. Hãy thả bảng điểm riêng của môn.', 'warning');
+      }, true);
+      document.getElementById('btnPlanFromBook').addEventListener('click', () => {
+        const n = statFromBook();
+        if (n) { renderStats(); renderPlan(); }
+        showToast(n ? `Đã lấy ${n} lớp từ sổ điểm.` : 'Sổ điểm chưa có lớp nào đã nhập điểm.', n ? 'success' : 'warning');
+      });
+      box.addEventListener('change', e => {
+        const { planSet: k, planInfo, planSkip, planTerm, planTopics: topic } = e.target.dataset;
+        const v = e.target.value, groups = planGroups(), until = planUntil(groups);
+        if (planInfo) {
+          plan.info[planInfo] = v.trim();
+          try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan.info)); } catch (err) { console.error(err); }
+          return;
+        }
+        if (planSkip) { if (e.target.checked) delete plan.skip[planSkip]; else plan.skip[planSkip] = true; }
+        else if (planTerm) plan.term[groups[planTerm].key] = v;
+        else if (topic) {
+          const key = topicKey(groups[topic], until);
+          // Xóa trắng ở môn Tiếng Anh thì lấy lại danh sách Unit có sẵn
+          if (v.trim()) plan.topics[key] = v; else delete plan.topics[key];
+        } else if (k === 'limit') plan.limits[plan.kind] = v === '' || isNaN(+v) ? PLAN_KINDS[plan.kind].limit : Math.min(10, Math.max(0, Math.round(+v * 10) / 10));
+        else if (k === 'start') plan.start = v;
+        else if (k === 'until') plan.until = v;
+        else if (k === 'end') { if (v) plan.ends[until] = v; else delete plan.ends[until]; }
+        else if (k === 'give' || k === 'check') plan[k] = +v;
+        else if (k === 'tet0' || k === 'tet1') { const t = [...planTet()]; t[k === 'tet0' ? 0 : 1] = v; plan.tet = t; }
+        else return;
+        const at = Object.entries(e.target.dataset)[0];
+        renderPlan();
+        const again = Array.from(box.querySelectorAll('input, select, textarea')).find(el => el.dataset[at[0]] === at[1]);
+        if (again) again.focus({ preventScroll: true });
+      });
+      box.addEventListener('toggle', e => {
+        if (e.target.dataset.planOpen === undefined) return;
+        const g = planGroups()[e.target.dataset.planOpen];
+        if (e.target.open) plan.open[g.key] = true; else delete plan.open[g.key];
+      }, true);
+      box.addEventListener('click', e => {
+        if (e.target.dataset.planExport === undefined) return;
+        const groups = planGroups(), g = groups[e.target.dataset.planExport], until = planUntil(groups);
+        try {
+          const name = `${PLAN_KINDS[plan.kind].file} khối ${g.grade}${g.subject ? ' ' + g.subject : ''} HK${until}`.replace(/[\\/:*?"<>|]+/g, '-') + '.docx';
+          downloadXlsx(buildPlanDoc(g, until), name, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+          showToast(`Đã xuất file "${esc(name)}"`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Có lỗi khi xuất kế hoạch.', 'error');
+        }
+      });
+    }
+
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-31.5';
+    const APP_VERSION = '2026-12-31.6';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
@@ -5238,7 +5629,7 @@
       const { rules, passFailRules, ...work } = state;
       const { texts, limits, examLimits, form, ...gv } = gvcn;
       sessionStorage.setItem(RESUME_KEY, JSON.stringify({
-        view: (['Book', 'Convert', 'Gvcn', 'Admin', 'Stats', 'Info'].find(v => !document.getElementById('view' + v).classList.contains('hidden')) || 'Comments').toLowerCase(),
+        view: (['Book', 'Convert', 'Gvcn', 'Admin', 'Stats', 'Info', 'Plan'].find(v => !document.getElementById('view' + v).classList.contains('hidden')) || 'Comments').toLowerCase(),
         scroll: window.scrollY,
         work,
         texts: Object.fromEntries(infoTexts().map(el => [el.id, el.textContent])),
@@ -5247,6 +5638,7 @@
         onlyWeak: document.getElementById('gvcnOnlyWeak').checked,
         stats,
         info,
+        plan,
         gv,
         form: form && { ...form, buffer: form.original ? toBase64(form.buffer) : '' },
         convert: { mode: (document.querySelector('.conv-mode.is-on') || { dataset: {} }).dataset.mode, inputs: Array.from(document.querySelectorAll('.conv-input'), el => el.value) }
@@ -5301,6 +5693,10 @@
         renderInfo();
       });
       step(() => {
+        Object.assign(plan, saved.plan);
+        renderPlan();
+      });
+      step(() => {
         if (saved.view !== 'comments') showView(saved.view);
         window.scrollTo(0, saved.scroll || 0);
       });
@@ -5344,6 +5740,7 @@
       initGvcn();
       initStats();
       initInfo();
+      initPlan();
       // Nhấp vào tên app để hiện tên tác giả, nhấp lần nữa để trở lại
       document.getElementById('btnAppName').addEventListener('click', e => {
         const el = e.currentTarget;
