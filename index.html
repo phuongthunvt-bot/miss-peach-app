@@ -259,6 +259,10 @@
       </div>
       <p id="infoIntro" class="mt-3 text-sm text-slate-700"></p>
     </div>
+    <div id="seatKinds" class="flex flex-wrap gap-2">
+      <button type="button" data-seat-kind="suggest">Gợi ý chỗ ngồi</button>
+      <button type="button" data-seat-kind="blank">Sơ đồ trống để viết tay</button>
+    </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <div id="infoFormCell" class="space-y-2">
         <label id="infoFormZone" for="infoFormInput" class="block h-40 flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-teal-500 p-4 text-center cursor-pointer transition">
@@ -270,14 +274,14 @@
         <details class="text-sm text-slate-700"><summary class="font-semibold text-teal-800 cursor-pointer">Lấy file này ở đâu?</summary>
           <ol class="mt-1 list-decimal pl-5 space-y-1"><li>Mở biểu mẫu Google Form, chọn thẻ <strong>Câu trả lời</strong>.</li><li>Bấm <strong>Xem trong Trang tính</strong> (hoặc "Liên kết với Trang tính").</li><li>Trong Trang tính: <strong>Tệp → Tải xuống → Microsoft Excel (.xlsx)</strong>.</li></ol></details>
       </div>
-      <div class="space-y-2">
+      <div id="infoListCell" class="space-y-2">
         <label id="infoListZone" for="infoListInput" class="block h-40 flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-teal-500 p-4 text-center cursor-pointer transition">
           <span id="infoListTitle" class="text-sm font-bold text-teal-700"></span>
           <span id="infoListName" class="mt-1 text-sm font-semibold text-slate-900 break-words"></span>
           <span class="mt-1 text-xs text-slate-600">File có cột "Họ và tên" xếp đúng thứ tự: danh sách lớp, bảng điểm... (Excel, Word, PDF).</span>
           <input id="infoListInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
         </label>
-        <p class="text-sm text-slate-700">Chưa có danh sách? <button id="btnInfoSample" type="button" class="font-semibold text-teal-800 underline cursor-pointer">Tải file mẫu</button>, dán tên học sinh vào rồi thả lên.</p>
+        <p class="text-sm text-slate-700">Chưa có danh sách? <button id="btnInfoSample" type="button" class="font-semibold text-teal-800 underline cursor-pointer">Tải file mẫu</button>, điền vào rồi thả lên.</p>
       </div>
     </div>
     <div id="infoResult" class="space-y-4"></div>
@@ -4081,7 +4085,7 @@
       ['cha.name', 'Họ tên cha'], ['cha.year', 'Năm sinh cha'], ['cha.job', 'Nghề nghiệp cha'], ['cha.phone', 'SĐT cha'],
       ['me.name', 'Họ tên mẹ'], ['me.year', 'Năm sinh mẹ'], ['me.job', 'Nghề nghiệp mẹ'], ['me.phone', 'SĐT mẹ']
     ];
-    const info = { form: null, roster: null, picks: {}, show: null, seat: null, tab: 'filter' };
+    const info = { form: null, roster: null, picks: {}, show: null, seat: null, seatKind: 'suggest', tab: 'filter' };
     // Mục GV chọn để xem và xuất (luôn có họ tên học sinh); chưa chọn gì thì lấy tất cả
     const INFO_PHONES = ['cha.phone', 'me.phone'];
     const infoShown = () => INFO_FIELDS.map(f => f[0]).filter(k => k === 'hs.name' || !info.show || info.show.includes(k));
@@ -4289,9 +4293,12 @@
         const rows = grid.slice(h + 1).filter(r => /\p{L}/u.test(read(r)) && !isNameHeader(read(r)));
         if (!rows.length) continue;
         const swap = monthFirst(rows.map(r => r[dobCol] || ''));
+        // Tiêu đề hai hàng: gộp hàng dưới khi hàng đó chưa phải học sinh
+        const under = grid[h + 1] || [], two = !/\p{L}/u.test(read(under)) || isNameHeader(read(under));
+        const traits = seatTraits(grid[h].map((t, c) => [t, two ? under[c] : '']), rows);
         return {
           fileName: file.name, cls: detectClass(grid.slice(0, h).flat().join(' '), text || '', source),
-          list: rows.map(r => ({ name: infoName(read(r)), dob: dobCol === -1 ? '' : infoDate(r[dobCol] || '', swap) }))
+          list: rows.map(r => ({ name: infoName(read(r)), dob: dobCol === -1 ? '' : infoDate(r[dobCol] || '', swap), ...traits(r) }))
         };
       }
       return null;
@@ -4309,7 +4316,7 @@
           if (!roster) throw new Error('Không thấy cột "Họ và tên" có tên học sinh trong file này.');
           info.roster = roster;
           // Danh sách mới: xếp chỗ lại từ đầu, giữ số dãy, số bàn đã chọn
-          if (info.seat) Object.assign(info.seat, { seats: null, left: null });
+          if (info.seat) Object.assign(info.seat, { seats: null, left: null, note: { gvcn: (info.seat.note || {}).gvcn } });
           info.picks = {};
           showToast(`Đã nhận danh sách lớp: ${roster.list.length} học sinh.`, 'success');
         }
@@ -4329,12 +4336,19 @@
         b.setAttribute('aria-pressed', on);
         b.className = 'px-5 py-3 text-base font-bold rounded-xl transition cursor-pointer border-2 ' + (on ? 'text-white bg-teal-700 border-teal-700' : 'text-slate-700 bg-white border-slate-300 hover:border-teal-500');
       });
+      document.querySelectorAll('[data-seat-kind]').forEach(b => {
+        const on = b.dataset.seatKind === info.seatKind;
+        b.setAttribute('aria-pressed', on);
+        b.className = 'px-4 py-2 text-sm font-semibold rounded-xl transition cursor-pointer border-2 ' + (on ? 'text-teal-900 bg-teal-100 border-teal-700' : 'text-slate-700 bg-white border-slate-300 hover:border-teal-500');
+      });
+      document.getElementById('seatKinds').classList.toggle('hidden', !seat);
+      document.getElementById('infoListCell').classList.toggle('hidden', seat && seatBlank());
       document.getElementById('infoFormCell').classList.toggle('hidden', seat);
       document.getElementById('infoResult').classList.toggle('hidden', seat);
       document.getElementById('seatBox').classList.toggle('hidden', !seat);
       document.getElementById('infoListTitle').textContent = seat ? 'Danh sách lớp' : '2. Danh sách lớp (để xếp đúng thứ tự)';
       document.getElementById('infoIntro').innerHTML = seat
-        ? 'Thả danh sách lớp, chọn số dãy, số bàn và mẫu, rồi tải ảnh để in.'
+        ? (seatBlank() ? 'Chọn số dãy, số bàn và mẫu, tải ảnh để in rồi viết tay. Không cần danh sách lớp.' : 'Thả danh sách lớp, chọn luật xếp chỗ, app gợi ý chỗ ngồi. Thầy cô đổi chỗ được từng em.')
         : 'Thả 2 file, app xếp thông tin học sinh, cha, mẹ <strong>đúng thứ tự danh sách lớp</strong>. File chỉ đọc trên máy, đóng app là xóa, nên nhớ xuất Excel.';
       if (seat) renderSeat();
       const { form, roster } = info;
@@ -4561,24 +4575,24 @@
     }
 
     // cfg: { rows, tables, per, desk, door, seats }, nameAt(vị trí) trả về tên
-    function seatSvg(style, cfg, nameAt, { cls = '', count = 0, live = false } = {}) {
+    function seatSvg(style, cfg, nameAt, { cls = '', notes = {}, blank = false, live = false } = {}) {
       const A = SEAT_ART[style] || SEAT_ART[0], { rows, tables, per, desk, door, seats } = cfg;
       const aisle = rows > 5 ? 20 : 36, gap = tables > 8 ? 8 : 14, pad = A.seat.split || A.seat.note ? 0 : 8, inner = A.seat.split ? 0 : 7;
-      const w = Math.min((1450 - aisle * (rows - 1)) / rows, per * 210), h = Math.min((738 - gap * (tables - 1)) / tables, 124);
-      const x0 = 800 - (w * rows + aisle * (rows - 1)) / 2, y0 = 316;
+      const w = Math.min((1450 - aisle * (rows - 1)) / rows, per * 210), h = Math.min((696 - gap * (tables - 1)) / tables, 124);
+      const x0 = 800 - (w * rows + aisle * (rows - 1)) / 2, y0 = 360;
       const box = (x, y, bw, bh, [fill, text, stroke], t, size, rx) => artRect(x, y, bw, bh, rx, fill, stroke, 3) + artText(x + bw / 2, y + bh / 2 + size * .35, t, size, text, A.font, 'font-weight="700" letter-spacing="1"');
       const doorX = door === 'left' ? 70 : 1400;
       const shift = desk === door ? 150 : 0;
       const deskX = desk === 'center' ? 680 : desk === 'left' ? 75 + shift : 1285 - shift;
       const body = seats.map((list, d) => {
         const x = x0 + d * (w + aisle);
-        const label = artText(x + w / 2, 302, `DÃY ${d + 1}`, 20, A.labels ? A.labels(d) : A.label, A.font, 'font-weight="700" letter-spacing="2"');
+        const label = artText(x + w / 2, 348, `DÃY ${d + 1}`, 20, A.labels ? A.labels(d) : A.label, A.font, 'font-weight="700" letter-spacing="2"');
         return label + Array.from({ length: tables }, (_, t) => {
           const y = y0 + t * (h + gap), sw = (w - pad * 2 - inner * (per - 1)) / per;
           return A.table(d, x, y, w, h) + list.slice(t * per, t * per + per).map((v, k) => {
             const i = t * per + k, id = `${d}-${i}`, name = nameAt(v), on = live && seatPicked === id;
             const sx = x + pad + k * (sw + inner), sy = y + pad, sh = h - pad * 2, S = A.seat;
-            const fill = on ? '#FFD24A' : S.note ? ['#FFF1A8', '#FFD3DA', '#CFEAFF', '#D6F2CF'][(d + t + k) % 4] : S.fill;
+            const fill = on ? '#FFD24A' : S.note ? ['#FFF1A8', '#FFD3DA', '#CFEAFF', '#D6F2CF'][(d + t + k) % 4] : blank ? '#FFFFFF' : S.fill;
             let g = S.note ? artRect(sx + 3, sy + 4, sw, sh, 3, '#000000', 'none', 0, 'opacity=".12"') : '';
             g += artRect(sx, sy, sw, sh, S.rx, fill, on ? '#B45309' : S.split ? '#1A1A1A' : 'none', on ? 4 : S.split ? .75 : 0);
             if (S.note) g += artRect(sx + sw / 2 - 22, sy - 6, 44, 13, 1, '#E9DFC8', 'none', 0, 'opacity=".9"');
@@ -4593,10 +4607,10 @@
         }).join('');
       }).join('');
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_W} ${ART_H}" class="block w-full h-auto">${A.bg()}${A.decor()}`
-        + artText(800, 84, `SƠ ĐỒ LỚP${cls ? ' ' + cls : ''}`, 50, A.title, A.font, 'font-weight="700" letter-spacing="3"')
-        + (count ? artText(800, 116, `${count} học sinh`, 21, A.sub, A.font) : '')
-        + box(560, 140, 480, 44, A.board, 'BẢNG', 22, 6) + box(deskX, 206, 240, 58, A.desk, 'BÀN GIÁO VIÊN', 20, 8)
-        + box(doorX, 196, 130, 72, A.door, 'CỬA LỚP', 19, 6) + artDot(door === 'left' ? doorX + 117 : doorX + 13, 256, 4.5, A.door[1])
+        + artText(800, 80, `SƠ ĐỒ LỚP${cls ? ' ' + cls : blank ? ' .........' : ''}`, 46, A.title, A.font, 'font-weight="700" letter-spacing="3"')
+        + seatStrip(A, notes, blank)
+        + box(560, 104, 480, 40, A.board, 'BẢNG', 22, 6) + box(deskX, 268, 240, 52, A.desk, 'BÀN GIÁO VIÊN', 20, 8)
+        + box(doorX, 264, 130, 60, A.door, 'CỬA LỚP', 19, 6) + artDot(door === 'left' ? doorX + 117 : doorX + 13, 312, 4.5, A.door[1])
         + body + '</svg>';
     }
 
@@ -4608,7 +4622,8 @@
     }
 
     function downloadSeatImage(name) {
-      const svg = seatSvg(info.seat.style, info.seat, seatName, { cls: infoClass(), count: info.roster.list.length })
+      const { cfg, opts } = seatView();
+      const svg = seatSvg(info.seat.style, cfg, seatName, opts)
         .replace('<svg ', `<svg width="${ART_W * 2}" height="${ART_H * 2}" `);
       const img = new Image();
       return new Promise((resolve, reject) => {
@@ -4634,9 +4649,178 @@
       });
     }
 
+    // ---- Gợi ý chỗ ngồi theo luật GV chọn ----
+    const SEAT_RULES = [
+      ['front', 'Cận thị, thấp ngồi trước; cao ngồi sau'], ['mix', 'Nam ngồi xen kẽ nữ'], ['pair', 'Em học tốt ngồi cạnh em cần giúp đỡ']
+    ];
+    const SEAT_LEVELS = ['Tốt (giỏi)', 'Khá', 'Đạt', 'Chưa đạt'];
+    const SEAT_TALL = ['Thấp', 'Vừa', 'Cao'];
+    const seatLevel = s => s.level || (s.avg === undefined || s.avg === null ? '' : SEAT_LEVELS[s.avg >= 8 ? 0 : s.avg >= 6.5 ? 1 : s.avg >= 5 ? 2 : 3]);
+
+    // Đọc thêm các cột giới tính, chiều cao, cận thị, học lực, bán trú nếu file có
+    function seatTraits(heads, rows) {
+      // heads: mỗi cột có một hoặc hai tầng tiêu đề
+      const plain = heads.map(h => h.map(t => removeVietnameseTones(t || '').trim()));
+      const find = (re, no) => plain.findIndex(h => h.some(t => t.length <= 40 && re.test(t)) && !(no && h.some(t => no.test(t))));
+      const col = {
+        sex: find(/gioi tinh|^gt$|nam ?\/ ?nu/), girl: find(/^nu$/), tall: find(/chieu cao|^cao\b/), eye: heads.findIndex(h => h.some(t => /^(?:bị )?cận(?!\p{L})/iu.test(String(t || '').normalize('NFC').trim()))),
+        level: find(/hoc luc|xep loai|ket qua hoc tap/, /ren luyen|hanh kiem/), avg: find(/^(tbm|dtb|diem tb|diem trung binh|tb mon|tbcm|trung binh mon)/), board: find(/ban tru/, /khong/)
+      };
+      const yes = v => !!v && !/^(0|-|k|ko|khong|no|false|binh thuong)\b/.test(removeVietnameseTones(v).trim()) && v !== '-';
+      const girls = col.girl !== -1 && rows.some(r => yes(String(r[col.girl] || '').trim()));
+      return row => {
+        const at = k => (col[k] === -1 ? '' : String(row[col[k]] || '').trim()), s = {};
+        const sex = removeVietnameseTones(at('sex')), tall = removeVietnameseTones(at('tall')), level = removeVietnameseTones(at('level'));
+        if (/^(nu|gai|female|f)\b/.test(sex)) s.sex = 'Nữ';
+        else if (/^(nam|trai|male|m)\b/.test(sex)) s.sex = 'Nam';
+        else if (girls) s.sex = yes(at('girl')) ? 'Nữ' : 'Nam';
+        const m = tall.match(/^(\d)\s*(?:m|[.,])\s*(\d{1,2})/), cm = m ? +m[1] * 100 + +m[2].padEnd(2, '0') : parseInt(tall, 10);
+        if (cm >= 90 && cm <= 220) s.tall = cm;
+        else if (/^(thap|vua|trung binh|cao)/.test(tall)) s.tall = tall.startsWith('thap') ? 'Thấp' : tall.startsWith('cao') ? 'Cao' : 'Vừa';
+        if (yes(at('eye'))) s.eye = true;
+        if (yes(at('board'))) s.board = true;
+        const n = parseFloat(at('avg').replace(',', '.'));
+        if (n >= 0 && n <= 10) s.avg = n;
+        const lv = /chua dat|yeu|kem/.test(level) ? 3 : /gioi|tot|xuat sac/.test(level) ? 0 : /^kha/.test(level) ? 1 : /dat|trung binh|^tb/.test(level) ? 2 : -1;
+        if (lv >= 0) s.level = SEAT_LEVELS[lv];
+        return s;
+      };
+    }
+
+    // Thứ hạng 0..1 trong lớp, bằng nhau thì cùng hạng; chưa có dữ liệu thì để trống
+    function seatRanks(values) {
+      const known = values.filter(v => v !== null).sort((a, b) => a - b);
+      return values.map(v => (v === null || known.length < 2 ? null : (known.indexOf(v) + known.lastIndexOf(v)) / 2 / (known.length - 1)));
+    }
+    function seatHeights(list) {
+      const cm = seatRanks(list.map(s => (typeof s.tall === 'number' ? s.tall : null)));
+      return list.map((s, i) => (typeof s.tall === 'number' ? cm[i] : s.tall ? SEAT_TALL.indexOf(s.tall) / 2 : null));
+    }
+    const seatPower = list => list.map(s => (seatLevel(s) ? 4 - SEAT_LEVELS.indexOf(seatLevel(s)) + (s.avg !== undefined && s.avg !== null && !s.level ? s.avg / 100 : 0) : null));
+    // Các em cận thị ngồi gọn trong mấy bàn đầu (ít nhất 2 bàn)
+    const seatFront = list => Math.min(info.seat.tables, Math.max(2, Math.ceil(list.filter(s => s.eye).length / (info.seat.rows * info.seat.per))));
+
+    function seatSuggest() {
+      const list = info.roster.list, { rows, tables, per, rules } = info.seat, on = k => rules.includes(k);
+      const tall = seatHeights(list), power = seatRanks(seatPower(list)), front = seatFront(list);
+      let seed = (info.seat.turn || 0) * 7919 + 17;
+      const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      const row = t => (tables > 1 ? t / (tables - 1) : 0);
+      const alone = (v, t) => (v === null || !on('front') ? 0
+        : list[v].eye ? 10 * Math.max(0, t - front + 1) ** 2 + .1 * t : tall[v] === null ? 0 : 6 * (tall[v] - row(t)) ** 2);
+      const together = (a, b, near) => {
+        if (a === null || b === null) return 0;
+        let c = 0;
+        if (on('mix') && list[a].sex && list[a].sex === list[b].sex) c += near ? 1.5 : .3;
+        if (near && on('pair') && power[a] !== null && power[b] !== null) c += 3 * (power[a] + power[b] - 1) ** 2;
+        return c;
+      };
+      const base = list.map((_, i) => i).sort((a, b) => {
+        const w = i => (!on('front') ? 0 : list[i].eye ? -1 : tall[i] === null ? .5 : tall[i]);
+        return w(a) - w(b) || a - b;
+      });
+      let best = null, low = Infinity;
+      for (let run = 0; run < (list.length > 80 ? 1 : 5); run++) {
+        // Xếp lần lượt theo hàng ngang từ bàn đầu, rồi đổi chỗ từng cặp cho tới khi không tốt hơn được nữa
+        const grid = Array.from({ length: rows }, () => Array(tables * per).fill(null)), spots = [];
+        for (let t = 0; t < tables; t++) for (let k = 0; k < per; k++) for (let d = 0; d < rows; d++) spots.push([d, t * per + k]);
+        // Dãy nào cũng đủ em, bàn trống dồn về cuối lớp
+        const order = base.map((v, i) => [v, i + rand() * (run || info.seat.turn ? rows * per : 0)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+        const used = spots.slice(0, order.length);
+        used.forEach(([d, i], n) => { grid[d][i] = order[n]; });
+        const cost = ([d, i]) => {
+          const v = grid[d][i], t = Math.floor(i / per), k = i % per;
+          return alone(v, t) + (k ? together(v, grid[d][i - 1], true) : 0) + (k < per - 1 ? together(v, grid[d][i + 1], true) : 0)
+            + (t ? together(v, grid[d][i - per], false) : 0) + (t < tables - 1 ? together(v, grid[d][i + per], false) : 0);
+        };
+        const swap = ([a, i], [b, j]) => { [grid[a][i], grid[b][j]] = [grid[b][j], grid[a][i]]; };
+        for (let pass = 0, moved = true; moved && pass < 25; pass++) {
+          moved = false;
+          for (let x = 0; x < used.length; x++) for (let y = x + 1; y < used.length; y++) {
+            const was = cost(used[x]) + cost(used[y]);
+            swap(used[x], used[y]);
+            if (cost(used[x]) + cost(used[y]) < was - 1e-9) moved = true; else swap(used[x], used[y]);
+          }
+        }
+        const sum = used.reduce((s, u) => s + cost(u), 0);
+        if (sum < low) { low = sum; best = { grid, left: order.slice(used.length) }; }
+      }
+      Object.assign(info.seat, { seats: best.grid, left: best.left, auto: true });
+      seatPicked = null;
+    }
+
+    // Kết quả thật của sơ đồ đang hiện (kể cả sau khi GV tự đổi chỗ)
+    function seatReport() {
+      const { list } = info.roster, { per, seats, rules } = info.seat, out = [], n = list.length;
+      const pairs = seats.flatMap(s => s.map((v, i) => [v, i % per < per - 1 ? s[i + 1] : null])).filter(([a, b]) => a !== null && b !== null && b !== undefined);
+      const lack = (k, t) => { const m = list.filter(s => !k(s)).length; return m ? `Còn ${m}/${n} em chưa có ${t}.` : ''; };
+      if (rules.includes('front')) {
+        const eyes = list.filter(s => s.eye).length, f = seatFront(list);
+        const good = seats.flatMap(s => s.slice(0, f * per)).filter(v => v !== null && list[v].eye).length;
+        out.push(`Cận thị: ${eyes ? `${good}/${eyes} em ngồi ${f} bàn đầu.` : 'chưa đánh dấu em nào.'} ${lack(s => s.tall, 'chiều cao')}`);
+      }
+      if (rules.includes('mix')) {
+        const p = pairs.filter(([a, b]) => list[a].sex && list[b].sex);
+        out.push(`Nam cạnh nữ: ${p.filter(([a, b]) => list[a].sex !== list[b].sex).length}/${p.length} cặp ngồi cạnh nhau. ${lack(s => s.sex, 'giới tính')}`);
+      }
+      if (rules.includes('pair')) {
+        const at = v => SEAT_LEVELS.indexOf(seatLevel(list[v]));
+        const p = pairs.filter(([a, b]) => at(a) !== -1 && at(b) !== -1 && Math.max(at(a), at(b)) >= 2);
+        out.push(`Em Đạt, Chưa đạt có bạn Tốt, Khá ngồi cạnh: ${p.filter(([a, b]) => Math.min(at(a), at(b)) <= 1).length}/${p.length} cặp. ${lack(seatLevel, 'học lực')}`);
+      }
+      return out;
+    }
+
+    // ---- Khung thông tin lớp in trên sơ đồ ----
+    const SEAT_NOTES = [
+      [['gvcn', 'GVCN', 'Họ và tên'], ['head', 'Lớp trưởng', 'Họ và tên', 1], ['study', 'Lớp phó học tập', 'Họ và tên', 1]],
+      [['total', 'Sĩ số'], ['boys', 'Nam'], ['girls', 'Nữ'], ['stay', 'Bán trú'], ['home', 'Không bán trú']]
+    ];
+    // Số nào đếm được từ danh sách thì điền sẵn, chưa đủ dữ liệu thì để dòng chấm
+    function seatNotes() {
+      const list = info.roster ? info.roster.list : [], n = list.length, sum = f => list.filter(f).length;
+      const sexed = n && list.every(s => s.sex), stay = sum(s => s.board), auto = {
+        total: n || '', boys: sexed ? sum(s => s.sex === 'Nam') : '', girls: sexed ? sum(s => s.sex === 'Nữ') : '', stay: stay || '', home: stay ? n - stay : ''
+      };
+      const mine = (info.seat && info.seat.note) || {}, all = { ...auto };
+      Object.keys(mine).forEach(k => { if (mine[k]) all[k] = mine[k]; });
+      // GV sửa một số thì số còn lại tính theo sĩ số
+      [['boys', 'girls'], ['stay', 'home']].forEach(([a, b]) => [[a, b], [b, a]].forEach(([x, y]) => {
+        if (/^\d+$/.test(mine[x] || '') && !mine[y] && +all.total >= +mine[x]) all[y] = all.total - mine[x];
+      }));
+      return all;
+    }
+    const seatBlank = () => info.seatKind === 'blank';
+    const seatClass = () => (seatBlank() ? '' : ((info.seat && info.seat.note) || {}).cls || infoClass());
+    // Sơ đồ đang hiện: loại trống thì không có tên nào, mọi mục để dòng chấm cho GV viết tay
+    function seatView() {
+      const { rows, tables, per } = info.seat;
+      return seatBlank()
+        ? { cfg: { ...info.seat, seats: Array.from({ length: rows }, () => Array(tables * per).fill(null)), left: [] }, opts: { blank: true, notes: {} } }
+        : { cfg: info.seat, opts: { cls: seatClass(), notes: seatNotes() } };
+    }
+    function seatStrip(A, notes, blank) {
+      const X = 75, Y = 160, W = 1450, H = 92, [fill, ink] = blank || A.seat.note ? ['#FFFFFF', '#1A1A1A'] : [A.seat.fill, A.seat.text];
+      const say = (x, y, t, size, weight) => `<text x="${x.toFixed(1)}" y="${y}" font-size="${size}" fill="${ink}" font-family="${A.font}" font-weight="${weight}">${esc(t)}</text>`;
+      return artRect(X, Y, W, H, 10, fill, A.desk[2] === '#FFFFFF' ? A.desk[0] : A.desk[2], 2) + SEAT_NOTES.map((cells, r) => {
+        const share = r ? [1, 1, 1, 1.1, 1.4] : [1, 1, 1.15], all = share.reduce((a, b) => a + b), y = Y + (r ? 78 : 36);
+        let x = X + 18;
+        return cells.map(([k, label], i) => {
+          const w = (W - 36) * share[i] / all, t = label + ':';
+          artPen.font = `600 19px ${A.font}`;
+          const from = x + artPen.measureText(t).width + 9, room = x + w - 16 - from, v = String(notes[k] === undefined ? '' : notes[k]);
+          let size = 21;
+          if (v) for (; size > 10; size--) { artPen.font = `700 ${size}px ${A.font}`; if (artPen.measureText(v).width <= room) break; }
+          const g = say(x, y, t, 19, 600) + (v ? say(from, y, v, size, 700) : artPath(`M${from.toFixed(1)} ${y + 2}H${(from + room).toFixed(1)}`, 'none', ink, 2, 'stroke-dasharray="0.1 7"'));
+          x += w;
+          return g;
+        }).join('');
+      }).join('');
+    }
+
     // ---- Sơ đồ lớp: nhìn từ cuối lớp lên bảng, dãy 1 ở bên trái ----
     const SEAT_MAX = { rows: 8, tables: 12, per: 4 };
-    const seatSet = { rows: 4, tables: 6, per: 2, desk: 'left', door: 'right', style: 0 };
+    const seatSet = { rows: 4, tables: 6, per: 2, desk: 'left', door: 'right', style: 0, rules: ['front', 'mix', 'pair'] };
     let seatPicked = null;
 
     // Chia đều học sinh cho các dãy, trong mỗi dãy xếp từ bàn đầu xuống. seats[dãy][chỗ] = vị trí trong danh sách
@@ -4651,14 +4835,20 @@
         return [...part, ...Array(room - n).fill(null)];
       });
       info.seat.left = order.slice(at);
+      info.seat.auto = false;
       seatPicked = null;
     }
 
     function seatReady() {
-      const n = info.roster.list.length;
-      if (!info.seat) info.seat = { ...seatSet };
+      // Bản cũ lưu dở thì bù thêm mục mới
+      info.seat = { ...seatSet, ...info.seat };
+      if (!info.roster || seatBlank()) return;
+      const { list } = info.roster, n = list.length;
+      // Google Form đã có giới tính thì dùng luôn
+      if (info.form && list.some(s => !s.sex)) infoTable().rows.slice(0, n).forEach(({ v }, i) => { if (!list[i].sex && /^(Nam|Nữ)$/.test(v['hs.sex'] || '')) list[i].sex = v['hs.sex']; });
       const now = [...(info.seat.seats || []).flat(), ...(info.seat.left || [])].filter(v => v !== null);
-      if (now.length !== n) seatFill(Array.from({ length: n }, (_, i) => i));
+      if (now.length === n) return;
+      if (list.some(s => s.sex || s.tall || s.eye || seatLevel(s))) seatSuggest(); else seatFill(list.map((_, i) => i));
     }
 
     // Hai em trùng tên thì ghi thêm số thứ tự để phân biệt
@@ -4670,37 +4860,59 @@
 
     function renderSeat() {
       const box = document.getElementById('seatBox');
-      if (!info.roster) {
+      const blank = seatBlank();
+      if (!info.roster && !blank) {
         box.innerHTML = '<p class="text-sm text-slate-700">Thả danh sách lớp vào ô trên, app xếp chỗ ngồi ngay.</p>';
         return;
       }
       seatReady();
-      const { rows, tables, per, left } = info.seat;
+      const { cfg, opts } = seatView(), { rows, tables, per, left } = cfg;
+      const old = document.getElementById('seatPeople'), scroll = old ? old.scrollTop : 0;
       const num = (k, t) => `<label class="text-sm font-medium text-slate-700">${t}<input type="number" data-seat-set="${k}" min="1" max="${SEAT_MAX[k]}" value="${info.seat[k]}" class="mt-1 block w-full px-2 py-2 text-center font-semibold border border-slate-300 rounded-lg" /></label>`;
       const pick = (k, t, opts) => `<label class="text-sm font-medium text-slate-700">${t}<select data-seat-set="${k}" class="mt-1 block w-full px-2 py-2 border border-slate-300 rounded-lg bg-white">${opts.map(([v, n]) => `<option value="${v}"${info.seat[k] === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
       const spare = (v, i) => `<button type="button" data-seat="x-${i}" aria-pressed="${seatPicked === 'x-' + i}" class="px-3 py-2 text-sm font-semibold rounded-lg border cursor-pointer ${seatPicked === 'x-' + i ? 'bg-amber-200 border-amber-500 text-amber-950' : 'bg-white border-slate-300 text-slate-900'}">${esc(seatName(v))}</button>`;
-      const total = rows * tables * per, n = info.roster.list.length;
+      const total = rows * tables * per, n = blank ? 0 : info.roster.list.length;
+      const field = 'mt-1 block w-full px-2 py-2 border border-slate-300 rounded-lg bg-white', notes = opts.notes, mine = info.seat.note || {};
+      const drop = (i, k, now, all, name) => `<select data-seat-trait="${i}.${k}" aria-label="${name}" class="w-full px-1 py-1 border border-slate-300 rounded bg-white">${['', ...all].map(v => `<option value="${v}"${v === now ? ' selected' : ''}>${v || '...'}</option>`).join('')}</select>`;
+      const tick = (i, k, on, name) => `<input type="checkbox" data-seat-trait="${i}.${k}" aria-label="${name}"${on ? ' checked' : ''} class="w-5 h-5" />`;
+      const people = blank ? '' : `
+        <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
+          <p class="text-sm font-semibold text-slate-900">Luật xếp chỗ (chọn một hoặc nhiều):</p>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">${SEAT_RULES.map(([k, t]) => `<label class="inline-flex items-center gap-2 text-sm text-slate-900"><input type="checkbox" data-seat-rule="${k}"${info.seat.rules.includes(k) ? ' checked' : ''} class="w-5 h-5" />${t}</label>`).join('')}
+            <button id="btnSeatSuggest" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl cursor-pointer">Gợi ý chỗ ngồi</button></div>
+          ${seatReport().map(t => `<p class="text-sm text-slate-700">${t}</p>`).join('')}
+          <details id="seatPeopleBox"${info.seat.open ? ' open' : ''}><summary class="text-sm font-semibold text-teal-800 cursor-pointer">Điền giới tính, chiều cao, cận thị, học lực, bán trú</summary>
+            <p class="mt-1 text-sm text-slate-700">File danh sách có sẵn các cột này thì app tự điền. Điền xong bấm "Gợi ý chỗ ngồi". Cận thị, học lực chỉ dùng để xếp chỗ, không in ra sơ đồ.</p>
+            <div id="seatPeople" class="mt-2 max-h-96 overflow-auto rounded-lg border border-slate-200 bg-white"><table class="w-full text-sm text-slate-900" style="min-width:640px"><thead class="bg-slate-100"><tr>${['STT', 'Họ và tên', 'Giới tính', 'Chiều cao', 'Cận thị', 'Học lực', 'Bán trú'].map(t => `<th class="px-2 py-2 text-left">${t}</th>`).join('')}</tr></thead><tbody>${info.roster.list.map((s, i) => `<tr class="border-t border-slate-100"><td class="px-2 py-1">${i + 1}</td><td class="px-2 py-1 font-medium">${esc(s.name)}</td><td class="px-2 py-1">${drop(i, 'sex', s.sex || '', ['Nam', 'Nữ'], 'Giới tính')}</td><td class="px-2 py-1">${drop(i, 'tall', typeof s.tall === 'number' ? s.tall + ' cm' : s.tall || '', typeof s.tall === 'number' ? [s.tall + ' cm', ...SEAT_TALL] : SEAT_TALL, 'Chiều cao')}</td><td class="px-2 py-1">${tick(i, 'eye', s.eye, 'Cận thị')}</td><td class="px-2 py-1">${drop(i, 'level', seatLevel(s), SEAT_LEVELS, 'Học lực')}</td><td class="px-2 py-1">${tick(i, 'board', s.board, 'Bán trú')}</td></tr>`).join('')}</tbody></table></div>
+          </details>
+        </div>
+        <div><p class="text-sm font-semibold text-slate-900">Thông tin in trên sơ đồ (để trống thì có dòng chấm để viết tay):</p>
+          <div class="mt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">${[['cls', 'Lớp', 'Ví dụ: 9/8'], ...SEAT_NOTES.flat()].map(([k, t, hint, pickName]) => `<label class="text-sm font-medium text-slate-700">${t}<input type="text" data-seat-note="${k}" value="${esc(k === 'cls' ? opts.cls : mine[k] || notes[k] || '')}" placeholder="${hint || ''}"${pickName ? ' list="seatNames"' : ''} class="${field}" /></label>`).join('')}</div>
+          <datalist id="seatNames">${info.roster.list.map(s => `<option value="${esc(s.name)}"></option>`).join('')}</datalist></div>`;
       box.innerHTML = `
         <div class="flex flex-wrap items-center gap-3">
-          <h3 class="text-base font-bold text-slate-900">Sơ đồ lớp${infoClass() ? ' ' + esc(infoClass()) : ''}</h3>
-          <button id="btnSeatReset" type="button" class="px-3 py-2 text-sm font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl cursor-pointer">Xếp lại theo danh sách</button>
+          <h3 class="text-base font-bold text-slate-900">${blank ? 'Sơ đồ lớp để viết tay' : `Sơ đồ lớp${opts.cls ? ' ' + esc(opts.cls) : ''}`}</h3>
+          ${blank ? '' : '<button id="btnSeatReset" type="button" class="px-3 py-2 text-sm font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl cursor-pointer">Xếp lại theo danh sách</button>'}
           <button id="btnSeatExport" type="button" class="sm:ml-auto px-4 py-2 text-sm font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-600 rounded-xl transition cursor-pointer">Xuất Excel</button>
           <button id="btnSeatImage" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition cursor-pointer">Tải ảnh để in</button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">${num('rows', 'Số dãy')}${num('tables', 'Số bàn mỗi dãy')}${num('per', 'Số học sinh mỗi bàn')}${pick('desk', 'Bàn giáo viên', [['left', 'Bên trái'], ['center', 'Ở giữa'], ['right', 'Bên phải']])}${pick('door', 'Cửa lớp', [['left', 'Bên trái'], ['right', 'Bên phải']])}</div>
-        <p class="text-sm text-slate-700">${total} chỗ, ${n} học sinh (nhìn từ cuối lớp lên bảng). <strong>Đổi chỗ:</strong> bấm một em, rồi bấm em kia hoặc chỗ trống.</p>
+        <p class="text-sm text-slate-700">${blank ? `${total} chỗ (nhìn từ cuối lớp lên bảng). Khi in chọn giấy A4, khổ ngang.` : `${total} chỗ, ${n} học sinh (nhìn từ cuối lớp lên bảng). <strong>Đổi chỗ:</strong> bấm một em, rồi bấm em kia hoặc chỗ trống.`}</p>${people}
         <div><p class="text-sm font-semibold text-slate-900">Chọn mẫu:</p><div class="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-3">${seatThumbs().map((svg, i) => `<button type="button" data-seat-style="${i}" aria-pressed="${i === info.seat.style}" class="p-1.5 rounded-xl border-2 cursor-pointer ${i === info.seat.style ? 'border-teal-700 bg-teal-50' : 'border-slate-200 bg-white hover:border-teal-500'}"><span class="block pointer-events-none rounded-lg overflow-hidden" aria-hidden="true">${svg}</span><span class="block pt-1 text-sm font-semibold text-slate-900 pointer-events-none">${i + 1}. ${SEAT_ART[i].name}</span></button>`).join('')}</div></div>
         ${left.length ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><p class="text-sm font-semibold text-rose-800">Thiếu ${left.length} chỗ. Hãy tăng số bàn mỗi dãy. Chưa có chỗ:</p><div class="mt-2 flex flex-wrap gap-2">${left.map(spare).join('')}</div></div>` : ''}
-        <div class="overflow-x-auto rounded-xl border border-slate-200"><div style="min-width:900px">${seatSvg(info.seat.style, info.seat, seatName, { cls: infoClass(), count: n, live: true })}</div></div>`;
+        <div class="overflow-x-auto rounded-xl border border-slate-200"><div style="min-width:900px">${seatSvg(info.seat.style, cfg, seatName, { ...opts, live: !blank })}</div></div>`;
+      const people2 = document.getElementById('seatPeople');
+      if (people2) people2.scrollTop = scroll;
     }
 
     function buildSeatSheet() {
-      const X = XSTYLE, { rows, tables, per, desk, door, seats, left } = info.seat, cls = infoClass();
+      const X = XSTYLE, { rows, tables, per, desk, door, seats, left } = seatView().cfg, { notes, blank: empty } = seatView().opts, cls = seatClass();
+      const say = r => SEAT_NOTES[r].map(([k, t]) => `${t}: ${notes[k] || (r ? '........' : '..............................')}`).join('     ');
       // Cột đầu ghi số bàn, giữa các dãy có lối đi, cột cuối để cửa lớp
       const W = 1 + rows * per + (rows - 1) + 1;
       const colOf = d => 1 + d * (per + 1);
       const blank = () => line('', 0, W);
-      const merges = [span(0, 0, W - 1), span(1, 0, W - 1)];
+      const merges = [span(0, 0, W - 1), span(1, 0, W - 1), span(2, 0, W - 1)];
       const put = (row, r, from, to, text, style) => {
         for (let c = from; c <= to; c++) row[c] = [c === from ? text : '', style];
         if (to > from) merges.push(span(r, from, to));
@@ -4713,8 +4925,8 @@
       put(front, 5, from, Math.min(last, from + wide - 1), 'BÀN GIÁO VIÊN', X.head);
       front[door === 'left' ? 0 : W - 1] = ['CỬA LỚP', X.mark];
       for (let d = 0; d < rows; d++) put(heads, 7, colOf(d), colOf(d) + per - 1, `DÃY ${d + 1}`, X.sumText);
-      const grid = [line(`SƠ ĐỒ LỚP${cls ? ' ' + cls : ''}`, X.title, W), line(`${info.roster.list.length} học sinh · Sơ đồ nhìn từ cuối lớp lên bảng`, X.sub, W), blank(), board, blank(), front, blank(), heads];
-      const heights = { 0: 26, 2: 8, 3: 28, 4: 8, 5: 40, 6: 10, 7: 22 };
+      const grid = [line(`SƠ ĐỒ LỚP${cls ? ' ' + cls : empty ? ' .........' : ''}`, X.title, W), line(say(0), X.sub, W), line(say(1), X.sub, W), board, blank(), front, blank(), heads];
+      const heights = { 0: 26, 1: 22, 2: 22, 3: 28, 4: 8, 5: 40, 6: 10, 7: 22 };
       for (let t = 0; t < tables; t++) {
         const row = blank();
         row[0] = [`Bàn ${t + 1}`, X.plain];
@@ -4738,14 +4950,41 @@
 
     function initSeat() {
       const box = document.getElementById('seatBox');
+      document.getElementById('seatKinds').addEventListener('click', e => {
+        if (!e.target.dataset.seatKind) return;
+        info.seatKind = e.target.dataset.seatKind;
+        seatPicked = null;
+        renderInfo();
+      });
+      box.addEventListener('toggle', e => { if (e.target.id === 'seatPeopleBox') info.seat.open = e.target.open; }, true);
       box.addEventListener('change', e => {
+        const { seatRule, seatTrait, seatNote } = e.target.dataset;
+        const again = sel => { renderSeat(); const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
+        if (seatRule) {
+          info.seat.rules = SEAT_RULES.map(r => r[0]).filter(r => (r === seatRule ? e.target.checked : info.seat.rules.includes(r)));
+          again(`[data-seat-rule="${seatRule}"]`);
+          return;
+        }
+        if (seatTrait) {
+          const [i, key] = seatTrait.split('.'), s = info.roster.list[i], v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+          s[key] = key === 'tall' && / cm$/.test(v) ? parseInt(v, 10) : v;
+          if (key === 'level') s.avg = null;
+          again(`[data-seat-trait="${seatTrait}"]`);
+          return;
+        }
+        if (seatNote) {
+          info.seat.note = { ...info.seat.note, [seatNote]: e.target.value.trim() };
+          again(`[data-seat-note="${seatNote}"]`);
+          return;
+        }
         const k = e.target.dataset.seatSet;
         if (!k) return;
         if (SEAT_MAX[k]) {
           // Đổi số bàn thì giữ thứ tự các em đang ngồi rồi chia lại
-          const order = [...info.seat.seats.flat(), ...info.seat.left].filter(v => v !== null);
+          const order = [...(info.seat.seats || []).flat(), ...(info.seat.left || [])].filter(v => v !== null), auto = info.seat.auto;
           info.seat[k] = Math.min(SEAT_MAX[k], Math.max(1, Math.round(+e.target.value) || 1));
-          seatFill(order);
+          if (order.length && auto) seatSuggest();
+          else if (order.length) seatFill(order);
         } else info.seat[k] = e.target.value;
         renderSeat();
         document.querySelector(`[data-seat-set="${k}"]`).focus({ preventScroll: true });
@@ -4773,23 +5012,36 @@
             const [a, i] = at(seatPicked), [b, j] = at(id);
             [a[i], b[j]] = [b[j], a[i]];
             info.seat.left = info.seat.left.filter(v => v !== null);
+            info.seat.auto = false;
             seatPicked = null;
           }
           renderSeat();
           const again = document.querySelector(`[data-seat="${id}"]`);
           if (again) again.focus({ preventScroll: true });
+        } else if (e.target.id === 'btnSeatSuggest') {
+          if (!info.seat.rules.length) { showToast('Hãy chọn ít nhất một luật xếp chỗ.', 'error'); return; }
+          if (!info.roster.list.some(s => s.sex || s.tall || s.eye || seatLevel(s))) {
+            info.seat.open = true;
+            renderSeat();
+            showToast('Chưa có thông tin học sinh. Hãy điền bảng bên dưới trước.', 'error');
+            return;
+          }
+          // Bấm lần nữa thì ra cách xếp khác
+          info.seat.turn = info.seat.auto ? (info.seat.turn || 0) + 1 : info.seat.turn || 0;
+          seatSuggest();
+          renderSeat();
         } else if (e.target.id === 'btnSeatReset') {
           seatFill(info.roster.list.map((_, i) => i));
           renderSeat();
         } else if (e.target.id === 'btnSeatImage') {
-          const name = `Sơ đồ lớp${infoClass() ? ' ' + infoClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.png';
+          const name = `Sơ đồ lớp${seatBlank() ? ' trống' : seatClass() ? ' ' + seatClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.png';
           downloadSeatImage(name).then(() => showToast(`Đã tải ảnh "${esc(name)}"`, 'success'), err => {
             console.error(err);
             showToast('Có lỗi khi tạo ảnh sơ đồ.', 'error');
           });
         } else if (e.target.id === 'btnSeatExport') {
           try {
-            const name = `Sơ đồ lớp${infoClass() ? ' ' + infoClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.xlsx';
+            const name = `Sơ đồ lớp${seatBlank() ? ' trống' : seatClass() ? ' ' + seatClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.xlsx';
             downloadXlsx(writeStyledXlsx(buildSeatSheet()), name);
             showToast(`Đã xuất file "${esc(name)}"`, 'success');
           } catch (err) {
@@ -4818,16 +5070,16 @@
       document.getElementById('btnInfoSample').addEventListener('click', () => {
         const X = XSTYLE;
         downloadXlsx(writeStyledXlsx([{
-          name: 'Danh sách lớp', freeze: 4, widths: [7, 36, 18], heights: { 0: 26, 1: 40, 3: 24 }, merges: [span(0, 0, 2), span(1, 0, 2)],
+          name: 'Danh sách lớp', freeze: 4, widths: [7, 34, 16, 11, 14, 10, 14, 10], heights: { 0: 26, 1: 40, 3: 24 }, merges: [span(0, 0, 7), span(1, 0, 7)],
           rows: [
-            line('DANH SÁCH LỚP ....', X.title, 3),
-            line('Dán tên học sinh vào cột B theo đúng thứ tự của lớp. Ngày sinh không bắt buộc, chỉ cần khi lớp có hai em trùng tên.', X.note, 3),
-            line('', 0, 3),
-            ['STT', 'Họ và tên học sinh', 'Ngày sinh'].map(t => [t, X.head]),
-            ...Array.from({ length: 50 }, (_, i) => [[i + 1, X.center], ['', X.text], ['', X.center]])
+            line('DANH SÁCH LỚP ....', X.title, 8),
+            line('Dán tên học sinh vào cột B theo đúng thứ tự của lớp. Các cột sau không bắt buộc. Muốn app gợi ý chỗ ngồi thì điền thêm: Nam hoặc Nữ, chiều cao (cm), học lực; em nào cận thị, bán trú thì ghi x.', X.note, 8),
+            line('', 0, 8),
+            ['STT', 'Họ và tên học sinh', 'Ngày sinh', 'Giới tính', 'Chiều cao', 'Cận thị', 'Học lực', 'Bán trú'].map(t => [t, X.head]),
+            ...Array.from({ length: 50 }, (_, i) => [[i + 1, X.center], ['', X.text], ...Array(6).fill(['', X.center])])
           ]
         }]), 'Mẫu danh sách lớp.xlsx');
-        showToast('Đã tải file mẫu. Dán tên học sinh vào, lưu lại rồi thả vào ô 2.', 'success');
+        showToast('Đã tải file mẫu. Dán tên học sinh vào, lưu lại rồi thả vào ô danh sách lớp.', 'success');
       });
       const box = document.getElementById('infoResult');
       box.addEventListener('change', e => {
@@ -5247,7 +5499,8 @@
     // Thông tin in trên kế hoạch, nhớ lại trên máy này cho lần sau
     const PLAN_FIELDS = [
       ['unit', 'Cơ quan cấp trên', 'Ủy ban nhân dân phường ...'], ['school', 'Tên trường', 'Trường THCS ...'], ['place', 'Địa danh (ghi trước ngày tháng)', 'Tên phường, xã'],
-      ['team', 'Tổ chuyên môn', 'Tổ Tiếng Anh'], ['teacher', 'Giáo viên bộ môn', 'Họ và tên'], ['leader', 'Tổ trưởng', 'Họ và tên']
+      ['team', 'Tổ chuyên môn', 'Tổ Tiếng Anh'], ['teacher', 'Giáo viên bộ môn', 'Họ và tên'], ['leader', 'Tổ trưởng', 'Họ và tên'],
+      ['book', 'Tên bộ sách', 'Ví dụ: Kết nối tri thức với cuộc sống', ['Kết nối tri thức với cuộc sống', 'Chân trời sáng tạo', 'Cánh Diều']]
     ];
     const DAY_NAMES = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
     // Học sinh TP.HCM nghỉ Tết; năm khác GV tự điền
@@ -5390,9 +5643,11 @@
       const type = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
       const zip = XLSX.CFB.utils.cfb_new({ fileType: 'zip' });
       const add = (path, xml) => XLSX.CFB.utils.cfb_add(zip, path, new TextEncoder().encode(top + xml));
-      add('/[Content_Types].xml', `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${type}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${type}.styles+xml"/><Override PartName="/word/header1.xml" ContentType="${type}.header+xml"/></Types>`);
+      add('/[Content_Types].xml', `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${type}.document.main+xml"/><Override PartName="/word/settings.xml" ContentType="${type}.settings+xml"/><Override PartName="/word/styles.xml" ContentType="${type}.styles+xml"/><Override PartName="/word/header1.xml" ContentType="${type}.header+xml"/></Types>`);
       add('/_rels/.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/></Relationships>`);
-      add('/word/_rels/document.xml.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${rel}/header" Target="header1.xml"/></Relationships>`);
+      add('/word/_rels/document.xml.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${rel}/header" Target="header1.xml"/><Relationship Id="rId3" Type="${rel}/settings" Target="settings.xml"/></Relationships>`);
+      // Luôn mở ở dạng trang in (Ctrl+Alt+P), không ở dạng web
+      add('/word/settings.xml', `<w:settings ${ns}><w:view w:val="print"/><w:zoom w:percent="100"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`);
       add('/word/styles.xml', `<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`);
       // Số trang ở giữa lề trên, trang đầu không ghi số
       add('/word/header1.xml', `<w:hdr ${ns}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:hdr>`);
@@ -5450,7 +5705,7 @@
         p(`2. Thời gian: ${work.length} tuần, từ ngày ${fullDay(work[0].from)} đến ngày ${fullDay(work[work.length - 1].to)} (hết học kỳ ${until}).`),
         p(`3. Lịch hàng tuần: ${give} giao nội dung tự ôn; ${check} thu bài, kiểm tra và nhận xét.`));
 
-      out.push(h('IV. NỘI DUNG VÀ THỜI KHÓA BIỂU'));
+      out.push(h('IV. NỘI DUNG VÀ THỜI KHÓA BIỂU'), p(`Nội dung ôn tập theo sách giáo khoa môn ${subject} ${g.grade}, bộ sách ${(f.book || '').replace(/^bộ(\s+sách)?\s+/i, '') || dots}.`, { keep: true }));
       const W2 = [750, 1500, 4130, 1400, 1400], dayCell = (d, w) => cell([DAY_NAMES[d.getDay()], shortDay(d)], w);
       out.push(wTable(W2, [wRow(['Tuần', 'Thời gian', 'Nội dung tự ôn', 'Giao bài', 'Kiểm tra, nhận xét'].map((t, i) => cell(t, W2[i], { b: true }, { fill: 'E7EEF7' })), { head: true }),
         ...weeks.map(w => (w.rest
@@ -5510,7 +5765,7 @@
         </section>
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 space-y-3">
           <h3 class="text-base font-bold text-slate-900">Thông tin in trên kế hoạch</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${PLAN_FIELDS.map(([k, t, hint]) => `<label class="text-sm font-medium text-slate-700">${t}<input type="text" data-plan-info="${k}" value="${esc(plan.info[k] || '')}" placeholder="${hint}" class="${input}" /></label>`).join('')}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${PLAN_FIELDS.map(([k, t, hint, picks]) => `<label class="text-sm font-medium text-slate-700">${t}<input type="text" data-plan-info="${k}" value="${esc(plan.info[k] || '')}" placeholder="${hint}"${picks ? ` list="planPick-${k}"` : ''} class="${input}" />${picks ? `<datalist id="planPick-${k}">${picks.map(v => `<option value="${v}"></option>`).join('')}</datalist>` : ''}</label>`).join('')}</div>
           <p class="text-sm text-slate-700">Chỉ nhập một lần, app nhớ trên máy này. Để trống thì file Word có dòng chấm để điền tay.</p>
         </section>
         ${groups.map((g, i) => {
@@ -5606,7 +5861,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-31.6';
+    const APP_VERSION = '2026-12-31.7';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
