@@ -227,6 +227,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <button id="btnStatFromBook" type="button" class="px-3 py-2 text-sm font-semibold text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-xl transition cursor-pointer">Lấy điểm từ Sổ điểm các lớp</button>
       <div id="statChips" class="flex flex-wrap gap-2"></div>
+      <button id="btnStatClear" type="button" class="hidden px-3 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition cursor-pointer">Xóa dữ liệu cũ</button>
     </div>
     <section id="statPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm">
       <div class="px-5 py-4 flex flex-wrap items-center gap-2">
@@ -3593,6 +3594,7 @@
     function renderStats() {
       const has = stats.list.length > 0;
       document.getElementById('btnStatExport').classList.toggle('hidden', !has);
+      document.getElementById('btnStatClear').classList.toggle('hidden', !has);
       document.getElementById('statChips').innerHTML = stats.list.map((c, i) => `
         <span class="inline-flex items-center gap-1 pl-3 pr-1 py-1 text-sm font-semibold text-teal-900 bg-teal-50 border border-teal-200 rounded-xl">${esc(statTitle(c))}
           <button type="button" data-stat-remove="${i}" aria-label="Bỏ lớp ${esc(statTitle(c))}" class="px-2 py-1 text-teal-800 hover:bg-teal-100 rounded-lg cursor-pointer">×</button></span>`).join('');
@@ -3757,6 +3759,13 @@
         });
         renderStats();
         showToast(`Đã lấy ${list.length} lớp từ sổ điểm.`, 'success');
+      });
+      document.getElementById('btnStatClear').addEventListener('click', () => {
+        if (!confirm(`Xóa ${stats.list.length} bảng điểm đang có ở trang Thống kê để làm lại? Sổ điểm các lớp không bị ảnh hưởng.`)) return;
+        stats.list = [];
+        stats.pick = '';
+        renderStats();
+        showToast('Đã xóa dữ liệu cũ ở trang Thống kê.', 'success');
       });
       document.getElementById('statChips').addEventListener('click', e => {
         const i = e.target.dataset.statRemove;
@@ -4156,7 +4165,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-30.2';
+    const APP_VERSION = '2026-12-31.1';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
