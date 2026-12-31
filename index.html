@@ -4054,7 +4054,12 @@
       ['cha.name', 'Họ tên cha'], ['cha.year', 'Năm sinh cha'], ['cha.job', 'Nghề nghiệp cha'], ['cha.phone', 'SĐT cha'],
       ['me.name', 'Họ tên mẹ'], ['me.year', 'Năm sinh mẹ'], ['me.job', 'Nghề nghiệp mẹ'], ['me.phone', 'SĐT mẹ']
     ];
-    const info = { form: null, roster: null, picks: {} };
+    const info = { form: null, roster: null, picks: {}, show: null };
+    // Mục GV chọn để xem và xuất (luôn có họ tên học sinh); chưa chọn gì thì lấy tất cả
+    const INFO_PHONES = ['cha.phone', 'me.phone'];
+    const infoShown = () => INFO_FIELDS.map(f => f[0]).filter(k => k === 'hs.name' || !info.show || info.show.includes(k));
+    const INFO_SHORT = { name: 'Họ và tên', year: 'Năm sinh', job: 'Nghề nghiệp', phone: 'SĐT' };
+    const infoOnlyPhones = () => infoShown().length > 1 && infoShown().every(k => k === 'hs.name' || INFO_PHONES.includes(k));
 
     // Đọc bảng tính thành lưới chữ. Ô ngày ghi dạng năm-tháng-ngày để không nhầm ngày với tháng
     function sheetGrid(ws) {
@@ -4212,7 +4217,7 @@
           if (hit.length === 1) hit[0].answers.push(a); else loose.push(a);
         });
       }
-      const now = new Date().getFullYear();
+      const now = new Date().getFullYear(), shown = infoShown();
       const rows = slots.map((s, i) => {
         // Điền nhiều lần: lấy lần mới nhất, ô nào bỏ trống thì giữ của lần trước
         const v = {};
@@ -4225,7 +4230,7 @@
         if (v['hs.dob'] && !(now - y >= 9 && now - y <= 20)) odd.push('hs.dob');
         ['cha.phone', 'me.phone'].forEach(k => { if (!phoneOk(v[k])) odd.push(k); });
         ['cha.year', 'me.year'].forEach(k => { if (v[k] && !(+v[k] >= 1930 && +v[k] <= now - 15)) odd.push(k); });
-        return { i, v, done, odd, times: s.answers.length };
+        return { i, v, done, odd: odd.filter(k => shown.includes(k)), times: s.answers.length };
       });
       return { rows, loose };
     }
@@ -4316,11 +4321,19 @@
       const free = none.length ? none : rows;
       const msg = (color, html) => `<p class="text-sm text-${color}-800">${html}</p>`;
       const th = 'border border-slate-300 px-2 py-2 bg-slate-100 font-semibold text-slate-900';
+      const shown = infoShown();
+      const of = who => shown.filter(k => k.startsWith(who + '.'));
+      const quick = (id, text, on) => `<button type="button" data-info-quick="${id}" aria-pressed="${on}" class="px-3 py-2 text-sm font-semibold border rounded-xl cursor-pointer ${on ? 'text-white bg-teal-700 border-teal-700' : 'text-teal-900 bg-teal-50 border-teal-200 hover:bg-teal-100'}">${text}</button>`;
       box.innerHTML = columns + `<section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 space-y-3">
         <div class="flex flex-wrap items-center gap-3">
           <h3 class="text-base font-bold text-slate-900">${roster ? `Đã có thông tin ${rows.length - none.length}/${rows.length} học sinh` : `${rows.length} học sinh đã điền`}</h3>
           <button id="btnInfoClear" type="button" class="px-3 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl cursor-pointer">Xóa dữ liệu cũ</button>
           <button id="btnInfoExport" type="button" class="sm:ml-auto px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition cursor-pointer">Xuất Excel</button>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold text-slate-900">Chọn thông tin cần xuất:</span>${quick('all', 'Tất cả', shown.length === INFO_FIELDS.length)}${quick('phone', 'Chỉ SĐT cha, mẹ', infoOnlyPhones() && shown.length === 3)}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4">${INFO_FIELDS.slice(1).map(([k, t]) => `<label class="flex items-center gap-2 py-1.5 text-sm cursor-pointer"><input type="checkbox" data-info-show="${k}" class="w-4 h-4"${shown.includes(k) ? ' checked' : ''} /> ${t}</label>`).join('')}</div>
+          <p class="text-xs text-slate-600">Tích mục nào thì bảng dưới và file Excel chỉ có mục đó. STT và họ tên học sinh luôn có.</p>
         </div>
         ${roster ? '' : msg('amber', '<strong>Chưa có danh sách lớp (ô 2)</strong> nên bảng đang xếp theo thứ tự điền form. Thả danh sách lớp vào thì app xếp lại đúng thứ tự và báo em nào chưa điền.')}
         ${roster && none.length ? msg('rose', `<strong>${none.length} em chưa có thông tin:</strong> ${names(none)}`) : ''}
@@ -4330,30 +4343,36 @@
         ${odd.length ? msg('amber', `<strong>Ô màu vàng</strong> là số điện thoại, ngày sinh hoặc năm sinh có vẻ ghi sai, nên hỏi lại: ${names(odd)}`) : ''}
         ${many.length ? msg('slate', `Điền nhiều lần, app lấy lần mới nhất: ${names(many)}`) : ''}
         <div class="overflow-x-auto"><table class="w-full border-collapse text-sm"><thead>
-          <tr><th rowspan="2" class="${th}">STT</th><th rowspan="2" class="${th}">Họ và tên học sinh</th><th rowspan="2" class="${th}">Ngày sinh</th><th rowspan="2" class="${th}">Giới tính</th><th colspan="4" class="${th}">Cha</th><th colspan="4" class="${th}">Mẹ</th></tr>
-          <tr>${[1, 2].map(() => ['Họ và tên', 'Năm sinh', 'Nghề nghiệp', 'SĐT'].map(t => `<th class="${th}">${t}</th>`).join('')).join('')}</tr></thead>
-          <tbody>${rows.map(r => `<tr class="${r.done ? '' : 'bg-rose-50'}"><td class="border border-slate-200 px-2 py-2 text-center">${r.i + 1}</td>${INFO_FIELDS.map(([k]) => `<td class="border border-slate-200 px-2 py-2 ${/name|job/.test(k) ? 'min-w-[130px]' : 'text-center whitespace-nowrap'} ${k === 'hs.name' ? 'font-semibold' : ''} ${r.odd.includes(k) ? 'bg-amber-200' : ''}">${esc(r.v[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <tr><th rowspan="2" class="${th}">STT</th>${of('hs').map(k => `<th rowspan="2" class="${th}">${{ 'hs.name': 'Họ và tên học sinh', 'hs.dob': 'Ngày sinh', 'hs.sex': 'Giới tính' }[k]}</th>`).join('')}${[['cha', 'Cha'], ['me', 'Mẹ']].map(([w, t]) => (of(w).length ? `<th colspan="${of(w).length}" class="${th}">${t}</th>` : '')).join('')}</tr>
+          <tr>${[...of('cha'), ...of('me')].map(k => `<th class="${th}">${INFO_SHORT[k.split('.')[1]]}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr class="${r.done ? '' : 'bg-rose-50'}"><td class="border border-slate-200 px-2 py-2 text-center">${r.i + 1}</td>${shown.map(k => `<td class="border border-slate-200 px-2 py-2 ${/name|job/.test(k) ? 'min-w-[130px]' : 'text-center whitespace-nowrap'} ${k === 'hs.name' ? 'font-semibold' : ''} ${r.odd.includes(k) ? 'bg-amber-200' : ''}">${esc(r.v[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       </section>`;
     }
 
     function buildInfoSheets() {
-      const X = XSTYLE, W = 12, cls = infoClass();
+      const X = XSTYLE, cls = infoClass();
+      const shown = infoShown(), W = shown.length + 1;
+      const of = who => shown.filter(k => k.startsWith(who + '.'));
+      const nHs = of('hs').length + 1, nCha = of('cha').length, nMe = of('me').length;
+      const wide = { 'hs.name': 27, 'hs.dob': 12, 'hs.sex': 9, name: 24, year: 9, job: 18, phone: 14 };
+      const widths = [6, ...shown.map(k => wide[k] || wide[k.split('.')[1]])];
+      if (W < 5) widths[1] = 34;
+      const pair = (from, n) => (n > 1 ? [span(3, from, from + n - 1)] : []);
       const { rows, loose } = infoTable();
       const cell = (r, k) => {
         const v = r.v[k] || '';
         return [/\.year$/.test(k) && /^\d{4}$/.test(v) ? +v : v, /name|job/.test(k) ? X.wrap : X.center];
       };
       const sheets = [{
-        name: `Thông tin ${cls || 'lớp'}`.replace(/[\\/:*?[\]]+/g, '-').slice(0, 30), landscape: true, tall: true, freeze: 5,
-        widths: [6, 27, 12, 9, 24, 9, 18, 14, 24, 9, 18, 14], heights: { 0: 26, 3: 22, 4: 22 },
-        merges: [span(0, 0, W - 1), span(1, 0, W - 1), ...[0, 1, 2, 3].map(c => span(3, c, c, 4)), span(3, 4, 7), span(3, 8, 11)],
+        name: `Thông tin ${cls || 'lớp'}`.replace(/[\\/:*?[\]]+/g, '-').slice(0, 30), landscape: widths.reduce((a, b) => a + b, 0) > 95, tall: true, freeze: 5, widths, heights: { 0: 26, 3: 22, 4: 22 },
+        merges: [span(0, 0, W - 1), span(1, 0, W - 1), ...Array.from({ length: nHs }, (_, c) => span(3, c, c, 4)), ...pair(nHs, nCha), ...pair(nHs + nCha, nMe)],
         rows: [
-          line(`THÔNG TIN HỌC SINH VÀ PHỤ HUYNH${cls ? ' LỚP ' + cls : ''}`, X.title, W),
+          line(`${infoOnlyPhones() ? 'SỐ ĐIỆN THOẠI PHỤ HUYNH' : 'THÔNG TIN HỌC SINH VÀ PHỤ HUYNH'}${cls ? ' LỚP ' + cls : ''}`, X.title, W),
           line(`Đã có thông tin ${rows.filter(r => r.done).length}/${rows.length} học sinh`, X.sub, W),
           line('', 0, W),
-          ['STT', 'Họ và tên học sinh', 'Ngày sinh', 'Giới tính', 'CHA', '', '', '', 'MẸ', '', '', ''].map(t => [t, X.head]),
-          ['', '', '', '', ...Array(2).fill(['Họ và tên', 'Năm sinh', 'Nghề nghiệp', 'SĐT']).flat()].map(t => [t, X.head]),
-          ...rows.map(r => [[r.i + 1, X.center], ...INFO_FIELDS.map(([k]) => cell(r, k))])
+          ['STT', ...of('hs').map(k => ({ 'hs.name': 'Họ và tên học sinh', 'hs.dob': 'Ngày sinh', 'hs.sex': 'Giới tính' }[k])), ...of('cha').map((_, n) => (n ? '' : 'CHA')), ...of('me').map((_, n) => (n ? '' : 'MẸ'))].map(t => [t, X.head]),
+          [...Array(nHs).fill(''), ...[...of('cha'), ...of('me')].map(k => INFO_SHORT[k.split('.')[1]])].map(t => [t, X.head]),
+          ...rows.map(r => [[r.i + 1, X.center], ...shown.map(k => cell(r, k))])
         ]
       }];
       const label = k => INFO_FIELDS.find(f => f[0] === k)[1];
@@ -4396,7 +4415,14 @@
       });
       const box = document.getElementById('infoResult');
       box.addEventListener('change', e => {
-        const { infoCol, infoPick } = e.target.dataset;
+        const { infoCol, infoPick, infoShow } = e.target.dataset;
+        if (infoShow) {
+          const now = infoShown();
+          info.show = e.target.checked ? [...now, infoShow] : now.filter(k => k !== infoShow);
+          renderInfo();
+          document.querySelector(`[data-info-show="${infoShow}"]`).focus({ preventScroll: true });
+          return;
+        }
         if (infoCol) {
           info.form.map[infoCol] = +e.target.value;
           info.open = true;
@@ -4405,13 +4431,17 @@
         renderInfo();
       });
       box.addEventListener('click', e => {
-        if (e.target.id === 'btnInfoClear') {
+        const { infoQuick } = e.target.dataset;
+        if (infoQuick) {
+          info.show = infoQuick === 'phone' ? INFO_PHONES.slice() : null;
+          renderInfo();
+        } else if (e.target.id === 'btnInfoClear') {
           if (!confirm('Xóa hai file đang mở ở trang này để làm lớp khác? File trong máy không bị ảnh hưởng.')) return;
           Object.assign(info, { form: null, roster: null, picks: {}, open: false });
           renderInfo();
         } else if (e.target.id === 'btnInfoExport') {
           try {
-            const name = `Thông tin lớp chủ nhiệm${infoClass() ? ' ' + infoClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.xlsx';
+            const name = `${infoOnlyPhones() ? 'SĐT phụ huynh lớp' : 'Thông tin lớp chủ nhiệm'}${infoClass() ? ' ' + infoClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.xlsx';
             downloadXlsx(writeStyledXlsx(buildInfoSheets()), name);
             showToast(`Đã xuất file "${esc(name)}"`, 'success');
           } catch (err) {
@@ -4792,7 +4822,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-31.3';
+    const APP_VERSION = '2026-12-31.4';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
