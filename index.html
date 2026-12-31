@@ -153,7 +153,7 @@
         <button id="btnToggleConvert" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition cursor-pointer">Đổi điểm</button>
         <button id="btnToggleGvcn" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm transition cursor-pointer">Nhận xét GVCN</button>
         <button id="btnToggleStats" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-sm transition cursor-pointer">Thống kê</button>
-        <button id="btnToggleInfo" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-xl shadow-sm transition cursor-pointer">Lọc thông tin lớp CN</button>
+        <button id="btnToggleInfo" type="button" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-xl shadow-sm transition cursor-pointer">Tiện ích GVCN</button>
         <button id="btnToggleAdmin" type="button" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl transition cursor-pointer">Quản trị</button>
         <button id="btnResetAll" type="button" class="only-comments inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -251,16 +251,19 @@
   <!-- Lọc thông tin lớp chủ nhiệm từ Google Form -->
   <main id="viewInfo" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
     <div>
-      <h2 class="text-lg font-bold text-slate-900">Lọc thông tin lớp chủ nhiệm</h2>
-      <p class="text-sm text-slate-700">Phụ huynh điền Google Form ai trước ai sau thì file lộn xộn. Thầy cô thả 2 file dưới đây, app xếp lại thành một bảng gọn <strong>đúng thứ tự danh sách lớp</strong>: học sinh, cha, mẹ, năm sinh, nghề nghiệp, số điện thoại.</p>
-      <p class="mt-1 text-sm text-slate-600">File chỉ được đọc ngay trên máy của thầy cô, không gửi đi đâu. Đóng app là thông tin tự xóa, nên nhớ xuất Excel.</p>
+      <h2 class="text-lg font-bold text-slate-900">Tiện ích dành cho GVCN</h2>
+      <div id="infoTabs" class="mt-2 flex flex-wrap gap-2">
+        <button type="button" data-info-tab="filter">Lọc thông tin lớp</button>
+        <button type="button" data-info-tab="seat">Sơ đồ lớp</button>
+      </div>
+      <p id="infoIntro" class="mt-3 text-sm text-slate-700"></p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div class="space-y-2">
+      <div id="infoFormCell" class="space-y-2">
         <label id="infoFormZone" for="infoFormInput" class="block h-40 flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-teal-500 p-4 text-center cursor-pointer transition">
           <span class="text-sm font-bold text-teal-700">1. File câu trả lời Google Form</span>
           <span id="infoFormName" class="mt-1 text-sm font-semibold text-slate-900 break-words"></span>
-          <span class="mt-1 text-xs text-slate-600">Thông tin phụ huynh đã điền. Tốt nhất là Excel (.xlsx) tải từ Google; Word, PDF, .csv, .zip cũng được.</span>
+          <span class="mt-1 text-xs text-slate-600">Excel, .csv, .zip tải từ Google (hoặc Word, PDF).</span>
           <input id="infoFormInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html,.zip" class="hidden" />
         </label>
         <details class="text-sm text-slate-700"><summary class="font-semibold text-teal-800 cursor-pointer">Lấy file này ở đâu?</summary>
@@ -268,15 +271,16 @@
       </div>
       <div class="space-y-2">
         <label id="infoListZone" for="infoListInput" class="block h-40 flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-teal-500 p-4 text-center cursor-pointer transition">
-          <span class="text-sm font-bold text-teal-700">2. Danh sách lớp (để xếp đúng thứ tự)</span>
+          <span id="infoListTitle" class="text-sm font-bold text-teal-700"></span>
           <span id="infoListName" class="mt-1 text-sm font-semibold text-slate-900 break-words"></span>
-          <span class="mt-1 text-xs text-slate-600">File nào có cột "Họ và tên" theo đúng thứ tự lớp cũng được: danh sách lớp, bảng điểm, sổ điểm tổng kết (Excel, Word, PDF).</span>
+          <span class="mt-1 text-xs text-slate-600">File có cột "Họ và tên" xếp đúng thứ tự: danh sách lớp, bảng điểm... (Excel, Word, PDF).</span>
           <input id="infoListInput" type="file" accept=".xlsx,.xls,.csv,.doc,.docx,.pdf,.htm,.html" class="hidden" />
         </label>
-        <p class="text-sm text-slate-700">Chưa có danh sách? <button id="btnInfoSample" type="button" class="font-semibold text-teal-800 underline cursor-pointer">Tải file mẫu</button>, dán tên học sinh vào cột "Họ và tên" theo thứ tự của lớp, lưu lại rồi thả vào đây.</p>
+        <p class="text-sm text-slate-700">Chưa có danh sách? <button id="btnInfoSample" type="button" class="font-semibold text-teal-800 underline cursor-pointer">Tải file mẫu</button>, dán tên học sinh vào rồi thả lên.</p>
       </div>
     </div>
     <div id="infoResult" class="space-y-4"></div>
+    <section id="seatBox" class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 space-y-3"></section>
   </main>
 
   <!-- Quản trị: xóa lớp đã có điểm -->
@@ -2540,7 +2544,7 @@
       document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
       document.getElementById('viewStats').classList.toggle('hidden', view !== 'stats');
       document.getElementById('viewInfo').classList.toggle('hidden', view !== 'info');
-      document.getElementById('btnToggleInfo').textContent = view === 'info' ? back : 'Lọc thông tin lớp CN';
+      document.getElementById('btnToggleInfo').textContent = view === 'info' ? back : 'Tiện ích GVCN';
       document.getElementById('btnToggleStats').textContent = view === 'stats' ? back : 'Thống kê';
       document.getElementById('btnToggleAdmin').textContent = view === 'admin' ? '← Về sổ điểm' : 'Quản trị';
       lockAdmin();
@@ -3800,7 +3804,7 @@
 
     // SheetJS bản miễn phí không ghi được kẻ khung, in đậm: tự thêm kiểu vào file sau khi tạo.
     // sheets: [{ name, rows: [[giá trị, kiểu]], merges, widths, heights, landscape, freeze }]
-    const XSTYLE = { title: 1, sub: 2, head: 3, text: 4, center: 5, score: 6, pct: 7, sumText: 8, sum: 9, sumPct: 10, note: 11, score2: 12, wrap: 13 };
+    const XSTYLE = { title: 1, sub: 2, head: 3, text: 4, center: 5, score: 6, pct: 7, sumText: 8, sum: 9, sumPct: 10, note: 11, score2: 12, wrap: 13, seat: 14, mark: 15, plain: 16 };
     const XSTYLES_XML = (() => {
       const font = (size, extra = '') => `<font>${extra}<sz val="${size}"/><name val="Times New Roman"/><family val="1"/></font>`;
       const side = t => `<${t} style="thin"><color rgb="FF7F7F7F"/></${t}>`;
@@ -3812,7 +3816,7 @@
         + `<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('FFDDEBF7')}${fill('FFE2F0D9')}</fills>`
         + `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left', 'right', 'top', 'bottom'].map(side).join('')}<diagonal/></border></borders>`
         + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        + `<cellXfs count="14"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(0, 2, 0, 0, 'center')}${xf(0, 1, 0, 0, 'center')}${xf(0, 1, 2, 1, 'center', true)}${xf(0, 0, 0, 1, 'left')}${xf(0, 0, 0, 1, 'center')}${xf(164, 0, 0, 1, 'center')}${xf(165, 0, 0, 1, 'center')}${xf(0, 1, 3, 1, 'center')}${xf(0, 1, 3, 1, 'center')}${xf(165, 1, 3, 1, 'center')}${xf(0, 3, 0, 0, 'left', true)}${xf(2, 0, 0, 1, 'center')}${xf(0, 0, 0, 1, 'left', true)}</cellXfs>`
+        + `<cellXfs count="17"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(0, 2, 0, 0, 'center')}${xf(0, 1, 0, 0, 'center')}${xf(0, 1, 2, 1, 'center', true)}${xf(0, 0, 0, 1, 'left')}${xf(0, 0, 0, 1, 'center')}${xf(164, 0, 0, 1, 'center')}${xf(165, 0, 0, 1, 'center')}${xf(0, 1, 3, 1, 'center')}${xf(0, 1, 3, 1, 'center')}${xf(165, 1, 3, 1, 'center')}${xf(0, 3, 0, 0, 'left', true)}${xf(2, 0, 0, 1, 'center')}${xf(0, 0, 0, 1, 'left', true)}${xf(0, 0, 0, 1, 'center', true)}${xf(0, 1, 3, 1, 'center', true)}${xf(0, 3, 0, 0, 'center')}</cellXfs>`
         + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     })();
 
@@ -3836,7 +3840,7 @@
       edit('xl/styles.xml', () => XSTYLES_XML);
       sheets.forEach((sh, i) => edit(`xl/worksheets/sheet${i + 1}.xml`, xml => xml
         .replace(/(<worksheet[^>]*>)(?:<sheetPr[^>]*\/>)?/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>')
-        .replace(/<sheetView [^>]*\/>|<sheetView [^>]*>.*?<\/sheetView>/, `<sheetView workbookViewId="0" showGridLines="0"${i ? '' : ' tabSelected="1"'}><pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView>`)
+        .replace(/<sheetView [^>]*\/>|<sheetView [^>]*>.*?<\/sheetView>/, `<sheetView workbookViewId="0" showGridLines="0"${i ? '' : ' tabSelected="1"'}>${sh.freeze ? `<pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/>` : ''}</sheetView>`)
         .replace(/<c r="([A-Z]+\d+)"(?: s="\d+")?/g, (all, ref) => {
           const { r, c } = XLSX.utils.decode_cell(ref);
           return `<c r="${ref}" s="${(sh.rows[r][c] || [])[1] || 0}"`;
@@ -4054,7 +4058,7 @@
       ['cha.name', 'Họ tên cha'], ['cha.year', 'Năm sinh cha'], ['cha.job', 'Nghề nghiệp cha'], ['cha.phone', 'SĐT cha'],
       ['me.name', 'Họ tên mẹ'], ['me.year', 'Năm sinh mẹ'], ['me.job', 'Nghề nghiệp mẹ'], ['me.phone', 'SĐT mẹ']
     ];
-    const info = { form: null, roster: null, picks: {}, show: null };
+    const info = { form: null, roster: null, picks: {}, show: null, seat: null, tab: 'filter' };
     // Mục GV chọn để xem và xuất (luôn có họ tên học sinh); chưa chọn gì thì lấy tất cả
     const INFO_PHONES = ['cha.phone', 'me.phone'];
     const infoShown = () => INFO_FIELDS.map(f => f[0]).filter(k => k === 'hs.name' || !info.show || info.show.includes(k));
@@ -4281,6 +4285,8 @@
           const roster = await readInfoRoster(file);
           if (!roster) throw new Error('Không thấy cột "Họ và tên" có tên học sinh trong file này.');
           info.roster = roster;
+          // Danh sách mới: xếp chỗ lại từ đầu, giữ số dãy, số bàn đã chọn
+          if (info.seat) Object.assign(info.seat, { seats: null, left: null });
           info.picks = {};
           showToast(`Đã nhận danh sách lớp: ${roster.list.length} học sinh.`, 'success');
         }
@@ -4294,6 +4300,20 @@
     const infoClass = () => (info.roster && info.roster.cls) || '';
 
     function renderInfo() {
+      const seat = info.tab === 'seat';
+      document.querySelectorAll('[data-info-tab]').forEach(b => {
+        const on = b.dataset.infoTab === info.tab;
+        b.setAttribute('aria-pressed', on);
+        b.className = 'px-5 py-3 text-base font-bold rounded-xl transition cursor-pointer border-2 ' + (on ? 'text-white bg-teal-700 border-teal-700' : 'text-slate-700 bg-white border-slate-300 hover:border-teal-500');
+      });
+      document.getElementById('infoFormCell').classList.toggle('hidden', seat);
+      document.getElementById('infoResult').classList.toggle('hidden', seat);
+      document.getElementById('seatBox').classList.toggle('hidden', !seat);
+      document.getElementById('infoListTitle').textContent = seat ? 'Danh sách lớp' : '2. Danh sách lớp (để xếp đúng thứ tự)';
+      document.getElementById('infoIntro').innerHTML = seat
+        ? 'Thả danh sách lớp, chọn số dãy, số bàn và mẫu, rồi tải ảnh để in.'
+        : 'Thả 2 file, app xếp thông tin học sinh, cha, mẹ <strong>đúng thứ tự danh sách lớp</strong>. File chỉ đọc trên máy, đóng app là xóa, nên nhớ xuất Excel.';
+      if (seat) renderSeat();
       const { form, roster } = info;
       document.getElementById('infoFormName').textContent = form ? `✓ ${form.fileName} (${form.rows.length} câu trả lời)` : 'Nhấn chọn hoặc kéo thả file vào đây';
       document.getElementById('infoListName').textContent = roster ? `✓ ${roster.fileName} (${roster.list.length} học sinh)` : 'Nhấn chọn hoặc kéo thả file vào đây';
@@ -4390,8 +4410,381 @@
       return sheets;
     }
 
+    // ---- 10 mẫu sơ đồ lớp, vẽ bằng SVG khổ A4 ngang ----
+    const ART_W = 1600, ART_H = 1131;
+    const artText = (x, y, t, size, fill, font, more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="${font}" text-anchor="middle" ${more}>${esc(t)}</text>`;
+    const artRect = (x, y, w, h, rx, fill, stroke = 'none', sw = 0, more = '') => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${more}/>`;
+    const artDot = (x, y, r, fill, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
+    const artPath = (d, fill, stroke = 'none', sw = 0, more = '') => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+    const artAt = (x, y, body, turn = 0, scale = 1) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${scale})">${body}</g>`;
+    const artMirror = body => body + `<g transform="translate(${ART_W} 0) scale(-1 1)">${body}</g>`;
+    const artFlower = (petal, core) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-15" rx="11" ry="15" fill="${petal}" transform="rotate(${a})"/>`).join('') + artDot(0, 0, 7, core);
+    const artLeaf = (fill, vein) => artPath('M0 0C22 -26 58 -30 92 0C58 30 22 26 0 0Z', fill) + artPath('M6 0H80', 'none', vein, 2);
+    const artStar = fill => artPath('M0 -16L4.5 -5L16 -4.5L7 3L10 15L0 8.5L-10 15L-7 3L-16 -4.5L-4.5 -5Z', fill);
+    const artCloud = fill => `<g fill="${fill}"><circle cx="0" cy="0" r="28"/><circle cx="34" cy="-14" r="36"/><circle cx="74" cy="-2" r="30"/><rect x="-26" y="0" width="128" height="28" rx="14"/></g>`;
+    const artWave = (y, h, fill) => { let d = `M0 ${y}`; for (let x = 0; x < ART_W; x += 160) d += `q40 ${-h} 80 0t80 0`; return artPath(d + `V${ART_H}H0Z`, fill); };
+    // Vị trí rải sao, bọt nước cố định để lần nào vẽ cũng giống nhau
+    const artScatter = (n, fn) => Array.from({ length: n }, (_, i) => fn((i * 397 + 53) % ART_W, (i * 211 + 37) % ART_H, i)).join('');
+    const SANS = "'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", // Chỉ dùng phông viết đủ dấu tiếng Việt (Georgia, Comic Sans thiếu Ồ, Ơ, Ư)
+      SERIF = "Cambria, 'Times New Roman', serif", HAND = "'Segoe Print', 'Trebuchet MS', Tahoma, sans-serif";
+    const RAIN = [['#FFD6DC', '#B4233C'], ['#FFE3C2', '#9A4A00'], ['#FFF2B3', '#7A5B00'], ['#D3F3D0', '#1F6B2A'], ['#CDEBFF', '#0B5B8C'], ['#DDD9FF', '#4A3BA8'], ['#F6D5F5', '#8A2F86'], ['#D5F3EE', '#0F665B']];
+
+    const SEAT_ART = [
+      {
+        name: 'Hoa đào', font: SERIF, title: '#A32146', sub: '#7A3B4B', label: '#A32146',
+        bg: () => artRect(0, 0, ART_W, ART_H, 0, '#FFF4F1') + artRect(22, 22, ART_W - 44, ART_H - 44, 26, 'none', '#F2B3BF', 3),
+        decor: () => artMirror(artPath('M0 118C90 112 150 84 214 40M96 104C120 74 126 52 124 26M160 78C196 84 226 82 262 66', 'none', '#7B4A3A', 7)
+          + [[60, 108, 1.1], [122, 28, 1.2], [168, 72, 1], [214, 38, 1.3], [262, 64, .9], [100, 66, .7]].map(([x, y, k], i) => artAt(x, y, artFlower(i % 2 ? '#F7A1B5' : '#F27C98', '#FFD75E'), i * 25, k)).join('')
+          + [[70, 1070], [190, 1086], [330, 1074], [520, 1088], [700, 1076]].map(([x, y], i) => artAt(x, y, artFlower('#F7A1B5', '#FFD75E'), i * 31, .62)).join('')),
+        board: ['#8E2B47', '#FFFFFF', '#F2B3BF'], desk: ['#FFD9E0', '#7A1B36', '#D9607F'], door: ['#FFE9B8', '#6B4300', '#D79B2B'],
+        table: (d, x, y, w, h) => artRect(x, y, w, h, 20, '#F9BCC8', '#E58CA0', 2), seat: { fill: '#FFFDFC', text: '#4A1525', rx: 14 }
+      },
+      {
+        name: 'Bảng phấn', font: HAND, title: '#FFFFFF', sub: '#E6EFD9', label: '#FFE27A',
+        bg: () => artRect(0, 0, ART_W, ART_H, 0, '#8A5A33') + artRect(8, 8, ART_W - 16, ART_H - 16, 6, 'none', '#6B4323', 6) + artRect(30, 30, ART_W - 60, ART_H - 60, 6, '#24493A') + artScatter(26, (x, y, i) => `<ellipse cx="${60 + x * .92}" cy="${60 + y * .9}" rx="${60 + i % 5 * 18}" ry="14" fill="#FFFFFF" opacity=".025"/>`),
+        decor: () => artAt(140, 98, artPath('M-40 26L0 -34L40 26Z', 'none', '#FFFFFF', 4) + artText(0, 18, 'x²', 28, '#FFE27A', HAND)) + artAt(270, 84, artStar('none').replace('stroke="none"', 'stroke="#FFB3C1"').replace('stroke-width="0"', 'stroke-width="3"'), 12, 1.4)
+          + artAt(1330, 86, artPath('M-34 0A34 34 0 1 1 34 0A34 34 0 1 1 -34 0M-34 0H34M0 -34V34M-28 -18Q0 -6 28 -18M-28 18Q0 6 28 18', 'none', '#9ED8FF', 3)) + artAt(1452, 90, artPath('M0 26C-46 -4 -24 -40 0 -16C24 -40 46 -4 0 26Z', 'none', '#FFB3C1', 4))
+          + artRect(1320, 1076, 90, 14, 5, '#FFFFFF') + artRect(1424, 1076, 60, 14, 5, '#FFE27A') + artRect(120, 1070, 130, 22, 4, '#C98B52') + artRect(120, 1084, 130, 12, 2, '#E9E3D5'),
+        board: ['#17332A', '#FFFFFF', '#E9E3D5'], desk: ['#1D3D31', '#FFE27A', '#FFE27A'], door: ['#1D3D31', '#9ED8FF', '#9ED8FF'],
+        table: (d, x, y, w, h) => artRect(x, y, w, h, 10, 'none', '#FFFFFF', 3, 'stroke-dasharray="16 5 28 4"'), seat: { fill: '#2F5A49', text: '#FFFFFF', rx: 6 }
+      },
+      {
+        name: 'Đại dương', font: SANS, title: '#FFFFFF', sub: '#FFFFFF', label: '#063B5C',
+        bg: () => '<defs><linearGradient id="artSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B5E8E"/><stop offset=".22" stop-color="#5DB7DC"/><stop offset="1" stop-color="#C9EFF5"/></linearGradient></defs>' + artRect(0, 0, ART_W, ART_H, 0, 'url(#artSea)'),
+        decor: () => artScatter(30, (x, y, i) => artDot(x, y, 5 + i % 5 * 4, 'none', 'stroke="#FFFFFF" stroke-width="2.5" opacity=".5"'))
+          + [[180, 88, '#FFB03A', 1.25], [330, 60, '#FF7F6B', .8], [1300, 66, '#FFD84D', .85], [1450, 96, '#FF7F6B', 1.2]].map(([x, y, c, k], i) => artAt(x, y, artPath('M-46 0C-20 -34 24 -30 44 0C24 30 -20 34 -46 0Z', c) + artPath('M38 0L72 -24V24Z', c) + artDot(-24, -6, 6, '#FFFFFF') + artDot(-25, -6, 3, '#12324A') + artPath('M0 -22Q12 0 0 22', 'none', '#FFFFFF', 4), 0, i > 1 ? -k : k)).join('')
+          + artWave(1080, 26, '#2E93BF') + artWave(1100, 20, '#0B5E8E') + artAt(110, 1120, artPath('M0 0C-20 -40 14 -54 0 -96M22 0C40 -30 10 -46 28 -76', 'none', '#1F8A63', 11)) + artAt(1480, 1120, artPath('M0 0C-20 -40 14 -54 0 -96M-24 0C-40 -30 -10 -46 -28 -76', 'none', '#1F8A63', 11)),
+        board: ['#063B5C', '#FFFFFF', '#FFFFFF'], desk: ['#FFE7A3', '#5A3B00', '#E0A82E'], door: ['#FFFFFF', '#0A4F78', '#0A4F78'],
+        table: (d, x, y, w, h) => artRect(x, y + 5, w, h, 26, '#0B5E8E', 'none', 0, 'opacity=".25"') + artRect(x, y, w, h, 26, '#1E7FAE'), seat: { fill: '#F4FCFF', text: '#083A57', rx: 20 }
+      },
+      {
+        name: 'Vũ trụ', font: SANS, title: '#FFFFFF', sub: '#CFD6FF', label: '#FFD86B',
+        bg: () => '<defs><radialGradient id="artSpace" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#33307A"/><stop offset="1" stop-color="#0C0E2B"/></radialGradient></defs>' + artRect(0, 0, ART_W, ART_H, 0, 'url(#artSpace)') + artScatter(150, (x, y, i) => artDot(x, y, 1 + i % 3, '#FFFFFF', `opacity="${.35 + i % 4 * .15}"`)),
+        decor: () => artAt(170, 92, artDot(0, 0, 46, '#F2A65A') + artPath('M-44 -12Q0 6 45 -8M-40 20Q0 34 38 24', 'none', '#D9803A', 8) + `<ellipse cx="0" cy="2" rx="82" ry="17" fill="none" stroke="#FFE1A8" stroke-width="7" transform="rotate(-16)"/>`) + artAt(330, 56, artStar('#FFD86B'), 10, 1.2)
+          + artAt(1430, 92, artPath('M0 -58C28 -30 28 14 18 38H-18C-28 14 -28 -30 0 -58Z', '#F4F6FF') + artPath('M-20 8L-42 42L-16 36ZM20 8L42 42L16 36Z', '#F0566E') + artDot(0, -12, 11, '#57B8F0', 'stroke="#27306B" stroke-width="4"') + artPath('M-11 42Q0 86 11 42Z', '#FFB03A'), 32) + artAt(1290, 62, artDot(0, 0, 24, '#7FD6C2') + artDot(-7, -6, 6, '#4FAF9A') + artDot(9, 7, 4, '#4FAF9A'))
+          + artDot(800, 1560, 500, '#4A4796', 'opacity=".75"') + artAt(420, 1096, artStar('#FFD86B'), 0, .8) + artAt(1180, 1100, artStar('#FFD86B'), 20, .8),
+        board: ['#171A45', '#FFFFFF', '#8FA0FF'], desk: ['#FFD86B', '#2B2350', '#FFFFFF'], door: ['#7FD6C2', '#0D3B32', '#FFFFFF'],
+        table: (d, x, y, w, h) => artRect(x, y, w, h, 24, '#1B1E50', ['#FF8FA6', '#FFC65C', '#7FE0C4', '#7DB9FF', '#C6A1FF', '#FF9FE0', '#B9E66B', '#8FE7F2'][d % 8], 4), seat: { fill: '#EEF0FF', text: '#1B1E50', rx: 18 }
+      },
+      {
+        name: 'Rừng xanh', font: SERIF, title: '#23512F', sub: '#3F5D3A', label: '#23512F',
+        bg: () => artRect(0, 0, ART_W, ART_H, 0, '#F1F6E4'),
+        decor: () => artMirror([[0, 0, 28, 2, '#3E8A4E'], [0, 40, 4, 1.9, '#69AE5B'], [60, 0, 58, 1.6, '#2F6E3F'], [120, 0, 24, 1.7, '#8CC26A'], [0, 100, -18, 1.4, '#2F6E3F'], [0, 190, 24, .7, '#69AE5B']].map(([x, y, a, k, c]) => artAt(x, y, artLeaf(c, '#E3F0C9'), a, k)).join(''))
+          + artPath(`M0 1096Q400 1060 800 1092T1600 1086V${ART_H}H0Z`, '#A9CF86') + [60, 150, 1450, 1540].map((x, i) => artAt(x, 1112, artRect(-6, -22, 12, 26, 2, '#7A5230') + artPath('M0 -92L32 -20H-32Z', i % 2 ? '#3E8A4E' : '#2F6E3F'), 0, .72)).join('')
+          + [420, 760, 1160].map((x, i) => artAt(x, 1112, artRect(-6, -16, 12, 18, 5, '#FFF7E6') + artPath('M-22 -14C-22 -44 22 -44 22 -14Z', '#D9503F') + artDot(-8, -26, 4, '#FFFFFF') + artDot(8, -24, 4, '#FFFFFF'), 0, .9 + i * .1)).join(''),
+        board: ['#2B5A38', '#FFFFFF', '#8A5A33'], desk: ['#C98B52', '#2E1A08', '#7A5230'], door: ['#8A5A33', '#FFFFFF', '#5E3B1E'],
+        table: (d, x, y, w, h) => artRect(x, y, w, h, 9, '#B97B45', '#7A5230', 3) + artPath(`M${x + 12} ${y + 4}H${x + w - 14}M${x + 20} ${y + h - 4}H${x + w - 26}`, 'none', '#8F5C30', 2), seat: { fill: '#FFF9EA', text: '#2A3A1B', rx: 6 }
+      },
+      {
+        name: 'Cầu vồng', font: HAND, title: '#5A3FA0', sub: '#5B5470', label: '#5A3FA0',
+        bg: () => '<defs><linearGradient id="artSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDF1FF"/><stop offset="1" stop-color="#FFF8FB"/></linearGradient></defs>' + artRect(0, 0, ART_W, ART_H, 0, 'url(#artSky)'),
+        decor: () => ['#F2637E', '#FF9F4A', '#FFD84D', '#6FCF7C', '#58B5F0', '#9A83E8'].map((c, i) => artPath(`M${60 + i * 13} 146A${130 - i * 13} ${116 - i * 13} 0 0 1 ${320 - i * 13} 146`, 'none', c, 13)).join('') + artAt(44, 134, artCloud('#FFFFFF'), 0, .72) + artAt(284, 134, artCloud('#FFFFFF'), 0, .72)
+          + artAt(1420, 88, Array.from({ length: 12 }, (_, i) => artPath('M0 -52V-68', 'none', '#FFB52E', 8, `transform="rotate(${i * 30})"`)).join('') + artDot(0, 0, 42, '#FFD84D') + artDot(-13, -6, 5, '#6B4300') + artDot(13, -6, 5, '#6B4300') + artPath('M-15 9Q0 24 15 9', 'none', '#6B4300', 4)) + artAt(1268, 74, artCloud('#FFFFFF'), 0, .6)
+          + [90, 480, 900, 1330].map((x, i) => artAt(x, 1092, artCloud('#E3EEFC'), 0, .8 + i % 2 * .2)).join(''),
+        board: ['#5A3FA0', '#FFFFFF', '#FFFFFF'], desk: ['#FFE59A', '#5C4300', '#F2B53A'], door: ['#C9F2CF', '#17592A', '#58B56A'],
+        table: (d, x, y, w, h) => artRect(x, y, w, h, 24, RAIN[d % 8][0], RAIN[d % 8][1], 2.5), seat: { fill: '#FFFFFF', text: '#33294D', rx: 17 }, labels: d => RAIN[d % 8][1]
+      },
+      {
+        name: 'Trang vở', font: HAND, title: '#1D3F8A', sub: '#4A4A55', label: '#B3261E',
+        bg: () => artRect(0, 0, ART_W, ART_H, 0, '#FFFEF8') + Array.from({ length: 28 }, (_, i) => artPath(`M0 ${40 + i * 40}H${ART_W}`, 'none', '#CFE0F3', 2)).join('') + artPath(`M46 0V${ART_H}`, 'none', '#F08A8A', 3) + Array.from({ length: 9 }, (_, i) => artDot(22, 70 + i * 124, 11, '#DDE3EA')).join(''),
+        decor: () => artAt(190, 88, artRect(-90, -11, 140, 22, 3, '#FFC93C') + artPath('M50 -11L86 0L50 11Z', '#F4D9B0') + artPath('M74 -4L86 0L74 4Z', '#333333') + artRect(-104, -11, 18, 22, 5, '#F07C8C'), -18) + artAt(1420, 90, artRect(-86, -17, 172, 34, 4, '#8ED1C6') + Array.from({ length: 15 }, (_, i) => artPath(`M${-76 + i * 11} -17v${i % 5 ? 9 : 16}`, 'none', '#1F5F55', 2)).join(''), 10)
+          + artAt(1270, 66, artStar('#F07C8C'), 12, 1.1) + artAt(340, 62, artStar('#58B5F0'), -8, 1.1) + artPath('M560 116Q800 128 1040 114', 'none', '#F07C8C', 5),
+        board: ['#FFFFFF', '#1D3F8A', '#1D3F8A'], desk: ['#FFE27A', '#4A3700', '#D9AE1F'], door: ['#D8F0D2', '#1E5A2B', '#5CA869'],
+        table: () => '', seat: { note: true, text: '#2B2B33', rx: 3 }
+      },
+      {
+        name: 'Hoa sen', font: SERIF, title: '#F6D98B', sub: '#FBEBC4', label: '#F6D98B',
+        bg: () => artRect(0, 0, ART_W, ART_H, 0, '#7D1522') + [560, 470, 380, 290, 200].map((r, i) => artDot(800, 640, r, 'none', `stroke="#F6D98B" stroke-width="${i % 2 ? 2 : 6}" stroke-dasharray="${i % 2 ? '3 14' : '22 10'}" opacity=".16"`)).join('') + artRect(20, 20, ART_W - 40, ART_H - 40, 4, 'none', '#E2BB5C', 5) + artRect(32, 32, ART_W - 64, ART_H - 64, 4, 'none', '#E2BB5C', 1.5),
+        decor: () => artMirror(artAt(190, 128, [-64, 64, -38, 38, 0].map((a, i) => artPath('M0 0C-24 -30 -16 -66 0 -84C16 -66 24 -30 0 0Z', ['#E98AA0', '#E98AA0', '#F3A9B9', '#F3A9B9', '#FAD0D8'][i], '#B9425E', 2, `transform="rotate(${a})"`)).join('') + artPath('M-72 6Q0 26 72 6', 'none', '#E2BB5C', 5)) + artPath('M36 92V36H92M36 1039V1095H92', 'none', '#E2BB5C', 9) + artPath('M54 74V54H74M54 1057V1077H74', 'none', '#E2BB5C', 5)),
+        board: ['#4C0B14', '#F6D98B', '#E2BB5C'], desk: ['#F6D98B', '#5A0F1A', '#FFFFFF'], door: ['#1F5B4A', '#FFFFFF', '#E2BB5C'],
+        table: (d, x, y, w, h) => artRect(x, y, w, h, 4, '#E2BB5C') + artRect(x + 3, y + 3, w - 6, h - 6, 2, '#A02435'), seat: { fill: '#FFF8E8', text: '#4C0B14', rx: 2 }
+      },
+      {
+        name: 'Hình khối', font: SANS, title: '#16161D', sub: '#3B3B45', label: '#16161D',
+        bg: () => artRect(0, 0, ART_W, ART_H, 0, '#FBF3E4'),
+        decor: () => artDot(0, 0, 150, '#E4432F') + artPath('M150 0H300V150A150 150 0 0 1 150 0Z', '#2456C7') + artRect(312, 0, 56, 56, 0, '#F6B91C') + artPath('M1600 0V150H1450Z', '#F6B91C') + artDot(1370, 66, 48, 'none', 'stroke="#16161D" stroke-width="16"') + artRect(1240, 0, 50, 98, 0, '#1C8C6E')
+          + [0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => artDot(1490 + c * 20, 1064 + r * 18, 4, '#16161D')).join('')).join('') + artPath(`M0 ${ART_H}V1062L92 ${ART_H}Z`, '#2456C7') + artRect(110, 1104, 330, 12, 0, '#16161D') + artPath('M700 1112l26 -28l26 28l26 -28l26 28l26 -28l26 28', 'none', '#E4432F', 8),
+        board: ['#16161D', '#FFFFFF', '#16161D'], desk: ['#F6B91C', '#16161D', '#16161D'], door: ['#1C7A60', '#FFFFFF', '#16161D'],
+        table: (d, x, y, w, h) => artRect(x + 6, y + 6, w, h, 0, '#16161D') + artRect(x, y, w, h, 0, ['#E4432F', '#2456C7', '#F6B91C', '#1C8C6E'][d % 4], '#16161D', 3), seat: { fill: '#FFFFFF', text: '#16161D', rx: 0 }
+      },
+      {
+        name: 'Thanh lịch', font: SERIF, title: '#1A1A1A', sub: '#555555', label: '#1A1A1A',
+        bg: () => artRect(0, 0, ART_W, ART_H, 0, '#FFFFFF'),
+        decor: () => artMirror(artPath('M70 78H480M70 86H430', 'none', '#1A1A1A', 1.5) + artPath('M480 68L490 78L480 88L470 78Z', '#1A1A1A')) + artPath('M70 1086H1530', 'none', '#1A1A1A', 1.5) + artPath('M800 1076L810 1086L800 1096L790 1086Z', '#1A1A1A'),
+        board: ['#FFFFFF', '#1A1A1A', '#1A1A1A'], desk: ['#FFFFFF', '#1A1A1A', '#1A1A1A'], door: ['#FFFFFF', '#1A1A1A', '#1A1A1A'],
+        table: (d, x, y, w, h) => artRect(x, y, w, h, 0, '#FFFFFF', '#1A1A1A', 1.5), seat: { fill: '#FFFFFF', text: '#1A1A1A', rx: 0, split: true }
+      }
+    ];
+
+    // Chọn cỡ chữ lớn nhất mà tên vẫn nằm gọn trong chỗ ngồi
+    const artPen = document.createElement('canvas').getContext('2d');
+    const artFits = new Map();
+    function artFit(name, w, h, font) {
+      const key = [name, w | 0, h | 0, font].join('|');
+      if (artFits.has(key)) return artFits.get(key);
+      let best = null;
+      for (let size = 25; size >= 9 && !best; size--) {
+        artPen.font = `600 ${size}px ${font}`;
+        const lines = [];
+        name.split(' ').forEach(word => {
+          const last = lines[lines.length - 1];
+          if (last && artPen.measureText(last + ' ' + word).width <= w) lines[lines.length - 1] = last + ' ' + word;
+          else lines.push(word);
+        });
+        if ((lines.length * size * 1.18 <= h && lines.every(l => artPen.measureText(l).width <= w)) || size === 9) best = { size, lines };
+      }
+      artFits.set(key, best);
+      return best;
+    }
+
+    // cfg: { rows, tables, per, desk, door, seats }, nameAt(vị trí) trả về tên
+    function seatSvg(style, cfg, nameAt, { cls = '', count = 0, live = false } = {}) {
+      const A = SEAT_ART[style] || SEAT_ART[0], { rows, tables, per, desk, door, seats } = cfg;
+      const aisle = rows > 5 ? 20 : 36, gap = tables > 8 ? 8 : 14, pad = A.seat.split || A.seat.note ? 0 : 8, inner = A.seat.split ? 0 : 7;
+      const w = Math.min((1450 - aisle * (rows - 1)) / rows, per * 210), h = Math.min((738 - gap * (tables - 1)) / tables, 124);
+      const x0 = 800 - (w * rows + aisle * (rows - 1)) / 2, y0 = 316;
+      const box = (x, y, bw, bh, [fill, text, stroke], t, size, rx) => artRect(x, y, bw, bh, rx, fill, stroke, 3) + artText(x + bw / 2, y + bh / 2 + size * .35, t, size, text, A.font, 'font-weight="700" letter-spacing="1"');
+      const doorX = door === 'left' ? 70 : 1400;
+      const shift = desk === door ? 150 : 0;
+      const deskX = desk === 'center' ? 680 : desk === 'left' ? 75 + shift : 1285 - shift;
+      const body = seats.map((list, d) => {
+        const x = x0 + d * (w + aisle);
+        const label = artText(x + w / 2, 302, `DÃY ${d + 1}`, 20, A.labels ? A.labels(d) : A.label, A.font, 'font-weight="700" letter-spacing="2"');
+        return label + Array.from({ length: tables }, (_, t) => {
+          const y = y0 + t * (h + gap), sw = (w - pad * 2 - inner * (per - 1)) / per;
+          return A.table(d, x, y, w, h) + list.slice(t * per, t * per + per).map((v, k) => {
+            const i = t * per + k, id = `${d}-${i}`, name = nameAt(v), on = live && seatPicked === id;
+            const sx = x + pad + k * (sw + inner), sy = y + pad, sh = h - pad * 2, S = A.seat;
+            const fill = on ? '#FFD24A' : S.note ? ['#FFF1A8', '#FFD3DA', '#CFEAFF', '#D6F2CF'][(d + t + k) % 4] : S.fill;
+            let g = S.note ? artRect(sx + 3, sy + 4, sw, sh, 3, '#000000', 'none', 0, 'opacity=".12"') : '';
+            g += artRect(sx, sy, sw, sh, S.rx, fill, on ? '#B45309' : S.split ? '#1A1A1A' : 'none', on ? 4 : S.split ? .75 : 0);
+            if (S.note) g += artRect(sx + sw / 2 - 22, sy - 6, 44, 13, 1, '#E9DFC8', 'none', 0, 'opacity=".9"');
+            if (name) {
+              const { size, lines } = artFit(name, sw - 10, sh - (S.note ? 14 : 6), A.font);
+              const top = sy + sh / 2 - (lines.length - 1) * size * .59 + size * .34 + (S.note ? 3 : 0);
+              g += lines.map((l, n) => artText(sx + sw / 2, (top + n * size * 1.18).toFixed(1), l, size, on ? '#3B2300' : S.text, A.font, 'font-weight="600"')).join('');
+            }
+            const turn = S.note ? ` transform="rotate(${[-1.3, 1, -.6, 1.4][(d * 2 + t + k) % 4]} ${(sx + sw / 2).toFixed(1)} ${(sy + sh / 2).toFixed(1)})"` : '';
+            return live ? `<g data-seat="${id}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(name || 'Chỗ trống')}" style="cursor:pointer"${turn}>${g}</g>` : `<g${turn}>${g}</g>`;
+          }).join('');
+        }).join('');
+      }).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_W} ${ART_H}" class="block w-full h-auto">${A.bg()}${A.decor()}`
+        + artText(800, 84, `SƠ ĐỒ LỚP${cls ? ' ' + cls : ''}`, 50, A.title, A.font, 'font-weight="700" letter-spacing="3"')
+        + (count ? artText(800, 116, `${count} học sinh`, 21, A.sub, A.font) : '')
+        + box(560, 140, 480, 44, A.board, 'BẢNG', 22, 6) + box(deskX, 206, 240, 58, A.desk, 'BÀN GIÁO VIÊN', 20, 8)
+        + box(doorX, 196, 130, 72, A.door, 'CỬA LỚP', 19, 6) + artDot(door === 'left' ? doorX + 117 : doorX + 13, 256, 4.5, A.door[1])
+        + body + '</svg>';
+    }
+
+    let artThumbs = null;
+    function seatThumbs() {
+      const demo = { rows: 3, tables: 6, per: 2, desk: 'left', door: 'right', seats: Array(3).fill(Array(12).fill(null)) };
+      if (!artThumbs) artThumbs = SEAT_ART.map((_, i) => seatSvg(i, demo, () => ''));
+      return artThumbs;
+    }
+
+    function downloadSeatImage(name) {
+      const svg = seatSvg(info.seat.style, info.seat, seatName, { cls: infoClass(), count: info.roster.list.length })
+        .replace('<svg ', `<svg width="${ART_W * 2}" height="${ART_H * 2}" `);
+      const img = new Image();
+      return new Promise((resolve, reject) => {
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = ART_W * 2;
+          canvas.height = ART_H * 2;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => {
+            if (!blob) { reject(new Error('Không tạo được ảnh')); return; }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            resolve();
+          }, 'image/png');
+        };
+        img.onerror = () => reject(new Error('Không vẽ được sơ đồ'));
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    }
+
+    // ---- Sơ đồ lớp: nhìn từ cuối lớp lên bảng, dãy 1 ở bên trái ----
+    const SEAT_MAX = { rows: 8, tables: 12, per: 4 };
+    const seatSet = { rows: 4, tables: 6, per: 2, desk: 'left', door: 'right', style: 0 };
+    let seatPicked = null;
+
+    // Chia đều học sinh cho các dãy, trong mỗi dãy xếp từ bàn đầu xuống. seats[dãy][chỗ] = vị trí trong danh sách
+    function seatFill(order) {
+      const { rows, tables, per } = info.seat;
+      const room = tables * per, all = Math.min(order.length, rows * room);
+      let at = 0;
+      info.seat.seats = Array.from({ length: rows }, (_, d) => {
+        const n = Math.floor(all / rows) + (d < all % rows ? 1 : 0);
+        const part = order.slice(at, at + n);
+        at += n;
+        return [...part, ...Array(room - n).fill(null)];
+      });
+      info.seat.left = order.slice(at);
+      seatPicked = null;
+    }
+
+    function seatReady() {
+      const n = info.roster.list.length;
+      if (!info.seat) info.seat = { ...seatSet };
+      const now = [...(info.seat.seats || []).flat(), ...(info.seat.left || [])].filter(v => v !== null);
+      if (now.length !== n) seatFill(Array.from({ length: n }, (_, i) => i));
+    }
+
+    // Hai em trùng tên thì ghi thêm số thứ tự để phân biệt
+    const seatName = i => {
+      if (i === null || i === undefined) return '';
+      const { name } = info.roster.list[i];
+      return info.roster.list.filter(s => infoNorm(s.name) === infoNorm(name)).length > 1 ? `${name} (STT ${i + 1})` : name;
+    };
+
+    function renderSeat() {
+      const box = document.getElementById('seatBox');
+      if (!info.roster) {
+        box.innerHTML = '<p class="text-sm text-slate-700">Thả danh sách lớp vào ô trên, app xếp chỗ ngồi ngay.</p>';
+        return;
+      }
+      seatReady();
+      const { rows, tables, per, left } = info.seat;
+      const num = (k, t) => `<label class="text-sm font-medium text-slate-700">${t}<input type="number" data-seat-set="${k}" min="1" max="${SEAT_MAX[k]}" value="${info.seat[k]}" class="mt-1 block w-full px-2 py-2 text-center font-semibold border border-slate-300 rounded-lg" /></label>`;
+      const pick = (k, t, opts) => `<label class="text-sm font-medium text-slate-700">${t}<select data-seat-set="${k}" class="mt-1 block w-full px-2 py-2 border border-slate-300 rounded-lg bg-white">${opts.map(([v, n]) => `<option value="${v}"${info.seat[k] === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+      const spare = (v, i) => `<button type="button" data-seat="x-${i}" aria-pressed="${seatPicked === 'x-' + i}" class="px-3 py-2 text-sm font-semibold rounded-lg border cursor-pointer ${seatPicked === 'x-' + i ? 'bg-amber-200 border-amber-500 text-amber-950' : 'bg-white border-slate-300 text-slate-900'}">${esc(seatName(v))}</button>`;
+      const total = rows * tables * per, n = info.roster.list.length;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <h3 class="text-base font-bold text-slate-900">Sơ đồ lớp${infoClass() ? ' ' + esc(infoClass()) : ''}</h3>
+          <button id="btnSeatReset" type="button" class="px-3 py-2 text-sm font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl cursor-pointer">Xếp lại theo danh sách</button>
+          <button id="btnSeatExport" type="button" class="sm:ml-auto px-4 py-2 text-sm font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-600 rounded-xl transition cursor-pointer">Xuất Excel</button>
+          <button id="btnSeatImage" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition cursor-pointer">Tải ảnh để in</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">${num('rows', 'Số dãy')}${num('tables', 'Số bàn mỗi dãy')}${num('per', 'Số học sinh mỗi bàn')}${pick('desk', 'Bàn giáo viên', [['left', 'Bên trái'], ['center', 'Ở giữa'], ['right', 'Bên phải']])}${pick('door', 'Cửa lớp', [['left', 'Bên trái'], ['right', 'Bên phải']])}</div>
+        <p class="text-sm text-slate-700">${total} chỗ, ${n} học sinh (nhìn từ cuối lớp lên bảng). <strong>Đổi chỗ:</strong> bấm một em, rồi bấm em kia hoặc chỗ trống.</p>
+        <div><p class="text-sm font-semibold text-slate-900">Chọn mẫu:</p><div class="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-3">${seatThumbs().map((svg, i) => `<button type="button" data-seat-style="${i}" aria-pressed="${i === info.seat.style}" class="p-1.5 rounded-xl border-2 cursor-pointer ${i === info.seat.style ? 'border-teal-700 bg-teal-50' : 'border-slate-200 bg-white hover:border-teal-500'}"><span class="block pointer-events-none rounded-lg overflow-hidden" aria-hidden="true">${svg}</span><span class="block pt-1 text-sm font-semibold text-slate-900 pointer-events-none">${i + 1}. ${SEAT_ART[i].name}</span></button>`).join('')}</div></div>
+        ${left.length ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><p class="text-sm font-semibold text-rose-800">Thiếu ${left.length} chỗ. Hãy tăng số bàn mỗi dãy. Chưa có chỗ:</p><div class="mt-2 flex flex-wrap gap-2">${left.map(spare).join('')}</div></div>` : ''}
+        <div class="overflow-x-auto rounded-xl border border-slate-200"><div style="min-width:900px">${seatSvg(info.seat.style, info.seat, seatName, { cls: infoClass(), count: n, live: true })}</div></div>`;
+    }
+
+    function buildSeatSheet() {
+      const X = XSTYLE, { rows, tables, per, desk, door, seats, left } = info.seat, cls = infoClass();
+      // Cột đầu ghi số bàn, giữa các dãy có lối đi, cột cuối để cửa lớp
+      const W = 1 + rows * per + (rows - 1) + 1;
+      const colOf = d => 1 + d * (per + 1);
+      const blank = () => line('', 0, W);
+      const merges = [span(0, 0, W - 1), span(1, 0, W - 1)];
+      const put = (row, r, from, to, text, style) => {
+        for (let c = from; c <= to; c++) row[c] = [c === from ? text : '', style];
+        if (to > from) merges.push(span(r, from, to));
+      };
+      const board = blank(), front = blank(), heads = blank();
+      const last = W - 2, half = Math.max(2, Math.round((last - 1) / 2)), start = 1 + Math.floor((last - half) / 2);
+      put(board, 3, start, start + half - 1, 'BẢNG', X.head);
+      const wide = Math.max(2, per);
+      const from = desk === 'left' ? 1 : desk === 'right' ? Math.max(1, last - wide + 1) : 1 + Math.floor((last - wide) / 2);
+      put(front, 5, from, Math.min(last, from + wide - 1), 'BÀN GIÁO VIÊN', X.head);
+      front[door === 'left' ? 0 : W - 1] = ['CỬA LỚP', X.mark];
+      for (let d = 0; d < rows; d++) put(heads, 7, colOf(d), colOf(d) + per - 1, `DÃY ${d + 1}`, X.sumText);
+      const grid = [line(`SƠ ĐỒ LỚP${cls ? ' ' + cls : ''}`, X.title, W), line(`${info.roster.list.length} học sinh · Sơ đồ nhìn từ cuối lớp lên bảng`, X.sub, W), blank(), board, blank(), front, blank(), heads];
+      const heights = { 0: 26, 2: 8, 3: 28, 4: 8, 5: 40, 6: 10, 7: 22 };
+      for (let t = 0; t < tables; t++) {
+        const row = blank();
+        row[0] = [`Bàn ${t + 1}`, X.plain];
+        seats.forEach((list, d) => list.slice(t * per, t * per + per).forEach((v, k) => { row[colOf(d) + k] = [seatName(v), X.seat]; }));
+        heights[grid.length] = 44;
+        grid.push(row);
+        if (t < tables - 1) { heights[grid.length] = 8; grid.push(blank()); }
+      }
+      if (left.length) {
+        grid.push(blank());
+        merges.push(span(grid.length, 0, W - 1));
+        heights[grid.length] = 36;
+        grid.push(line(`Chưa có chỗ: ${left.map(seatName).join(', ')}`, X.note, W));
+      }
+      const w = per > 2 ? 13 : 16;
+      return [{
+        name: `Sơ đồ ${cls || 'lớp'}`.replace(/[\\/:*?[\]]+/g, '-').slice(0, 30), landscape: true, rows: grid, merges, heights,
+        widths: Array.from({ length: W }, (_, c) => (c === 0 || c === W - 1 ? 10 : (c - 1) % (per + 1) === per ? 3 : w))
+      }];
+    }
+
+    function initSeat() {
+      const box = document.getElementById('seatBox');
+      box.addEventListener('change', e => {
+        const k = e.target.dataset.seatSet;
+        if (!k) return;
+        if (SEAT_MAX[k]) {
+          // Đổi số bàn thì giữ thứ tự các em đang ngồi rồi chia lại
+          const order = [...info.seat.seats.flat(), ...info.seat.left].filter(v => v !== null);
+          info.seat[k] = Math.min(SEAT_MAX[k], Math.max(1, Math.round(+e.target.value) || 1));
+          seatFill(order);
+        } else info.seat[k] = e.target.value;
+        renderSeat();
+        document.querySelector(`[data-seat-set="${k}"]`).focus({ preventScroll: true });
+      });
+      box.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-seat]')) {
+          e.preventDefault();
+          e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+      });
+      box.addEventListener('click', e => {
+        const spot = e.target.closest('[data-seat]');
+        const id = spot && spot.dataset.seat;
+        const style = e.target.closest('[data-seat-style]');
+        if (style) {
+          info.seat.style = +style.dataset.seatStyle;
+          renderSeat();
+          document.querySelector(`[data-seat-style="${info.seat.style}"]`).focus({ preventScroll: true });
+          return;
+        }
+        if (id) {
+          if (seatPicked === null) seatPicked = id;
+          else {
+            const at = p => { const [d, i] = p.split('-'); return [d === 'x' ? info.seat.left : info.seat.seats[d], +i]; };
+            const [a, i] = at(seatPicked), [b, j] = at(id);
+            [a[i], b[j]] = [b[j], a[i]];
+            info.seat.left = info.seat.left.filter(v => v !== null);
+            seatPicked = null;
+          }
+          renderSeat();
+          const again = document.querySelector(`[data-seat="${id}"]`);
+          if (again) again.focus({ preventScroll: true });
+        } else if (e.target.id === 'btnSeatReset') {
+          seatFill(info.roster.list.map((_, i) => i));
+          renderSeat();
+        } else if (e.target.id === 'btnSeatImage') {
+          const name = `Sơ đồ lớp${infoClass() ? ' ' + infoClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.png';
+          downloadSeatImage(name).then(() => showToast(`Đã tải ảnh "${esc(name)}"`, 'success'), err => {
+            console.error(err);
+            showToast('Có lỗi khi tạo ảnh sơ đồ.', 'error');
+          });
+        } else if (e.target.id === 'btnSeatExport') {
+          try {
+            const name = `Sơ đồ lớp${infoClass() ? ' ' + infoClass() : ''}`.replace(/[\\/:*?"<>|]+/g, '-') + '.xlsx';
+            downloadXlsx(writeStyledXlsx(buildSeatSheet()), name);
+            showToast(`Đã xuất file "${esc(name)}"`, 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('Có lỗi khi xuất sơ đồ lớp.', 'error');
+          }
+        }
+      });
+    }
+
     function initInfo() {
       renderInfo();
+      initSeat();
+      document.getElementById('infoTabs').addEventListener('click', e => {
+        if (!e.target.dataset.infoTab) return;
+        info.tab = e.target.dataset.infoTab;
+        renderInfo();
+      });
       document.getElementById('btnToggleInfo').addEventListener('click', () => {
         showView(document.getElementById('viewInfo').classList.contains('hidden') ? 'info' : 'comments');
       });
@@ -4437,7 +4830,7 @@
           renderInfo();
         } else if (e.target.id === 'btnInfoClear') {
           if (!confirm('Xóa hai file đang mở ở trang này để làm lớp khác? File trong máy không bị ảnh hưởng.')) return;
-          Object.assign(info, { form: null, roster: null, picks: {}, open: false });
+          Object.assign(info, { form: null, roster: null, picks: {}, open: false, seat: null });
           renderInfo();
         } else if (e.target.id === 'btnInfoExport') {
           try {
@@ -4822,7 +5215,7 @@
 
     // Bản trên link tự cập nhật: hỏi máy chủ xem có bản mới không, có thì tải lại ngay, không hỏi người dùng.
     // Dữ liệu đã lưu trên máy (sổ điểm, lời nhận xét, mức điểm) nằm riêng nên không mất.
-    const APP_VERSION = '2026-12-31.4';
+    const APP_VERSION = '2026-12-31.5';
     const RESUME_KEY = 'nxmh_resume_v1';
 
     // Chỉ chờ khi vừa gõ hoặc bấm xong, đang đọc file, hoặc đang mở khóa cấu trúc đề
